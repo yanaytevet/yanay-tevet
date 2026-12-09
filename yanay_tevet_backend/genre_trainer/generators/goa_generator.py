@@ -424,8 +424,8 @@ _FX = [
 
 class GoaTrackGenerator(BaseTrackGenerator):
     GENRE = GenreType.GOA
-    BPM_RANGE = (138, 145)
-    LEVEL_DB = -2.5
+    BPM_RANGE = (140, 148)
+    LEVEL_DB = -0.3
     PROFILE = GenreProfile(
         drums='Softer, longer four-on-the-floor kick; offbeat hat and 16ths',
         bass='Warm rolling K-B-B-B, often jumping octaves',

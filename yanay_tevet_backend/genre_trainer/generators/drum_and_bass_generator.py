@@ -326,7 +326,7 @@ _FILLS = [
 class DrumAndBassTrackGenerator(BaseTrackGenerator):
     GENRE = GenreType.DRUM_AND_BASS
     BPM_RANGE = (170, 176)
-    LEVEL_DB = -4.7
+    LEVEL_DB = -4.3
     PROFILE = GenreProfile(
         drums="Two-step: kick on 1 and the 'and' of 3, snare on 2 and 4, fast hi-hats",
         bass='Held reese or growling neuro bass over a sub',

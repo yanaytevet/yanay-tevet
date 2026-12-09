@@ -336,7 +336,7 @@ _PADS = [
 class PsyBassTrackGenerator(BaseTrackGenerator):
     GENRE = GenreType.PSY_BASS
     BPM_RANGE = (100, 110)
-    LEVEL_DB = -4.6
+    LEVEL_DB = -4.4
     PROFILE = GenreProfile(
         drums='Slow, swung broken beat: kick on 1 plus a syncopated kick, heavy snare on 2 and 4',
         bass='Long notes that wobble in time with the beat',

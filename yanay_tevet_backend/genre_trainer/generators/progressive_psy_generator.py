@@ -4,7 +4,7 @@ from typing import Any
 
 from genre_trainer.enums.genre_type import GenreType
 from genre_trainer.generators.base_track_generator import (
-    BaseTrackGenerator, GenreProfile, _N, _cfg, _dist, _reverb, _delay, _filt, _chorus, _pingpong, _auto, _vel,
+    BaseTrackGenerator, GenreProfile, _GATE, _psy_bass, _N, _cfg, _dist, _reverb, _delay, _filt, _chorus, _pingpong, _auto, _vel,
     _vel_snare, _on, _vel_flat,
 )
 
@@ -90,73 +90,51 @@ _KICKS = [
 # ---------------------------------------------------------------------------
 # BASSES — the gallop "K . B B" is the main shape; a few entries use the older
 # single offbeat "K . B .". Never a note on the 16th right after the kick.
-# Rounder and deeper than full-on: low-index FM or a saw/square behind a low
-# cutoff with little resonance, almost no drive, slightly longer decay
-# (~0.15), and only a gentle filter drift over the loop. Written on A1.
+# Rounder and deeper than full-on: the gated saw behind a low cutoff with little
+# resonance, almost no drive, and only a gentle filter drift over the loop.
+# Written on A1.
 # ---------------------------------------------------------------------------
-# Low-index FM: a sine body with a soft knock on the attack — round, not buzzy.
-_FM_ROUND = {
-    'harmonicity': 1, 'modulationIndex': 3.5,
-    'envelope': {'attack': 0.002, 'decay': 0.15, 'sustain': 0, 'release': 0.05},
-    'modulationEnvelope': {'attack': 0.002, 'decay': 0.1, 'sustain': 0, 'release': 0.05},
-}
-_SAW_DEEP = {
-    'oscillator': {'type': 'sawtooth'},
-    'filter': {'Q': 1.2, 'type': 'lowpass', 'rolloff': -24},
-    'envelope': {'attack': 0.002, 'decay': 0.15, 'sustain': 0, 'release': 0.05},
-    'filterEnvelope': {'attack': 0.002, 'decay': 0.12, 'sustain': 0, 'release': 0.05,
-                       'baseFrequency': 110, 'octaves': 2.6},
-}
-# Square behind a low cutoff: hollow and woody.
-_SQUARE_HOLLOW = {
-    'oscillator': {'type': 'square'},
-    'filter': {'Q': 1, 'type': 'lowpass', 'rolloff': -24},
-    'envelope': {'attack': 0.003, 'decay': 0.16, 'sustain': 0, 'release': 0.06},
-    'filterEnvelope': {'attack': 0.003, 'decay': 0.1, 'sustain': 0, 'release': 0.05,
-                       'baseFrequency': 100, 'octaves': 2.2},
-}
+# The filter barely opens: round, not buzzy.
+_ROUND = _psy_bass(80, 3.8, 0.07, hold=0.25, q=1.2)
+_SAW_DEEP = _psy_bass(75, 3.6, 0.08, hold=0.22, q=1.2)
+# A little more open and no resonance.
+_HOLLOW = _psy_bass(90, 3.6, 0.06, hold=0.3, q=1)
 # The offbeat bass holds a longer note per beat, a little more open.
-_SAW_OFFBEAT = {
-    'oscillator': {'type': 'sawtooth'},
-    'filter': {'Q': 1.5, 'type': 'lowpass', 'rolloff': -24},
-    'envelope': {'attack': 0.003, 'decay': 0.22, 'sustain': 0, 'release': 0.08},
-    'filterEnvelope': {'attack': 0.003, 'decay': 0.16, 'sustain': 0, 'release': 0.08,
-                       'baseFrequency': 140, 'octaves': 2.8},
-}
+_SAW_OFFBEAT = _psy_bass(85, 3.8, 0.09, hold=0.25, q=1.5)
 
 _BASSES = [
     # Pure gallop — one note, round FM
-    _cfg('bass', 'bass', -6, '16n', 'FMSynth', _FM_ROUND,
+    _cfg('bass', 'bass', -4, _GATE, 'MonoSynth', _ROUND,
          [_filt('lowpass', 650, 1.5)],
          _gallop('A1'),
          automation=[_auto('effect:0:frequency', 450, 800, 'tri')]),
     # Octave lift into each bar
-    _cfg('bass', 'bass', -7, '16n', 'MonoSynth', _SAW_DEEP,
+    _cfg('bass', 'bass', -4, _GATE, 'MonoSynth', _SAW_DEEP,
          [_filt('lowpass', 600, 1.5)],
          _gallop('A1', {15: 'A2', 31: 'A2'}),
          automation=[_auto('effect:0:frequency', 420, 760, 'tri')]),
     # Flat seven closing bar 2
-    _cfg('bass', 'bass', -6, '16n', 'MonoSynth', _SQUARE_HOLLOW,
+    _cfg('bass', 'bass', -4, _GATE, 'MonoSynth', _HOLLOW,
          [_filt('lowpass', 560, 1.2)],
          _gallop('A1', {30: 'G1', 31: 'G1'}),
          automation=[_auto('effect:0:frequency', 400, 700, 'tri')]),
     # Minor-third answer in bar 2
-    _cfg('bass', 'bass', -6, '16n', 'FMSynth', _FM_ROUND,
+    _cfg('bass', 'bass', -4, _GATE, 'MonoSynth', _ROUND,
          [_dist(0.08, 0.12), _filt('lowpass', 620, 1.5)],
          _gallop('A1', {22: 'C2', 23: 'C2', 30: 'D2', 31: 'C2'}),
          automation=[_auto('effect:1:frequency', 450, 820, 'tri')]),
     # Old-school offbeat — one longer note on every "and"
-    _cfg('bass', 'bass', -6, '8n', 'MonoSynth', _SAW_OFFBEAT,
+    _cfg('bass', 'bass', -4, '8n', 'MonoSynth', _SAW_OFFBEAT,
          [_filt('lowpass', 700, 1.5)],
          _offbeat('A1'),
          automation=[_auto('effect:0:frequency', 500, 900, 'tri')]),
     # Offbeat with an octave answer and a flat-seven turn
-    _cfg('bass', 'bass', -7, '8n', 'MonoSynth', _SAW_OFFBEAT,
+    _cfg('bass', 'bass', -4, '8n', 'MonoSynth', _SAW_OFFBEAT,
          [_filt('lowpass', 680, 1.5)],
          _offbeat('A1', {14: 'A2', 30: 'G1'}),
          automation=[_auto('effect:0:frequency', 480, 860, 'tri')]),
     # Gallop with a breath — a low fifth, then the last 16th left empty
-    _cfg('bass', 'bass', -7, '16n', 'MonoSynth', _SAW_DEEP,
+    _cfg('bass', 'bass', -4, _GATE, 'MonoSynth', _SAW_DEEP,
          [_filt('lowpass', 620, 1.5)],
          _gallop('A1', {27: 'E1', 31: _N}),
          automation=[_auto('effect:0:frequency', 420, 780, 'tri')]),
@@ -385,8 +363,8 @@ _ATMOS = [
 
 class ProgressivePsyTrackGenerator(BaseTrackGenerator):
     GENRE = GenreType.PROGRESSIVE_PSY
-    BPM_RANGE = (134, 140)
-    LEVEL_DB = 0.0
+    BPM_RANGE = (132, 140)
+    LEVEL_DB = -4.2
     PROFILE = GenreProfile(
         drums='Deep, round four-on-the-floor kick; offbeat hat, swung shakers, light clap on 2 and 4',
         bass='Galloping: two notes on the last two 16ths of each beat (K . B B), never right after the kick',

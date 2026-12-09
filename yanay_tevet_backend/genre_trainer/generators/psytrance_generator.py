@@ -4,7 +4,7 @@ from typing import Any
 
 from genre_trainer.enums.genre_type import GenreType
 from genre_trainer.generators.base_track_generator import (
-    BaseTrackGenerator, GenreProfile, _N, _cfg, _dist, _reverb, _delay, _filt, _chorus, _pingpong, _auto, _vel,
+    BaseTrackGenerator, GenreProfile, _GATE, _psy_bass, _N, _cfg, _dist, _reverb, _delay, _filt, _chorus, _pingpong, _auto, _vel,
     _vel_groove, _slides, _on, _vel_flat, _vel_kick, _rolling, _vel_roll,
 )
 
@@ -22,7 +22,7 @@ _ROLL_LEVELS = {1: (0.8, 0.86), 2: (0.9, 0.97), 3: (0.85, 0.91)}
 # around a quarter second with no sustain. Tuning varies (F1–G#1) for colour.
 # ---------------------------------------------------------------------------
 _KICKS = [
-    # Tight punch — the reference full-on kick
+    # Tight punch — the reference psy kick
     _cfg('kick', 'kick', 0, '8n', 'MembraneSynth',
          {'pitchDecay': 0.025, 'octaves': 7,
           'envelope': {'attack': 0.001, 'decay': 0.26, 'sustain': 0, 'release': 0.06}},
@@ -55,67 +55,53 @@ _KICKS = [
 ]
 
 # ---------------------------------------------------------------------------
-# BASSES — the rolling K-B-B-B that defines full-on: three short 16ths after
-# every kick, nothing on it. Short plucks (decay ~0.1, no sustain) so each note
-# is separate; light drive into a resonant lowpass whose opening is automated
-# over the loop. Mostly the root — the fills are phrygian / harmonic-minor
+# BASSES — the rolling K-B-B-B that defines psytrance: three short 16ths after
+# every kick, nothing on it. The gated saw of _psy_bass (a pluck here reads as
+# Goa); light drive into a lowpass whose opening is automated over the loop.
+# Mostly the root — the fills are phrygian / harmonic-minor
 # passing notes in the last beat of bar 2. All written on A1; key coherence
-# moves them within E1–Eb2, the full-on bass register.
+# moves them within E1–Eb2, the psy bass register.
 # ---------------------------------------------------------------------------
-# FM at harmonicity 0.5 with a fast-collapsing index: a bright "tok" on the attack, sine body after.
-_FM_ROLL = {
-    'harmonicity': 0.5, 'modulationIndex': 12,
-    'envelope': {'attack': 0.001, 'decay': 0.1, 'sustain': 0, 'release': 0.03},
-    'modulationEnvelope': {'attack': 0.001, 'decay': 0.07, 'sustain': 0, 'release': 0.03},
-}
-# Square modulator and some held index: buzzier and more aggressive.
-_FM_ROLL_GRIT = {
-    'harmonicity': 0.5, 'modulationIndex': 18, 'modulation': {'type': 'square'},
-    'envelope': {'attack': 0.001, 'decay': 0.09, 'sustain': 0, 'release': 0.03},
-    'modulationEnvelope': {'attack': 0.001, 'decay': 0.05, 'sustain': 0.15, 'release': 0.03},
-}
-# Saw through a snappy filter envelope: the other classic full-on bass patch.
-_SAW_ROLL = {
-    'oscillator': {'type': 'sawtooth'},
-    'filter': {'Q': 2, 'type': 'lowpass', 'rolloff': -24},
-    'envelope': {'attack': 0.001, 'decay': 0.11, 'sustain': 0, 'release': 0.03},
-    'filterEnvelope': {'attack': 0.001, 'decay': 0.08, 'sustain': 0, 'release': 0.03,
-                       'baseFrequency': 180, 'octaves': 3.5},
-}
+# The reference: the filter snaps shut in 60 ms and rests low.
+_TIGHT_ROLL = _psy_bass(110, 4.5, 0.06)
+# More resonance and a faster snap: buzzier and more aggressive.
+_GRIT_ROLL = _psy_bass(120, 4.6, 0.05, hold=0.35, q=2.5)
+# The filter stays half open: brighter, with more of the saw's rattle.
+_OPEN_ROLL = _psy_bass(180, 4.5, 0.08, hold=0.5)
 
 _BASSES = [
     # One-note roll — the pure form
-    _cfg('bass', 'bass', -6, '16n', 'FMSynth', _FM_ROLL,
+    _cfg('bass', 'bass', -4, _GATE, 'MonoSynth', _TIGHT_ROLL,
          [_dist(0.25, 0.3), _filt('lowpass', 900, 5)],
          _rolling('A1'),
          automation=[_auto('effect:1:frequency', 300, 1800, 'tri')]),
     # Octave kick-back — the last 16th of each bar jumps up, pushing into the next downbeat
-    _cfg('bass', 'bass', -7, '16n', 'FMSynth', _FM_ROLL_GRIT,
+    _cfg('bass', 'bass', -4, _GATE, 'MonoSynth', _GRIT_ROLL,
          [_dist(0.3, 0.32), _filt('lowpass', 850, 5)],
          _rolling('A1', {15: 'A2', 31: 'A2'}),
          automation=[_auto('effect:1:frequency', 350, 2000, 'tri')]),
     # Phrygian walk-down — minor third, flat second, home
-    _cfg('bass', 'bass', -7, '16n', 'MonoSynth', _SAW_ROLL,
+    _cfg('bass', 'bass', -4, _GATE, 'MonoSynth', _OPEN_ROLL,
          [_dist(0.2, 0.28), _filt('lowpass', 800, 6)],
          _rolling('A1', {29: 'C2', 30: 'Bb1'}),
          automation=[_auto('effect:1:frequency', 400, 2200, 'ramp')]),
     # Flat-seven drop — the whole last beat steps down a tone
-    _cfg('bass', 'bass', -6, '16n', 'FMSynth', _FM_ROLL,
+    _cfg('bass', 'bass', -4, _GATE, 'MonoSynth', _TIGHT_ROLL,
          [_dist(0.28, 0.3), _filt('lowpass', 880, 5)],
          _rolling('A1', {29: 'G1', 30: 'G1', 31: 'G1'}),
          automation=[_auto('effect:1:frequency', 280, 1700, 'tri')]),
     # Harmonic-minor turn — flat six, five, leading tone back up to the root
-    _cfg('bass', 'bass', -7, '16n', 'MonoSynth', _SAW_ROLL,
+    _cfg('bass', 'bass', -4, _GATE, 'MonoSynth', _OPEN_ROLL,
          [_dist(0.22, 0.3), _filt('lowpass', 820, 5)],
          _rolling('A1', {29: 'F1', 30: 'E1', 31: 'G#1'}),
          automation=[_auto('effect:1:frequency', 320, 1900, 'tri')]),
     # Breath before the downbeat — octave lift, then one 16th of silence
-    _cfg('bass', 'bass', -7, '16n', 'FMSynth', _FM_ROLL_GRIT,
+    _cfg('bass', 'bass', -4, _GATE, 'MonoSynth', _GRIT_ROLL,
          [_dist(0.25, 0.3), _filt('lowpass', 900, 5)],
          _rolling('A1', {30: 'A2', 31: _N}),
          automation=[_auto('effect:1:frequency', 300, 2100, 'tri')]),
     # Third and second — two beats of movement closing the phrase
-    _cfg('bass', 'bass', -7, '16n', 'MonoSynth', _SAW_ROLL,
+    _cfg('bass', 'bass', -4, _GATE, 'MonoSynth', _OPEN_ROLL,
          [_dist(0.24, 0.3), _filt('lowpass', 780, 6)],
          _rolling('A1', {25: 'C2', 26: 'C2', 27: 'C2', 29: 'Bb1', 30: 'Bb1', 31: 'Bb1'}),
          automation=[_auto('effect:1:frequency', 350, 2400, 'ramp')]),
@@ -343,13 +329,13 @@ _FILLS = [
 
 class PsytranceTrackGenerator(BaseTrackGenerator):
     GENRE = GenreType.PSYTRANCE
-    BPM_RANGE = (143, 148)
-    LEVEL_DB = 0.0
+    BPM_RANGE = (142, 148)
+    LEVEL_DB = -4.9
     PROFILE = GenreProfile(
         drums='Tight, punchy four-on-the-floor kick; offbeat open hi-hat over 16ths',
-        bass='Rolling: three short notes after every kick (K-B-B-B), filter opening over the bar',
-        signature='Squelchy acid and FM-zap leads in Phrygian, with delay',
-        mood='Driving, bright, relentless',
+        bass='Rolling: three gated notes after every kick (K-B-B-B) on one root',
+        signature='Squelchy acid lines and FM zaps in delay: psychedelic sounds, not a big tune',
+        mood='Driving, hypnotic, psychedelic',
         key_trait='bass',
         kick_pattern='four',
         bass_pattern='rolling',

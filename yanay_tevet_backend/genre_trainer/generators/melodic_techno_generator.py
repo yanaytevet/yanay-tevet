@@ -340,7 +340,7 @@ _PROGRESSIONS = [
 class MelodicTechnoTrackGenerator(BaseTrackGenerator):
     GENRE = GenreType.MELODIC_TECHNO
     BPM_RANGE = (120, 126)
-    LEVEL_DB = -2.1
+    LEVEL_DB = -2.6
     PROFILE = GenreProfile(
         drums='Deep four-on-the-floor kick, light clap on 2 and 4',
         bass='Rolling offbeat 16ths following a two-chord minor progression',

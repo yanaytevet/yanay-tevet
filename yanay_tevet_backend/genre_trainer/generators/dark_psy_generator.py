@@ -1,10 +1,9 @@
 import copy
-import random
 from typing import Any
 
 from genre_trainer.enums.genre_type import GenreType
 from genre_trainer.generators.base_track_generator import (
-    BaseTrackGenerator, GenreProfile, _N, _cfg, _dist, _reverb, _delay, _filt, _chorus, _auto, _pingpong, _vel,
+    BaseTrackGenerator, GenreProfile, _vel_flat, _GATE, _psy_bass, _N, _cfg, _dist, _reverb, _delay, _filt, _chorus, _auto, _pingpong, _vel,
     _vel_groove, _vel_kick, _vel_snare, _four, _roll, _phrase,
 )
 
@@ -54,86 +53,54 @@ _KICKS = [
 
 # ---------------------------------------------------------------------------
 # BASSES — the genre. Every beat is K-B-B-B: silent on the kick's 16th, three
-# very short notes after it. The rhythm never changes; the character comes from
+# gated notes after it. The rhythm never changes; the character comes from
 # the notes (b2 grinds, tritones, semitone crawls, octave flicks) and from a
 # resonant filter swept across each loop on top of the per-note filter snap.
 # All written on A1 so key coherence keeps them between E1 and D#2.
 # ---------------------------------------------------------------------------
-_SQUELCH_SAW = {
-    'oscillator': {'type': 'sawtooth'},
-    'filter': {'type': 'lowpass', 'Q': 6, 'rolloff': -24},
-    'envelope': {'attack': 0.001, 'decay': 0.075, 'sustain': 0, 'release': 0.03},
-    'filterEnvelope': {'attack': 0.001, 'decay': 0.05, 'sustain': 0, 'release': 0.03,
-                       'baseFrequency': 110, 'octaves': 4.5},
-}
-_GRIND_SQUARE = {
-    'oscillator': {'type': 'square'},
-    'filter': {'type': 'lowpass', 'Q': 8, 'rolloff': -24},
-    'envelope': {'attack': 0.001, 'decay': 0.07, 'sustain': 0, 'release': 0.03},
-    'filterEnvelope': {'attack': 0.001, 'decay': 0.04, 'sustain': 0, 'release': 0.03,
-                       'baseFrequency': 90, 'octaves': 5},
-}
-# Sub-octave modulator: each note opens with a growling FM bite that dies within the 16th
-_FM_GROWL = {
-    'harmonicity': 0.5, 'modulationIndex': 22,
-    'envelope': {'attack': 0.001, 'decay': 0.08, 'sustain': 0, 'release': 0.03},
-    'modulationEnvelope': {'attack': 0.001, 'decay': 0.045, 'sustain': 0, 'release': 0.03},
-}
+_SQUELCH_SAW = _psy_bass(100, 4.4, 0.05, hold=0.22, q=4)
+_GRIND = _psy_bass(85, 4.8, 0.04, hold=0.2, q=6)
+# The filter rests lowest here: a growl more than a rattle
+_GROWL = _psy_bass(90, 4.2, 0.045, hold=0.25, q=2.5)
 # Forest voices: more resonance and a slower filter snap, so each note "talks" (squelch) instead of growling
-_RUBBER_SAW = {
-    'oscillator': {'type': 'sawtooth'},
-    'filter': {'type': 'lowpass', 'Q': 12, 'rolloff': -24},
-    'envelope': {'attack': 0.001, 'decay': 0.09, 'sustain': 0, 'release': 0.03},
-    'filterEnvelope': {'attack': 0.001, 'decay': 0.07, 'sustain': 0, 'release': 0.03,
-                       'baseFrequency': 140, 'octaves': 4},
-}
-_WET_SQUARE = {
-    'oscillator': {'type': 'square'},
-    'filter': {'type': 'lowpass', 'Q': 14, 'rolloff': -24},
-    'envelope': {'attack': 0.001, 'decay': 0.085, 'sustain': 0, 'release': 0.03},
-    'filterEnvelope': {'attack': 0.001, 'decay': 0.08, 'sustain': 0, 'release': 0.03,
-                       'baseFrequency': 160, 'octaves': 3.5},
-}
-_FM_BLOOP = {
-    'harmonicity': 1, 'modulationIndex': 10,
-    'envelope': {'attack': 0.001, 'decay': 0.09, 'sustain': 0, 'release': 0.03},
-    'modulationEnvelope': {'attack': 0.001, 'decay': 0.06, 'sustain': 0, 'release': 0.03},
-}
+_RUBBER_SAW = _psy_bass(140, 4.2, 0.075, hold=0.3, q=9)
+_WET_SAW = _psy_bass(160, 3.8, 0.085, hold=0.35, q=11)
+_BLOOP = _psy_bass(130, 4.4, 0.065, hold=0.3, q=7)
 
 # Dark: heavy distortion into a resonant low-pass that sweeps open and shut over the loop
 _DARK_BASSES = [
     # Phrygian rattle — b2 flicks at the end of beats, a leading-tone grind into the loop
-    _cfg('bass', 'bass', -5, '16n', 'MonoSynth', _SQUELCH_SAW,
+    _cfg('bass', 'bass', -4, _GATE, 'MonoSynth', _SQUELCH_SAW,
          [_dist(0.8, 0.6), _filt('lowpass', 900, 5)],
          _roll('A1 A1 A1', 'A1 A1 Bb1', 'A1 A1 A1', 'A1 A2 A1',
                'A1 A1 A1', 'A1 A1 Bb1', 'A1 A1 A1', 'Bb1 A1 G#1'),
          automation=[_auto('effect:1:frequency', 300, 2600, 'tri')]),
     # Semitone crawl — a bar of root, then the line creeps up a half-step per beat and falls back
-    _cfg('bass', 'bass', -5, '16n', 'FMSynth', _FM_GROWL,
+    _cfg('bass', 'bass', -4, _GATE, 'MonoSynth', _GROWL,
          [_dist(0.75, 0.55), _filt('lowpass', 800, 6)],
          _roll('A1 A1 A1', 'A1 A1 A1', 'A1 A1 A1', 'A1 A1 A1',
                'A1 A1 A1', 'Bb1 Bb1 Bb1', 'B1 B1 B1', 'C2 B1 Bb1'),
          automation=[_auto('effect:1:frequency', 250, 2400, 'tri')]),
     # Tritone answer — the root rolls, the flattened fifth answers at the end of each bar
-    _cfg('bass', 'bass', -6, '16n', 'MonoSynth', _GRIND_SQUARE,
+    _cfg('bass', 'bass', -4, _GATE, 'MonoSynth', _GRIND,
          [_dist(0.9, 0.6), _filt('lowpass', 700, 7)],
          _roll('A1 A1 A1', 'A1 A1 A1', 'A1 A1 A1', 'Eb2 Eb2 Eb2',
                'A1 A1 A1', 'A1 A1 A1', 'Eb2 D2 Eb2', 'A1 A1 -'),
          automation=[_auto('effect:1:frequency', 220, 2800, 'ramp')]),
     # b2 shudder — the middle 16th grinds a semitone up, bar 2 lurches up to the b6 and fifth
-    _cfg('bass', 'bass', -5, '16n', 'MonoSynth', _SQUELCH_SAW,
+    _cfg('bass', 'bass', -4, _GATE, 'MonoSynth', _SQUELCH_SAW,
          [_dist(0.85, 0.6), _filt('lowpass', 850, 6)],
          _roll('A1 Bb1 A1', 'A1 A1 A1', 'A1 Bb1 A1', 'A1 A1 A1',
                'A1 Bb1 A1', 'A1 A1 A1', 'F2 F2 F2', 'E2 F2 E2'),
          automation=[_auto('effect:1:frequency', 280, 2500, 'tri')]),
     # Octave flick — the last 16th of every other beat jumps up, a b2 lift before the turn
-    _cfg('bass', 'bass', -5, '16n', 'FMSynth', _FM_GROWL,
+    _cfg('bass', 'bass', -4, _GATE, 'MonoSynth', _GROWL,
          [_dist(0.7, 0.55), _filt('lowpass', 900, 5)],
          _roll('A1 A1 A2', 'A1 A1 A1', 'A1 A1 A2', 'A1 A1 A1',
                'A1 A1 A2', 'A1 A1 A1', 'Bb1 Bb1 Bb2', 'A1 A1 A1'),
          automation=[_auto('effect:1:frequency', 300, 3000, 'tri')]),
     # Diminished stairs — minor thirds stacked above the root, a flat-fifth slip at the loop end
-    _cfg('bass', 'bass', -6, '16n', 'MonoSynth', _GRIND_SQUARE,
+    _cfg('bass', 'bass', -4, _GATE, 'MonoSynth', _GRIND,
          [_dist(0.85, 0.6), _filt('lowpass', 750, 7)],
          _roll('A1 A1 A1', 'A1 A1 C2', 'A1 A1 A1', 'A1 A1 Eb2',
                'A1 A1 A1', 'A1 A1 C2', 'A1 A1 A1', 'Gb1 Gb1 G#1'),
@@ -143,31 +110,31 @@ _DARK_BASSES = [
 # Forest: less drive, more resonance — the roll bubbles and talks, with more movement inside each beat
 _FOREST_BASSES = [
     # Tweak roll — minor-third and b2 flicks inside the beats, a chromatic wiggle on the turn
-    _cfg('bass', 'bass', -5, '16n', 'MonoSynth', _RUBBER_SAW,
+    _cfg('bass', 'bass', -4, _GATE, 'MonoSynth', _RUBBER_SAW,
          [_dist(0.45, 0.4), _filt('lowpass', 800, 8)],
          _roll('A1 A1 C2', 'A1 A1 A1', 'A1 Bb1 A1', 'A1 A1 G1',
                'A1 A1 C2', 'A1 A1 A1', 'A1 Bb1 A1', 'G1 G#1 G1'),
          automation=[_auto('effect:1:frequency', 260, 2000, 'tri')]),
     # Bubbling octave — the middle 16th pops an octave up, like something surfacing
-    _cfg('bass', 'bass', -5, '16n', 'FMSynth', _FM_BLOOP,
+    _cfg('bass', 'bass', -4, _GATE, 'MonoSynth', _BLOOP,
          [_dist(0.4, 0.35), _filt('lowpass', 900, 9)],
          _roll('A1 A2 A1', 'A1 A1 A1', 'A1 A2 A1', 'A1 A1 E2',
                'A1 A2 A1', 'A1 A1 A1', 'A1 A2 A1', 'Bb1 A1 G1'),
          automation=[_auto('effect:1:frequency', 300, 2200, 'tri')]),
     # Phrygian bounce — each off-beat opens on the b2 and falls back, a stepwise run home
-    _cfg('bass', 'bass', -6, '16n', 'MonoSynth', _WET_SQUARE,
+    _cfg('bass', 'bass', -4, _GATE, 'MonoSynth', _WET_SAW,
          [_dist(0.5, 0.4), _filt('lowpass', 700, 10)],
          _roll('A1 A1 A1', 'Bb1 A1 A1', 'A1 A1 A1', 'C2 Bb1 A1',
                'A1 A1 A1', 'Bb1 A1 A1', 'A1 A1 A1', 'D2 C2 Bb1'),
          automation=[_auto('effect:1:frequency', 240, 1900, 'tri')]),
     # Sinking crawl — a bar of root, then the floor drops a semitone at a time
-    _cfg('bass', 'bass', -5, '16n', 'MonoSynth', _RUBBER_SAW,
+    _cfg('bass', 'bass', -4, _GATE, 'MonoSynth', _RUBBER_SAW,
          [_dist(0.5, 0.45), _filt('lowpass', 850, 8)],
          _roll('A1 A1 A1', 'A1 A1 A1', 'A1 A1 A1', 'A1 A1 A1',
                'A1 A1 A1', 'A1 A1 A1', 'G#1 G#1 G#1', 'G1 G1 G#1'),
          automation=[_auto('effect:1:frequency', 280, 2300, 'ramp')]),
     # Call and answer — one dropped 16th leaves a hiccup, the answer leans on b2 and minor third
-    _cfg('bass', 'bass', -5, '16n', 'FMSynth', _FM_BLOOP,
+    _cfg('bass', 'bass', -4, _GATE, 'MonoSynth', _BLOOP,
          [_dist(0.45, 0.4), _filt('lowpass', 800, 9)],
          _roll('A1 A1 A1', 'A1 A1 A1', 'A1 C2 A1', 'A1 - A1',
                'A1 A1 A1', 'A1 A1 A1', 'Bb1 C2 Bb1', 'A1 A1 A1'),
@@ -541,62 +508,47 @@ _FILLS = [
 
 
 class DarkPsyTrackGenerator(BaseTrackGenerator):
-    """Dark and forest psy, one genre with two flavours. They share the kick, the hats and the rolling
-    K-B-B-B bass grammar; the flavour picks the bass voice and everything around it."""
+    """Dark psy: a hard kick, a distorted rolling bass, horror drones and metallic hits. Forest psy
+    shares this file's kick, hats and fills (forest_generator.py)."""
     GENRE = GenreType.DARK_PSY
-    BPM_RANGE = (148, 158)
-    LEVEL_DB = -2.5
+    BPM_RANGE = (148, 170)
+    LEVEL_DB = -6.9
     PROFILE = GenreProfile(
-        drums='Hard, distorted four-on-the-floor kick; woody percussion in the forest flavour',
-        bass='Rolling K-B-B-B, very short, distorted and squelchy, crawling chromatically',
-        signature='Horror drones and metallic hits (dark), or wet glitches and nature sounds (forest)',
-        mood='Dark, alien, intense',
-        key_trait='bass',
+        drums='Hard, distorted four-on-the-floor kick; metallic percussion',
+        bass='Rolling K-B-B-B, gritty and distorted, crawling in semitones',
+        signature='Horror-movie drones, screeches and metallic hits; hardly a melody',
+        mood='Gritty, distorted, menacing',
+        key_trait='signature',
         kick_pattern='four',
         bass_pattern='rolling',
     )
-    KEY_ROLES = ('bass',)
+    KEY_ROLES = ('lead', 'stab', 'pad', 'bass')
     SIDECHAIN_DEPTH = 1.0
     SIDECHAIN_RELEASE = 0.18
 
     @classmethod
     def _generate_layers(cls) -> list[dict[str, Any]]:
-        forest = random.random() < 0.5
-
         kick = copy.deepcopy(cls._pick(_KICKS))
-        bass = copy.deepcopy(cls._pick(_FOREST_BASSES if forest else _DARK_BASSES))
+        bass = copy.deepcopy(cls._pick(_DARK_BASSES))
         hihat = copy.deepcopy(cls._pick(_HIHATS))
         kick['pattern']['velocities'] = _vel_kick(kick['pattern']['steps'])
-        # No ghost notes: a quiet 16th reads as a hole in the roll
-        bass['pattern']['velocities'] = _vel(bass['pattern']['steps'], accent_prob=0.3, ghost_prob=0.0)
+        bass['pattern']['velocities'] = _vel_flat(bass['pattern']['steps'], 0.84, 0.94)
         hihat['pattern']['velocities'] = _vel_groove(hihat['pattern']['steps'])
         layers = [kick, bass, hihat]
 
-        motif = copy.deepcopy(cls._pick(_FOREST_TWEAKS if forest else _DARK_MOTIFS))
+        motif = copy.deepcopy(cls._pick(_DARK_MOTIFS))
         motif['pattern']['velocities'] = _vel(motif['pattern']['steps'], accent_prob=0.25, ghost_prob=0.05)
-        if random.random() < 0.35:
-            motif['entry_loop'] = 2
         layers.append(motif)
 
-        atmosphere = copy.deepcopy(cls._pick(_FOREST_TEXTURES if forest else _DARK_ATMOSPHERES))
+        atmosphere = copy.deepcopy(cls._pick(_DARK_ATMOSPHERES))
         atmosphere['pattern']['velocities'] = _vel(atmosphere['pattern']['steps'], accent_prob=0.2, ghost_prob=0.1)
         layers.append(atmosphere)
 
-        if forest:
-            wood = copy.deepcopy(cls._pick(_WOOD_PERCS))
-            wood['pattern']['velocities'] = _vel(wood['pattern']['steps'], accent_prob=0.25, ghost_prob=0.2)
-            layers.append(wood)
-            glitch = cls._maybe(_FOREST_GLITCHES, 0.5)
-            if glitch is not None:
-                glitch = copy.deepcopy(glitch)
-                glitch['pattern']['velocities'] = _vel(glitch['pattern']['steps'], accent_prob=0.3, ghost_prob=0.15)
-                layers.append(glitch)
-        else:
-            metal = cls._maybe(_METAL_PERCS, 0.7)
-            if metal is not None:
-                metal = copy.deepcopy(metal)
-                metal['pattern']['velocities'] = _vel(metal['pattern']['steps'], accent_prob=0.2, ghost_prob=0.25)
-                layers.append(metal)
+        metal = cls._maybe(_METAL_PERCS, 0.7)
+        if metal is not None:
+            metal = copy.deepcopy(metal)
+            metal['pattern']['velocities'] = _vel(metal['pattern']['steps'], accent_prob=0.2, ghost_prob=0.25)
+            layers.append(metal)
 
         snare = cls._maybe(_SNARES, 0.35)
         if snare is not None:

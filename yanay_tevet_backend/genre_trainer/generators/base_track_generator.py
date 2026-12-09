@@ -255,6 +255,32 @@ def _slides(steps: list, prob: float = 0.25) -> list[bool]:
 
 
 # ---------------------------------------------------------------------------
+# THE PSY BASS VOICE
+#
+# Measured against the hearing model (Essentia's Discogs styles) on kick, bass and hats alone: a bass
+# note that decays like a pluck reads as Goa Trance (Psy-Trance 0.3), and the same line as a gated saw
+# reads as Psy-Trance (0.9). The gate is the sound: each note holds at full level for three quarters
+# of a 16th and stops dead, while a fast filter envelope snaps shut underneath it. Both parts matter
+# (a gated FM voice scored 0.3, a plucked saw 0.5); level and effects after it barely do. Goa keeps
+# its plucks, which is exactly what tells it from the rest.
+# ---------------------------------------------------------------------------
+_GATE = '32n.'  # three quarters of a 16th
+
+
+def _psy_bass(base: float, octaves: float, snap: float, hold: float = 0.3, q: float = 1.5,
+              wave: str = 'sawtooth') -> dict:
+    """MonoSynth options for the gated psy bass. `base` and `octaves` set where the filter rests and
+    how far each note kicks it open, `snap` how fast it closes (seconds), `hold` how open it stays."""
+    return {
+        'oscillator': {'type': wave},
+        'filter': {'Q': q, 'type': 'lowpass', 'rolloff': -24},
+        'envelope': {'attack': 0.002, 'decay': 0.05, 'sustain': 1, 'release': 0.01},
+        'filterEnvelope': {'attack': 0.001, 'decay': snap, 'sustain': hold, 'release': 0.02,
+                           'baseFrequency': base, 'octaves': octaves},
+    }
+
+
+# ---------------------------------------------------------------------------
 # KEY COHERENCE
 #
 # Every melodic layer pool is hand-written in its own key (the bass pool might

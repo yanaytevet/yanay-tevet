@@ -111,11 +111,97 @@ export const de: GenreStrings = {
   },
 
   families: {
-    psy: 'Psychedelic Trance',
+    psyProg: 'Psy: Progressive',
+    psyDay: 'Psy: Tag',
+    psyNight: 'Psy: Nacht',
+    psyFast: 'Psy: Schnell',
+    chill: 'Chill',
     bass: 'Bass Music',
     tek: 'Tek / Free Party',
     techno: 'Techno',
     house: 'House',
+  },
+
+  key: {
+    heading: 'Die Frage, die sie unterscheidet',
+    byEar: 'Nach Gehör:',
+    nodes: {
+      start: {
+        q: 'Kommt auf jeden Schlag eine Kick, gleichmäßig wie ein Uhrwerk?',
+        ear: 'Tipp mit dem Fuß mit. Vier gleichmäßige Schläge pro Takt, keine Lücken, kein Swing.',
+        a: ['Ja, gerader Four-on-the-Floor', 'Nein: gebrochen, Halftime oder gar kein Beat'],
+      },
+      beat: {
+        q: 'Wie bewegt sich der Beat?',
+        ear: 'Langsam und schwebend, rasende Breakbeats oder schwere Drops im halben Tempo?',
+        a: ['Langsam und schwebend, unter etwa 120 BPM', 'Schnelle Breakbeats, Snare auf 2 und 4', 'Schwere Halftime-Drops mit schmatzenden Psy-Sounds'],
+      },
+      chill: {
+        q: 'Was trägt den Track?',
+        ear: 'Hör darauf, was obenauf liegt, sobald du nicht mehr auf einen Drop wartest.',
+        a: ['Gar kein Beat, nur Pads und Texturen', 'Tiefer Reggae-Bass, Snares mit Echo und Offbeat-Akkorde', 'Psy-Sounds: Schmatzen und kosmische Pads', 'Ein entspannter Groove mit Weltmusik- oder organischen Klängen'],
+      },
+      breaks: {
+        q: 'Zerhackt und roh oder sauber und rollend?',
+        ear: 'Jungle zerhackt alte Drum-Breaks über einem tiefen Sub; Drum & Bass ist ein straffer Two-Step mit knurrendem Bass.',
+        a: ['Zerhackte Breaks über einem tiefen Sub-Bass', 'Ein sauberer Two-Step mit knurrendem Bass'],
+      },
+      tempo: {
+        q: 'Wie schnell ist es ungefähr?',
+        ear: 'Zähl 15 Sekunden lang die Kicks und nimm sie mal 4, oder tipp in einer BPM-App mit.',
+        a: ['Unter etwa 132: groovig, ohne Eile', '132–140: treibend, aber gleichmäßig', '140–148: hell und energiegeladen', '148–156: intensiv, nächtlich', '156–175: sehr schnell', 'Über 175: rasend'],
+      },
+      slow: {
+        q: 'Warm und federnd oder trocken und hypnotisch?',
+        ear: 'Offene Offbeat-Hats und Akkorde sprechen für House; karge Loops und eine schwere Kick für Techno.',
+        a: ['Warm und federnd', 'Trocken und hypnotisch'],
+      },
+      technos: {
+        q: 'Was liegt über der Kick?',
+        ear: 'Denk dir die Kick weg: Was übrig bleibt, verrät dir die Art von Techno.',
+        a: ['Ein Rumble und Stabs auf einem Ton', 'Eine schmatzende 303-Linie, die gleitet', 'Fast nichts: Klicks und ein winziger Groove', 'Arpeggios und große, emotionale Pads'],
+      },
+      mid: {
+        q: 'Rollt der Bass zwischen den Kicks?',
+        ear: 'Psy-Bass füllt die Lücken: Kick-Bass-Bass-Bass. Im Techno ist die Kick der Bass, oder der Bass sitzt neben der Kick.',
+        a: ['Ja, er rollt', 'Nein, die Kick trägt alles'],
+      },
+      prog: {
+        q: 'Was treibt den Track an?',
+        ear: 'Der Lead, der Groove oder die Kick?',
+        a: ['Ein weicher, melodischer Lead, der sich langsam aufbaut', 'Ein minimaler Groove mit schrägen kleinen Sounds', 'Eine technoharte Kick, düster und treibend'],
+      },
+      bright: {
+        q: 'Wie klingen die Leads?',
+        ear: 'Fröhlich und groß, geschichtet und acid, schmatzend ohne Melodie oder härter und chaotisch?',
+        a: ['Große, helle Leads und ein fröhlicher Groove', 'Geschichtete Melodien, 303-Acid, orientalische Skalen', 'Schmatzen und Zaps, kaum eine Melodie', 'Härter, chaotisch, weniger melodisch'],
+      },
+      night: {
+        q: 'Wie ist die Stimmung?',
+        ear: 'Nicht, wie dunkel der Raum wirkt: Was die Sounds selbst tun.',
+        a: ['Intensiv und chaotisch, aber nicht unheimlich', 'Verdreht und lebendig: Du siehst einen Wald vor dir', 'Rau, verzerrt, wie im Horrorfilm', 'Melodisch und angenehm', 'Kein rollender Bass: Eine verzerrte Kick ist der Bass'],
+      },
+      fast: {
+        q: 'Gibt es noch einen rollenden Psy-Bass?',
+        ear: 'Hör unter der Kick auf das Rollen: Kick-Bass-Bass-Bass.',
+        a: ['Ja, er rollt', 'Nein, die Kick ist verzerrt und ist der Bass'],
+      },
+      fastpsy: {
+        q: 'Knackig und sauber oder dreckig und verzerrt?',
+        ear: 'Hi-Tech klingt präzise und kosmisch; Dark klingt rau und unheimlich.',
+        a: ['Knackig, präzise, kosmisch', 'Rau, unheimlich, verzerrt', 'Verdrehte Waldsounds, unter etwa 156 BPM'],
+      },
+      hard: {
+        q: 'Was liegt über der Kick?',
+        ear: 'Acid-Loops oder Industrial-Loops?',
+        a: ['Rohe 303-Acid-Loops, Free-Party-Feeling', 'Industrial-Loops und eine grollende Kick'],
+      },
+      vfast: {
+        q: 'Sauber und kosmisch oder düsteres Chaos?',
+        ear: 'Ist es noch musikalisch, oder nur noch Druck und Lärm?',
+        a: ['Knackig, kosmisch, noch musikalisch', 'Düster, verzerrt, unerbittlich'],
+      },
+    },
   },
 
   traits: {

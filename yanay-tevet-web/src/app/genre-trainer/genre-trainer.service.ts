@@ -2,6 +2,7 @@ import {computed, Injectable, signal} from '@angular/core';
 import {GenreProfileSchema, getGenresView, getRandomTrackView, TrackSchema} from '../../generated-files/api/genre-trainer';
 import {GenreFamilyId, GenreTypeDisplay} from '../shared/string-display/genre-type-display';
 import {fill, injectStrings} from '../shared/i18n/strings';
+import {keySplit} from './genre-key';
 import {GENRE_STRINGS} from './i18n';
 
 export interface GenreFamily {
@@ -54,8 +55,18 @@ export interface Explanation {
   otherNote: string;
   verdict: string;
   reason: string;
+  // The style key's question where the two genres part, with the answer that leads to each. Null when
+  // the key does not hold one of them.
+  keyQuestion: KeyQuestion | null;
   rows: TraitRow[];
   tip: string;
+}
+
+export interface KeyQuestion {
+  question: string;
+  byEar: string;
+  actualAnswer: string;
+  otherAnswer: string;
 }
 
 const TRAITS: Exclude<Trait, 'tempo'>[] = ['drums', 'bass', 'signature', 'mood'];
@@ -64,16 +75,30 @@ const TELLING_TEMPO_GAP_BPM = 5;
 
 // v2 reworked psy_bass (now halftime bass music) and hightek (now hi-tech psytrance) and merged
 // forest_psy into dark_psy, so old records for those genres describe different music.
-const STATS_VERSION = 2;
-const GENRES_CHANGED_IN_V2 = ['psy_bass', 'hightek', 'forest_psy'];
+// v3 followed the style key: psytrance is now the plain style beside full_on, dark_psy lost its forest
+// half to forest, hightek starts at 155 BPM, and weird_finnish_trance is gone.
+const STATS_VERSION = 3;
+// Genres whose sound or meaning changed in each stats version: what was learned about them is dropped.
+const GENRES_CHANGED: Record<number, string[]> = {
+  2: ['psy_bass', 'hightek', 'forest_psy'],
+  3: ['hightek', 'forest_psy', 'psytrance', 'dark_psy', 'weird_finnish_trance'],
+};
+
+function genresChangedSince(version: number): Set<string> {
+  return new Set(Object.entries(GENRES_CHANGED).filter(([v]) => Number(v) > version).flatMap(([, genres]) => genres));
+}
 
 // Family focus used to be saved by English family name.
 const LEGACY_FAMILY_IDS: Record<string, GenreFamilyId> = {
-  'Psychedelic Trance': 'psy',
   'Bass Music': 'bass',
   'Tek / Free Party': 'tek',
   'Techno': 'techno',
   'House': 'house',
+};
+// The single psytrance family was split in four.
+const SPLIT_FAMILY_IDS: Record<string, GenreFamilyId[]> = {
+  'psy': ['psyProg', 'psyDay', 'psyNight', 'psyFast'],
+  'Psytrance': ['psyProg', 'psyDay', 'psyNight', 'psyFast'],
 };
 
 @Injectable()
@@ -255,10 +280,14 @@ export class GenreTrainerService {
     const relation = sameFamily
       ? (overlap ? strings.sameFamilyOverlap : faster ? strings.sameFamilyFaster : strings.sameFamilySlower)
       : (overlap ? strings.differentFamiliesOverlap : faster ? strings.differentFamiliesFaster : strings.differentFamiliesSlower);
-    const reason = [
-      fill(relation, {actual: actualLabel, actualRange, otherRange}),
-      strings.givesItAway[decider],
-    ].join(strings.sentenceSeparator);
+    const split = keySplit(t.genre, other, t.bpm);
+    const node = split ? this.t().key.nodes[split.node] : null;
+    const keyQuestion: KeyQuestion | null = split && node
+      ? {question: node.q, byEar: node.ear, actualAnswer: node.a[split.actualAnswer], otherAnswer: node.a[split.otherAnswer]}
+      : null;
+    // The key's question says what tells them apart; without one, the profiles' deciding trait does.
+    const relationText = fill(relation, {actual: actualLabel, actualRange, otherRange});
+    const reason = keyQuestion ? relationText : [relationText, strings.givesItAway[decider]].join(strings.sentenceSeparator);
 
     const rows: TraitRow[] = [
       {
@@ -282,7 +311,7 @@ export class GenreTrainerService {
       : fill(strings.tipListenFor[decider], {description: a[decider]});
 
     const otherNote = this.easyMode() ? strings.noteClosest : strings.noteYourGuess;
-    return {actualLabel, otherLabel, otherNote, verdict: strings.verdicts[verdict], reason, rows, tip};
+    return {actualLabel, otherLabel, otherNote, verdict: strings.verdicts[verdict], reason, keyQuestion, rows, tip};
   });
 
   readonly activeTrack = computed(() =>
@@ -381,7 +410,8 @@ export class GenreTrainerService {
     try {
       const raw = localStorage.getItem('genre_trainer_family_focus');
       if (raw) {
-        const saved = (JSON.parse(raw) as string[]).map(value => LEGACY_FAMILY_IDS[value] ?? value);
+        const saved = (JSON.parse(raw) as string[])
+          .flatMap(value => SPLIT_FAMILY_IDS[value] ?? [LEGACY_FAMILY_IDS[value] ?? value]);
         return new Set(saved.filter((value): value is GenreFamilyId => ids.has(value)));
       }
     } catch {
@@ -409,10 +439,13 @@ export class GenreTrainerService {
       const raw = localStorage.getItem('genre_trainer_stats');
       if (!raw) { return {}; }
       const stats = JSON.parse(raw) as Record<string, GenreStat>;
-      if (Number(localStorage.getItem('genre_trainer_stats_version') ?? 1) < STATS_VERSION) {
-        for (const genre of GENRES_CHANGED_IN_V2) {
+      const version = Number(localStorage.getItem('genre_trainer_stats_version') ?? 1);
+      if (version < STATS_VERSION) {
+        const changed = genresChangedSince(version);
+        for (const genre of changed) {
           delete stats[genre];
         }
+        this.dropConfusionsInStorage(changed);
         this.saveStatsToStorage(stats);
       }
       return stats;
@@ -420,6 +453,19 @@ export class GenreTrainerService {
       // ignore malformed storage
     }
     return {};
+  }
+
+  // Runs before the confusions signal is read from storage: genreStats is declared first.
+  private dropConfusionsInStorage(changed: Set<string>): void {
+    const raw = localStorage.getItem('genre_trainer_confusions');
+    if (!raw) { return; }
+    const kept = Object.fromEntries(
+      Object.entries(JSON.parse(raw) as Confusions)
+        .filter(([actual]) => !changed.has(actual))
+        .map(([actual, guesses]) => [actual, Object.fromEntries(Object.entries(guesses).filter(([g]) => !changed.has(g)))])
+        .filter(([, guesses]) => Object.keys(guesses).length > 0),
+    );
+    localStorage.setItem('genre_trainer_confusions', JSON.stringify(kept));
   }
 
   private saveStatsToStorage(stats: Record<string, GenreStat>): void {
@@ -535,8 +581,10 @@ export class GenreTrainerService {
   // A focus saved before a genre was renamed or merged would keep asking for a genre that no longer exists.
   private pruneFocus(known: string[]): void {
     const focus = this.focusGenres();
-    const kept = new Set([...focus].filter(g => known.includes(g)));
+    let kept = new Set([...focus].filter(g => known.includes(g)));
     if (kept.size !== focus.size) {
+      // One genre left is not a quiz: fall back to all of them.
+      if (kept.size === 1) { kept = new Set(); }
       this.focusGenres.set(kept);
       this.saveFocusToStorage(kept);
     }

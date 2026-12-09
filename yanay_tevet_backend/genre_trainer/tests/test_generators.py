@@ -11,9 +11,14 @@ from genre_trainer.views.get_random_track_view import TrackSchema
 _RUNS = 60
 
 _PSY = frozenset({
-    GenreType.PSYTRANCE, GenreType.PROGRESSIVE_PSY, GenreType.GOA, GenreType.DARK_PSY,
-    GenreType.HIGHTEK, GenreType.WEIRD_FINNISH_TRANCE,
+    GenreType.PROGRESSIVE_PSY, GenreType.ZENONESQUE, GenreType.PSYTECH, GenreType.GOA, GenreType.FULL_ON,
+    GenreType.PSYTRANCE, GenreType.TWILIGHT, GenreType.FOREST, GenreType.DARK_PSY, GenreType.HIGHTEK,
+    GenreType.PSYCORE,
 })
+# Everything but Goa plays the gated bass (base_track_generator.py, THE PSY BASS VOICE); Goa's plucked
+# bass is what tells it apart.
+_GATED_BASS = _PSY - {GenreType.GOA}
+_CHILL = frozenset({GenreType.PSYCHILL, GenreType.DOWNTEMPO, GenreType.AMBIENT, GenreType.DUB})
 _FOUR_ON_THE_FLOOR = _PSY | {
     GenreType.TECHNO, GenreType.HARD_TECHNO, GenreType.ACID_TECHNO, GenreType.MINIMAL_TECHNO,
     GenreType.MELODIC_TECHNO, GenreType.TEK, GenreType.HOUSE,
@@ -61,8 +66,9 @@ class EveryGenreTest(GeneratorTestCase):
                     self.assertIsNotNone(track['key_role'], 'the reveal needs a part to point at')
                     self.assertGreaterEqual(track['sidechain_depth'], 0)
                     self.assertGreater(track['sidechain_release'], 0)
-                    self.assertTrue(any(layer['id'] == 'kick' for layer in track['layers']),
-                                    'the sidechain duck is triggered by the layer with id "kick"')
+                    if genre != GenreType.AMBIENT:
+                        self.assertTrue(any(layer['id'] == 'kick' for layer in track['layers']),
+                                        'the sidechain duck is triggered by the layer with id "kick"')
                     for layer in track['layers']:
                         self.assert_layer_well_formed(layer)
 
@@ -119,6 +125,30 @@ class RhythmGrammarTest(GeneratorTestCase):
             for track in self.tracks(genre):
                 with self.subTest(genre=genre.value):
                     self.assertFalse(any(layer['role'] == 'sub' for layer in track['layers']))
+
+    def test_psy_basses_are_gated_and_goa_is_plucked(self) -> None:
+        """Measured: the gate reads as psytrance, a decaying pluck as Goa."""
+        for genre in _PSY:
+            for track in self.tracks(genre):
+                bass = next(layer for layer in track['layers'] if layer['role'] == 'bass')
+                sustain = bass['instrument']['options']['envelope']['sustain']
+                with self.subTest(genre=genre.value):
+                    if genre in _GATED_BASS:
+                        self.assertEqual(bass['instrument']['type'], 'MonoSynth')
+                        self.assertEqual(sustain, 1)
+                    else:
+                        self.assertEqual(sustain, 0)
+
+    def test_chill_is_never_four_on_the_floor(self) -> None:
+        for genre in _CHILL:
+            for track in self.tracks(genre):
+                kicks = [layer for layer in track['layers'] if layer['id'] == 'kick']
+                with self.subTest(genre=genre.value):
+                    self.assertFalse(kicks and _QUARTERS <= _hits(kicks[0]))
+
+    def test_ambient_has_no_drums(self) -> None:
+        for track in self.tracks(GenreType.AMBIENT):
+            self.assertFalse({layer['role'] for layer in track['layers']} & {'kick', 'snare', 'hihat'})
 
     def test_breakbeats_keep_the_backbeat(self) -> None:
         for genre in _BACKBEAT:

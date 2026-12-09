@@ -4,7 +4,7 @@ from typing import Any
 
 from genre_trainer.enums.genre_type import GenreType
 from genre_trainer.generators.base_track_generator import (
-    BaseTrackGenerator, GenreProfile, _N, _cfg, _dist, _reverb, _delay, _filt, _auto, _pingpong,
+    BaseTrackGenerator, GenreProfile, _GATE, _psy_bass, _N, _cfg, _dist, _reverb, _delay, _filt, _auto, _pingpong,
     _transpose_layer_to_root, _vel, _vel_groove, _vel_kick, _vel_snare, _four, _phrase, _roll,
 )
 
@@ -14,98 +14,73 @@ from genre_trainer.generators.base_track_generator import (
 # for this genre; at most a touch of drive on one variant.
 # ---------------------------------------------------------------------------
 _KICKS = [
-    # Tick — barely any body, all attack
-    _cfg('kick', 'kick', 1, '32n', 'MembraneSynth',
-         {'pitchDecay': 0.01, 'octaves': 6,
-          'envelope': {'attack': 0.001, 'decay': 0.11, 'sustain': 0, 'release': 0.03}},
-         [], _four('A1')),
-    # Snap — higher tuning, even shorter
-    _cfg('kick', 'kick', 1, '32n', 'MembraneSynth',
-         {'pitchDecay': 0.008, 'octaves': 7,
-          'envelope': {'attack': 0.001, 'decay': 0.09, 'sustain': 0, 'release': 0.02}},
-         [], _four('B1')),
-    # Thump — a little more low end for the darker hi-tech tracks
-    _cfg('kick', 'kick', 1, '32n', 'MembraneSynth',
-         {'pitchDecay': 0.014, 'octaves': 5,
-          'envelope': {'attack': 0.001, 'decay': 0.13, 'sustain': 0, 'release': 0.03}},
+    # Punch — a real kick, just short: the body is gone before the first bass 16th at 200 BPM
+    _cfg('kick', 'kick', 0, '8n', 'MembraneSynth',
+         {'pitchDecay': 0.03, 'octaves': 7,
+          'envelope': {'attack': 0.001, 'decay': 0.22, 'sustain': 0, 'release': 0.05}},
+         [_dist(0.3, 0.5)], _four('G1')),
+    # Snap — a faster, wider sweep: more click
+    _cfg('kick', 'kick', 0, '8n', 'MembraneSynth',
+         {'pitchDecay': 0.022, 'octaves': 8,
+          'envelope': {'attack': 0.001, 'decay': 0.2, 'sustain': 0, 'release': 0.04}},
+         [_dist(0.25, 0.45)], _four('A1')),
+    # Thump — lower and rounder, for the darker tracks
+    _cfg('kick', 'kick', 0, '8n', 'MembraneSynth',
+         {'pitchDecay': 0.034, 'octaves': 6.5,
+          'envelope': {'attack': 0.001, 'decay': 0.24, 'sustain': 0, 'release': 0.05}},
+         [_dist(0.35, 0.5)], _four('F#1')),
+    # Clean — no drive, the tightest
+    _cfg('kick', 'kick', 0, '8n', 'MembraneSynth',
+         {'pitchDecay': 0.026, 'octaves': 7.5,
+          'envelope': {'attack': 0.001, 'decay': 0.19, 'sustain': 0, 'release': 0.04}},
          [], _four('G#1')),
-    # Driven tick — a light drive to sharpen the click
-    _cfg('kick', 'kick', 1, '32n', 'MembraneSynth',
-         {'pitchDecay': 0.01, 'octaves': 6,
-          'envelope': {'attack': 0.001, 'decay': 0.1, 'sustain': 0, 'release': 0.025}},
-         [_dist(0.2, 0.25)], _four('A#1')),
-    # Laser tick — the widest sweep, a zap-like transient
-    _cfg('kick', 'kick', 1, '32n', 'MembraneSynth',
-         {'pitchDecay': 0.012, 'octaves': 8,
-          'envelope': {'attack': 0.001, 'decay': 0.1, 'sustain': 0, 'release': 0.025}},
-         [_filt('lowpass', 6000, 0.7)], _four('C2')),
 ]
 
 # ---------------------------------------------------------------------------
-# BASSES — rolling K-B-B-B like all psy, but every note is a 40-60 ms spike: a
-# bright resonant filter snap per note and a cutoff swept across the loop.
+# BASSES — rolling K-B-B-B like all psy, gated, with the filter left more than
+# half open: measured at 170 BPM, the bright bass reads as psytrance (0.75) and
+# a dark one barely does (0.39). A cutoff sweeps across the loop on top.
 # The roll is the constant; notes move by octave flicks and semitones.
 # Written on A1; key coherence moves the root within a tritone.
 # ---------------------------------------------------------------------------
-_ZAP_SAW = {
-    'oscillator': {'type': 'sawtooth'},
-    'filter': {'type': 'lowpass', 'Q': 8, 'rolloff': -24},
-    'envelope': {'attack': 0.001, 'decay': 0.05, 'sustain': 0, 'release': 0.015},
-    'filterEnvelope': {'attack': 0.001, 'decay': 0.035, 'sustain': 0, 'release': 0.015,
-                       'baseFrequency': 300, 'octaves': 3.5},
-}
-_ZAP_SQUARE = {
-    'oscillator': {'type': 'square'},
-    'filter': {'type': 'lowpass', 'Q': 10, 'rolloff': -24},
-    'envelope': {'attack': 0.001, 'decay': 0.045, 'sustain': 0, 'release': 0.015},
-    'filterEnvelope': {'attack': 0.001, 'decay': 0.03, 'sustain': 0, 'release': 0.015,
-                       'baseFrequency': 260, 'octaves': 4},
-}
-# FM at unison ratio: each note opens with a bright metallic bite that collapses within 25 ms
-_FM_SNAP = {
-    'harmonicity': 1, 'modulationIndex': 16,
-    'envelope': {'attack': 0.001, 'decay': 0.05, 'sustain': 0, 'release': 0.015},
-    'modulationEnvelope': {'attack': 0.001, 'decay': 0.025, 'sustain': 0, 'release': 0.01},
-}
-_FM_BITE = {
-    'harmonicity': 2, 'modulationIndex': 10,
-    'envelope': {'attack': 0.001, 'decay': 0.045, 'sustain': 0, 'release': 0.015},
-    'modulationEnvelope': {'attack': 0.001, 'decay': 0.02, 'sustain': 0, 'release': 0.01},
-}
+_BRIGHT = _psy_bass(200, 4.5, 0.05, hold=0.6)
+_BRIGHT_RES = _psy_bass(190, 4.6, 0.045, hold=0.55, q=2)
+_SNAP = _psy_bass(220, 4.4, 0.04, hold=0.6, q=2.5)
+_BITE = _psy_bass(180, 4.6, 0.05, hold=0.5)
 
 _BASSES = [
     # Root roll with an octave pop closing each bar
-    _cfg('bass', 'bass', -6, '32n', 'MonoSynth', _ZAP_SAW,
+    _cfg('bass', 'bass', -4, _GATE, 'MonoSynth', _BRIGHT,
          [_dist(0.25, 0.3), _filt('lowpass', 2000, 4)],
          _roll('A1 A1 A1', 'A1 A1 A1', 'A1 A1 A1', 'A1 A1 A2',
                'A1 A1 A1', 'A1 A1 A1', 'A1 A1 A1', 'A1 C2 A2'),
          automation=[_auto('effect:1:frequency', 900, 5000, 'tri')]),
     # Octave rattle — every middle 16th an octave up, the whole line bright and jumpy
-    _cfg('bass', 'bass', -7, '32n', 'FMSynth', _FM_SNAP,
+    _cfg('bass', 'bass', -4, _GATE, 'MonoSynth', _SNAP,
          [_filt('lowpass', 2500, 3)],
          _roll('A1 A2 A1', 'A1 A2 A1', 'A1 A2 A1', 'A1 A2 A1',
                'A1 A2 A1', 'A1 A2 A1', 'C2 C3 C2', 'Bb1 Bb2 Bb1'),
          automation=[_auto('effect:0:frequency', 1200, 6000, 'ramp')]),
     # Semitone flick — the last 16th of each beat bends a half-step up
-    _cfg('bass', 'bass', -6, '32n', 'MonoSynth', _ZAP_SQUARE,
+    _cfg('bass', 'bass', -4, _GATE, 'MonoSynth', _BRIGHT_RES,
          [_dist(0.3, 0.3), _filt('lowpass', 1800, 5)],
          _roll('A1 A1 Bb1', 'A1 A1 A1', 'A1 A1 Bb1', 'A1 A1 A1',
                'A1 A1 Bb1', 'A1 A1 A1', 'A1 A1 Bb1', 'C2 Bb1 A1'),
          automation=[_auto('effect:1:frequency', 800, 4500, 'tri')]),
     # Stepping roots — whole beats shift to the b2, b3 and the major seventh below
-    _cfg('bass', 'bass', -6, '32n', 'MonoSynth', _ZAP_SAW,
+    _cfg('bass', 'bass', -4, _GATE, 'MonoSynth', _BRIGHT,
          [_dist(0.2, 0.25), _filt('lowpass', 2200, 4)],
          _roll('A1 A1 A1', 'A1 A1 A1', 'Bb1 Bb1 Bb1', 'A1 A1 A1',
                'A1 A1 A1', 'A1 A1 A1', 'C2 C2 C2', 'G#1 G#1 G#1'),
          automation=[_auto('effect:1:frequency', 1000, 5500, 'tri')]),
     # Fifth skip — the middle 16th leaps to the fifth, a bouncing machine figure
-    _cfg('bass', 'bass', -7, '32n', 'FMSynth', _FM_BITE,
+    _cfg('bass', 'bass', -4, _GATE, 'MonoSynth', _BITE,
          [_filt('lowpass', 2400, 4)],
          _roll('A1 E2 A1', 'A1 A1 A1', 'A1 E2 A1', 'A1 A1 A1',
                'A1 E2 A1', 'A1 A1 A1', 'A1 Eb2 A1', 'A1 A1 A2'),
          automation=[_auto('effect:0:frequency', 1000, 5000, 'tri')]),
     # Minor-third pop — the last 16th lifts to the third, darker turn in bar 2
-    _cfg('bass', 'bass', -6, '32n', 'MonoSynth', _ZAP_SQUARE,
+    _cfg('bass', 'bass', -4, _GATE, 'MonoSynth', _BRIGHT_RES,
          [_dist(0.25, 0.3), _filt('lowpass', 1900, 5)],
          _roll('A1 A1 C2', 'A1 A1 A1', 'A1 A1 C2', 'A1 A1 A1',
                'A1 A1 C2', 'A1 A1 A1', 'Bb1 Bb1 Bb1', 'A1 A1 Bb1'),
@@ -295,6 +270,29 @@ _LEADS = [
 ]
 
 # ---------------------------------------------------------------------------
+# RUNS — the musical part: a continuous 16th-note FM zap line, root pedal under
+# a broken chord. One always plays; measured at 190 BPM it lifts the psytrance
+# reading from 0.53 to 0.69, and it is what "fast and still musical" means.
+# ---------------------------------------------------------------------------
+_LASER = {
+    'harmonicity': 3, 'modulationIndex': 28,
+    'envelope': {'attack': 0.001, 'decay': 0.09, 'sustain': 0, 'release': 0.03},
+    'modulationEnvelope': {'attack': 0.001, 'decay': 0.03, 'sustain': 0, 'release': 0.02},
+}
+_RUNS = [
+    _cfg('run', 'lead', -15, '16n', 'FMSynth', _LASER, [_delay('8n.', 0.3, 0.2)],
+         ['A4', 'E5', 'A4', 'C5', 'A4', 'E5', 'A4', 'A5', 'A4', 'F5', 'A4', 'D5', 'A4', 'F5', 'A4', 'Bb5',
+          'A4', 'E5', 'A4', 'C5', 'A4', 'E5', 'A4', 'A5', 'A4', 'G5', 'A4', 'E5', 'A4', 'F5', 'E5', 'D5']),
+    _cfg('run', 'lead', -15, '16n', 'FMSynth', _LASER, [_pingpong('8n.', 0.3, 0.2)],
+         ['A5', 'A4', 'E5', 'A4', 'A5', 'A4', 'D5', 'A4', 'A5', 'A4', 'C5', 'A4', 'Bb4', 'A4', 'C5', 'A4',
+          'A5', 'A4', 'E5', 'A4', 'A5', 'A4', 'F5', 'A4', 'G5', 'A4', 'F5', 'A4', 'E5', 'D5', 'C5', 'Bb4']),
+    _cfg('run', 'lead', -16, '16n', 'FMSynth', {**_LASER, 'harmonicity': 2},
+         [_delay('16n', 0.3, 0.2), _reverb(1.2, 0.15)],
+         ['A4', 'A4', 'A5', 'A4', 'C5', 'A4', 'A5', 'A4', 'A4', 'A4', 'A5', 'A4', 'Eb5', 'D5', 'C5', 'A4',
+          'A4', 'A4', 'A5', 'A4', 'C5', 'A4', 'A5', 'A4', 'E5', 'F5', 'E5', 'C5', 'A4', 'G4', 'A4', 'C5']),
+]
+
+# ---------------------------------------------------------------------------
 # RISERS — optional noise sweeps marking every fourth loop.
 # ---------------------------------------------------------------------------
 _RISERS = [
@@ -314,20 +312,20 @@ _RISERS = [
 
 
 class HightekTrackGenerator(BaseTrackGenerator):
-    """Hi-tech psytrance: a ticking kick, a needle-short rolling bass, and glitch FX as the signature."""
+    """Hi-tech psytrance: a short kick, a bright rolling bass, and crisp, laser-like leads and zaps."""
     GENRE = GenreType.HIGHTEK
-    BPM_RANGE = (180, 195)
-    LEVEL_DB = 0.0
+    BPM_RANGE = (155, 200)
+    LEVEL_DB = -4.3
     PROFILE = GenreProfile(
-        drums='Very short, clicky four-on-the-floor kick; fast hi-hats',
-        bass='Rolling K-B-B-B with tiny, bright notes',
-        signature='Bursts of glitchy 32nd-note zaps, blips and stutters',
-        mood='Frantic, sci-fi, relentless',
+        drums='Short, punchy four-on-the-floor kick; fast hi-hats',
+        bass='Rolling K-B-B-B, bright and clean',
+        signature='Crisp, laser-like leads with bursts of 32nd-note zaps and blips',
+        mood='Fast, precise, cosmic, still musical',
         key_trait='signature',
         kick_pattern='four',
         bass_pattern='rolling',
     )
-    KEY_ROLES = ('perc', 'bass')
+    KEY_ROLES = ('lead', 'perc', 'bass')
     SIDECHAIN_DEPTH = 1.0
     SIDECHAIN_RELEASE = 0.12
 
@@ -346,7 +344,7 @@ class HightekTrackGenerator(BaseTrackGenerator):
 
         # Half the tracks trade two different glitch layers loop by loop, so the FX never repeat
         # exactly — the restlessness is part of the genre.
-        if random.random() < 0.5:
+        if random.random() < 0.35:
             glitches = [copy.deepcopy(fx) for fx in random.sample(_GLITCH_FX, 2)]
             for remainder, fx in enumerate(glitches):
                 fx['loop_modulo'] = 2
@@ -354,8 +352,14 @@ class HightekTrackGenerator(BaseTrackGenerator):
         else:
             glitches = [copy.deepcopy(cls._pick(_GLITCH_FX))]
         for fx in glitches:
+            fx['volume'] -= 4  # decoration around the lead, not the main event
             fx['pattern']['velocities'] = _vel(fx['pattern']['steps'], accent_prob=0.3, ghost_prob=0.15)
         layers.extend(glitches)
+
+        # Always a run: fast and still musical is what separates hi-tech from psycore.
+        run = copy.deepcopy(cls._pick(_RUNS))
+        run['pattern']['velocities'] = _vel(run['pattern']['steps'], accent_prob=0.2, ghost_prob=0.0)
+        layers.append(run)
 
         lead = cls._maybe(_LEADS, 0.4)
         if lead is not None:

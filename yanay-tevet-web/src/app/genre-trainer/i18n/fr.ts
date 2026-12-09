@@ -111,11 +111,97 @@ export const fr: GenreStrings = {
   },
 
   families: {
-    psy: 'Trance psychédélique',
+    psyProg: 'Psy : progressive',
+    psyDay: 'Psy : jour',
+    psyNight: 'Psy : nuit',
+    psyFast: 'Psy : rapide',
+    chill: 'Chill',
     bass: 'Bass music',
     tek: 'Tek / free party',
     techno: 'Techno',
     house: 'House',
+  },
+
+  key: {
+    heading: 'La question qui les départage',
+    byEar: 'À l’oreille :',
+    nodes: {
+      start: {
+        q: 'Y a-t-il un kick sur chaque temps, régulier comme une horloge ?',
+        ear: 'Tapez du pied. Quatre coups égaux par mesure, sans trou, sans swing.',
+        a: ['Oui, un four-on-the-floor régulier', 'Non : cassé, halftime, ou pas de rythme du tout'],
+      },
+      beat: {
+        q: 'Comment le rythme avance-t-il ?',
+        ear: 'Lent et flottant, des breakbeats lancés à toute vitesse, ou de lourds drops à mi-tempo ?',
+        a: ['Lent et flottant, sous 120 BPM environ', 'Breakbeats rapides, caisse claire sur le 2 et le 4', 'Lourds drops halftime avec des squelches psy'],
+      },
+      chill: {
+        q: 'Qu’est-ce qui porte le morceau ?',
+        ear: 'Écoutez ce qui reste au premier plan quand vous n’attendez plus de drop.',
+        a: ['Aucun rythme, seulement des nappes et des textures', 'Basse reggae profonde, caisses claires en écho et accords à contretemps', 'Des sons psy : squelches et nappes cosmiques', 'Un groove détendu avec des sons world ou organiques'],
+      },
+      breaks: {
+        q: 'Haché et brut, ou propre et roulant ?',
+        ear: 'La jungle hache de vieux breaks de batterie sur un sub profond ; la drum & bass est un two-step serré avec une basse qui gronde.',
+        a: ['Breaks hachés sur un sub profond', 'Un two-step propre avec une basse qui gronde'],
+      },
+      tempo: {
+        q: 'À quelle vitesse, à peu près ?',
+        ear: 'Comptez les kicks pendant 15 secondes et multipliez par 4, ou tapez le tempo dans une appli BPM.',
+        a: ['Sous 132 environ : groovy, sans hâte', '132–140 : soutenu mais régulier', '140–148 : lumineux et énergique', '148–156 : intense, nocturne', '156–175 : très rapide', 'Au-delà de 175 : frénétique'],
+      },
+      slow: {
+        q: 'Chaud et rebondissant, ou sec et hypnotique ?',
+        ear: 'Charleys ouverts à contretemps et accords : house. Boucles dépouillées et kick lourd : techno.',
+        a: ['Chaud et rebondissant', 'Sec et hypnotique'],
+      },
+      technos: {
+        q: 'Qu’y a-t-il au-dessus du kick ?',
+        ear: 'Enlevez le kick dans votre tête : ce qui reste vous dit de quelle techno il s’agit.',
+        a: ['Un grondement et des stabs sur une seule note', 'Une ligne de 303 qui couine et glisse', 'Presque rien : des clics et un tout petit groove', 'Des arpèges et de grandes nappes pleines d’émotion'],
+      },
+      mid: {
+        q: 'Entre les kicks, la basse roule-t-elle ?',
+        ear: 'La basse psy remplit les trous : kick-basse-basse-basse. En techno, le kick fait la basse, ou la basse tombe à côté du kick.',
+        a: ['Oui, elle roule', 'Non, c’est le kick qui porte'],
+      },
+      prog: {
+        q: 'Qu’est-ce qui fait avancer le morceau ?',
+        ear: 'Le lead, le groove ou le kick ?',
+        a: ['Un lead fluide et mélodique qui monte lentement', 'Un groove minimal avec de petits sons décalés', 'Un kick dur comme en techno, sombre et entraînant'],
+      },
+      bright: {
+        q: 'À quoi ressemblent les leads ?',
+        ear: 'Joyeux et amples, superposés et acid, couinants sans mélodie, ou plus durs et chaotiques ?',
+        a: ['De grands leads lumineux et un groove joyeux', 'Mélodies superposées, acid 303, gammes orientales', 'Squelches et zaps, presque pas de mélodie', 'Plus dur, chaotique, moins mélodique'],
+      },
+      night: {
+        q: 'Quelle est l’ambiance ?',
+        ear: 'Pas l’obscurité de la salle : ce que font les sons eux-mêmes.',
+        a: ['Intense et chaotique, mais pas effrayant', 'Tordu et vivant : on imagine une forêt', 'Sale, saturé, film d’horreur', 'Mélodique et confortable', 'Pas de basse roulante : un kick saturé fait la basse'],
+      },
+      fast: {
+        q: 'Y a-t-il encore une basse psy qui roule ?',
+        ear: 'Écoutez sous le kick le roulement kick-basse-basse-basse.',
+        a: ['Oui, elle roule', 'Non, le kick est saturé et fait la basse'],
+      },
+      fastpsy: {
+        q: 'Net et propre, ou sale et saturé ?',
+        ear: 'La hi-tech sonne précise et cosmique ; la dark sonne sale et inquiétante.',
+        a: ['Net, précis, cosmique', 'Sale, inquiétant, saturé', 'Sons de forêt tordus, sous 156 BPM environ'],
+      },
+      hard: {
+        q: 'Qu’y a-t-il au-dessus du kick ?',
+        ear: 'Des boucles acid ou des boucles industrielles ?',
+        a: ['Boucles acid 303 brutes, esprit free party', 'Boucles industrielles et kick qui gronde'],
+      },
+      vfast: {
+        q: 'Propre et cosmique, ou chaos sombre ?',
+        ear: 'Est-ce encore musical, ou est-ce de la pression et du bruit ?',
+        a: ['Net, cosmique, encore musical', 'Sombre, saturé, implacable'],
+      },
+    },
   },
 
   traits: {

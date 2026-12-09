@@ -324,7 +324,7 @@ _PADS = [
 class JungleTrackGenerator(BaseTrackGenerator):
     GENRE = GenreType.JUNGLE
     BPM_RANGE = (160, 170)
-    LEVEL_DB = -8.4
+    LEVEL_DB = -6.8
     PROFILE = GenreProfile(
         drums='Busy, chopped amen-style break: ghost snares, rolls, bar 2 different from bar 1',
         bass='Deep dub sub: long held notes moving slowly',

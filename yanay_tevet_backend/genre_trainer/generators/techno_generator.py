@@ -431,7 +431,7 @@ _FILLS = [
 class TechnoTrackGenerator(BaseTrackGenerator):
     GENRE = GenreType.TECHNO
     BPM_RANGE = (130, 138)
-    LEVEL_DB = -2.5
+    LEVEL_DB = -4.2
     PROFILE = GenreProfile(
         drums='Round, punchy four-on-the-floor kick; offbeat open hi-hat over 16ths',
         bass="A rumble from the kick's tail on the 16ths after it, or an offbeat bass",

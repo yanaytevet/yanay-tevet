@@ -373,7 +373,7 @@ _FILLS = [
 class TekTrackGenerator(BaseTrackGenerator):
     GENRE = GenreType.TEK
     BPM_RANGE = (162, 172)
-    LEVEL_DB = -6.0
+    LEVEL_DB = -6.6
     PROFILE = GenreProfile(
         drums='Overdriven, lo-fi, relentless kick, with extra 16ths rolling into the downbeat',
         bass='Dry, crushed offbeat bass',

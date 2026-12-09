@@ -287,7 +287,7 @@ _STABS = [
 class MinimalTechnoTrackGenerator(BaseTrackGenerator):
     GENRE = GenreType.MINIMAL_TECHNO
     BPM_RANGE = (124, 130)
-    LEVEL_DB = -1.9
+    LEVEL_DB = -2.0
     PROFILE = GenreProfile(
         drums='Clean, round four-on-the-floor kick; sparse hi-hats that drop in and out',
         bass='Sparse, short, round notes in the gaps',

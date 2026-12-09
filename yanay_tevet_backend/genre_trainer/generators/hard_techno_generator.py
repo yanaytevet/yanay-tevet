@@ -375,7 +375,7 @@ _FILLS = [
 class HardTechnoTrackGenerator(BaseTrackGenerator):
     GENRE = GenreType.HARD_TECHNO
     BPM_RANGE = (145, 155)
-    LEVEL_DB = -7.7
+    LEVEL_DB = -8.8
     PROFILE = GenreProfile(
         drums='Loud, heavily distorted kick with a pitched tail; fast 16th hi-hats',
         bass='Distorted rolling rumble that growls between the kicks',

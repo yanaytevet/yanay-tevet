@@ -111,11 +111,97 @@ export const es: GenreStrings = {
   },
 
   families: {
-    psy: 'Trance psicodélico',
+    psyProg: 'Psy: progresivo',
+    psyDay: 'Psy: día',
+    psyNight: 'Psy: noche',
+    psyFast: 'Psy: rápido',
+    chill: 'Chill',
     bass: 'Bass music',
     tek: 'Tek / free party',
     techno: 'Techno',
     house: 'House',
+  },
+
+  key: {
+    heading: 'La pregunta que los distingue',
+    byEar: 'De oído:',
+    nodes: {
+      start: {
+        q: '¿Hay un bombo en cada tiempo, constante como un reloj?',
+        ear: 'Marca el pulso con el pie. Cuatro golpes iguales por compás, sin huecos ni swing.',
+        a: ['Sí, un four-on-the-floor constante', 'No: ritmo roto, halftime o sin ritmo'],
+      },
+      beat: {
+        q: '¿Cómo se mueve el ritmo?',
+        ear: '¿Es lento y flotante, son breakbeats a toda velocidad o drops pesados a mitad de tempo?',
+        a: ['Lento y flotante, por debajo de unos 120 BPM', 'Breakbeats rápidos, caja en el 2 y el 4', 'Drops pesados en halftime con burbujeos psy'],
+      },
+      chill: {
+        q: '¿Qué lo sostiene?',
+        ear: 'Fíjate en lo que queda arriba cuando dejas de esperar un drop.',
+        a: ['Sin ritmo, solo pads y texturas', 'Bajo profundo de reggae, cajas con eco y acordes a contratiempo', 'Sonidos psy: burbujeos y pads cósmicos', 'Un groove relajado con sonidos orgánicos o del mundo'],
+      },
+      breaks: {
+        q: '¿Troceado y crudo, o limpio y rodante?',
+        ear: 'El jungle trocea viejos breaks de batería sobre un sub profundo; el drum & bass es un two-step ajustado con un bajo que gruñe.',
+        a: ['Breaks troceados sobre un subbajo profundo', 'Un two-step limpio con un bajo que gruñe'],
+      },
+      tempo: {
+        q: '¿Más o menos a qué velocidad va?',
+        ear: 'Cuenta los bombos durante 15 segundos y multiplica por 4, o marca el pulso en una app de BPM.',
+        a: ['Por debajo de unos 132: con groove, sin prisa', '132–140: con empuje pero estable', '140–148: brillante y enérgico', '148–156: intenso, nocturno', '156–175: muy rápido', 'Más de 175: frenético'],
+      },
+      slow: {
+        q: '¿Cálido y saltarín, o seco e hipnótico?',
+        ear: 'Hats abiertos a contratiempo y acordes indican house; loops desnudos y un bombo pesado indican techno.',
+        a: ['Cálido y saltarín', 'Seco e hipnótico'],
+      },
+      technos: {
+        q: '¿Qué hay encima del bombo?',
+        ear: 'Quita el bombo mentalmente: lo que queda te dice qué tipo de techno es.',
+        a: ['Un rumble y stabs de una sola nota', 'Una línea de 303 burbujeante que se desliza', 'Casi nada: clics y un groove mínimo', 'Arpegios y grandes pads emotivos'],
+      },
+      mid: {
+        q: 'Entre bombo y bombo, ¿rueda el bajo?',
+        ear: 'El bajo psy rellena los huecos: bombo-bajo-bajo-bajo. En el techno el bombo es el bajo, o el bajo va fuera del bombo.',
+        a: ['Sí, rueda', 'No, el bombo lo lleva todo'],
+      },
+      prog: {
+        q: '¿Qué lo impulsa?',
+        ear: '¿El lead, el groove o el bombo?',
+        a: ['Un lead suave y melódico que crece poco a poco', 'Un groove minimalista con sonidos pequeños y raros', 'Un bombo duro como el del techno, oscuro y con empuje'],
+      },
+      bright: {
+        q: '¿Cómo suenan los leads?',
+        ear: '¿Alegres y grandes, en capas y ácidos, burbujeantes sin melodía, o más duros y caóticos?',
+        a: ['Leads grandes y brillantes y un groove alegre', 'Melodías en capas, acid de 303, escalas orientales', 'Burbujeos y zaps, apenas una melodía', 'Más duro, caótico, menos melódico'],
+      },
+      night: {
+        q: '¿Cuál es el ambiente?',
+        ear: 'No lo oscura que parece la sala: lo que hacen los propios sonidos.',
+        a: ['Intenso y caótico, pero no da miedo', 'Retorcido y vivo: te imaginas un bosque', 'Áspero, distorsionado, de película de terror', 'Melódico y cómodo', 'Sin bajo rodante: un bombo distorsionado hace de bajo'],
+      },
+      fast: {
+        q: '¿Sigue habiendo un bajo psy rodante?',
+        ear: 'Escucha bajo el bombo el rodar bombo-bajo-bajo-bajo.',
+        a: ['Sí, rueda', 'No, el bombo está distorsionado y hace de bajo'],
+      },
+      fastpsy: {
+        q: '¿Nítido y limpio, o sucio y distorsionado?',
+        ear: 'El hi-tech suena preciso y cósmico; el dark suena áspero e inquietante.',
+        a: ['Nítido, preciso, cósmico', 'Áspero, inquietante, distorsionado', 'Sonidos retorcidos de bosque, por debajo de unos 156 BPM'],
+      },
+      hard: {
+        q: '¿Qué hay encima del bombo?',
+        ear: '¿Loops de acid o loops industriales?',
+        a: ['Loops crudos de acid 303, ambiente de free party', 'Loops industriales y un bombo que retumba'],
+      },
+      vfast: {
+        q: '¿Limpio y cósmico, o caos oscuro?',
+        ear: '¿Sigue siendo musical, o es presión y ruido?',
+        a: ['Nítido, cósmico, todavía musical', 'Oscuro, distorsionado, implacable'],
+      },
+    },
   },
 
   traits: {

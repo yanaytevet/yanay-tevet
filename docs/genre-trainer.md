@@ -30,8 +30,33 @@ Tone.js, and the user guesses the genre (Hard) or the family (Easy). Nothing is 
   and jungle keep the snare on 2 and 4, and so on. A pattern that breaks one of these teaches the ear the
   wrong cue, so a new pool entry has to pass them.
 - Genre ids outlive their meaning: `hightek` is hi-tech psytrance, `psy_bass` is halftime psybass bass
-  music, and `dark_psy` also covers forest psy. The frontend's labels (`shared/string-display/
-  genre-type-display.ts`) say what they are now, along with the descriptions and the families.
+  music, and `psytrance` is the plain style beside `full_on` (squelches and zaps, no big tune). The
+  frontend's labels (`shared/string-display/genre-type-display.ts`) say what they are now, along with
+  the families.
+- The style list, the tempo ranges and what each style should sound like follow the user's Psy Style
+  Key (a Claude artifact) and the `what-am-i-hearing` skill. Several generators share pools on purpose:
+  forest uses the forest pools in `dark_psy_generator.py`, full-on and twilight use psytrance's kicks
+  and hats, Zenonesque uses progressive's drums, psytech uses techno's hats and stabs, psycore uses
+  hi-tech's hats. Ambient has no drums and so no layer with id `kick`.
+
+## Tuning by measurement
+
+The sounds are checked against the hearing model the skill uses (Essentia's Discogs styles): render
+tracks with `renderWav`, loop each to a minute with ffmpeg, and run
+`~/dev/open-lineups/open-lineups-hearing/discogs_styles.py` on them. It reads our two-bar loops well
+enough to steer by, and it is the only ear in the loop, so measure before and after changing a voice.
+
+- **The psy bass is a gated saw** (`_psy_bass` and `_GATE` in `base_track_generator.py`). On kick, bass
+  and hats alone, a bass that decays like a pluck read as Goa Trance (Psy-Trance 0.3); the same line
+  gated read as Psy-Trance (0.9). Gate and saw both matter; level and effects after it barely do. Goa
+  keeps its plucks, which is what tells it from the rest, and a test holds both sides of that.
+- **Above about 160 BPM** the same voice scores lower. A real kick (decay near 0.2 s, not a tick), a
+  bass whose filter stays more than half open, and a lead bring it back (0.39 to 0.75 at 170).
+- **A resonant, sliding lead reads as Goa.** Twilight's riffs are squares and FM for that reason.
+- The model cannot split twilight, forest and dark, or progressive, Zenonesque and psytech (the skill
+  says the same of real records). Those are told apart by the key's by-ear words only.
+- Renders stop when the page reloads, and `ng serve` reloads it on any frontend edit: don't edit the
+  frontend while a batch of renders is running.
 
 ## Frontend — `yanay-tevet-web/src/app/genre-trainer/`
 
@@ -48,9 +73,12 @@ Tone.js, and the user guesses the genre (Hard) or the family (Easy). Nothing is 
 - `GenreTrainerService` holds the game state: adaptive next-genre pick (unseen, often-missed and
   often-confused genres come up more), per-genre stats and confusions in `localStorage`, and the reveal's
   comparison. `genre_trainer_stats_version` resets stats for genres whose meaning changed.
-- On a miss the reveal explains it from the two profiles (in easy mode, against the guessed family's
-  genre closest in tempo): a verdict (same family and overlapping tempo = Very close, one of them =
-  Close), the traits side by side, and the trait that tells them apart — a tempo gap of 5 BPM or more,
-  else a different kick pattern, else the real genre's own trait if it is melodic, else a different
-  bass pattern, else the guessed genre's melodic trait. "Compare A/B" alternates the two tracks every two
+- On a miss the reveal explains it (in easy mode, against the guessed family's genre closest in
+  tempo): a verdict (same family and overlapping tempo = Very close, one of them = Close), the style
+  key's question where the two styles part with the answer that leads to each, and the traits side by
+  side. The key is `genre-key.ts`: a tree of questions whose answers lead to another question or a
+  genre; its text is `GENRE_STRINGS.key.nodes`, answers in the same order as the targets. A new genre
+  has to be added to the tree, or its misses fall back to the old computed line (the trait that tells
+  them apart: a tempo gap of 5 BPM or more, else a different kick pattern, and so on), which also
+  still picks the starred row and the tip. "Compare A/B" alternates the two tracks every two
   loops (`GenreTrainerAudioService.playAlternating`).

@@ -318,7 +318,7 @@ _PERCS = [
 class HouseTrackGenerator(BaseTrackGenerator):
     GENRE = GenreType.HOUSE
     BPM_RANGE = (122, 128)
-    LEVEL_DB = -1.6
+    LEVEL_DB = -2.4
     PROFILE = GenreProfile(
         drums='Four-on-the-floor kick, clap on 2 and 4, swung offbeat open hat and shaker',
         bass='Offbeat, syncopated bass with octave jumps, never on the kick',

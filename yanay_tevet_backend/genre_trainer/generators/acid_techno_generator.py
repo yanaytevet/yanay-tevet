@@ -287,7 +287,7 @@ _ACID_LEADS = [
 class AcidTechnoTrackGenerator(BaseTrackGenerator):
     GENRE = GenreType.ACID_TECHNO
     BPM_RANGE = (132, 140)
-    LEVEL_DB = -7.0
+    LEVEL_DB = -6.9
     PROFILE = GenreProfile(
         drums='Distorted four-on-the-floor kick, 16th hi-hats, offbeat open hat',
         bass='A TB-303 line: squelching resonant filter, accents, notes sliding into each other',
