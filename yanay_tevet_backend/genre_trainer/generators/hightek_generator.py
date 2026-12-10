@@ -314,7 +314,7 @@ _RISERS = [
 class HightekTrackGenerator(BaseTrackGenerator):
     """Hi-tech psytrance: a short kick, a bright rolling bass, and crisp, laser-like leads and zaps."""
     GENRE = GenreType.HIGHTEK
-    BPM_RANGE = (155, 200)
+    BPM_RANGE = (170, 200)
     LEVEL_DB = -4.3
     PROFILE = GenreProfile(
         drums='Short, punchy four-on-the-floor kick; fast hi-hats',

@@ -77,11 +77,13 @@ const TELLING_TEMPO_GAP_BPM = 5;
 // forest_psy into dark_psy, so old records for those genres describe different music.
 // v3 followed the style key: psytrance is now the plain style beside full_on, dark_psy lost its forest
 // half to forest, hightek starts at 155 BPM, and weird_finnish_trance is gone.
-const STATS_VERSION = 3;
+// v4: hightek is back to 170+ BPM (a crisp sound under 170 is twilight, the user's call, 10 December).
+const STATS_VERSION = 4;
 // Genres whose sound or meaning changed in each stats version: what was learned about them is dropped.
 const GENRES_CHANGED: Record<number, string[]> = {
   2: ['psy_bass', 'hightek', 'forest_psy'],
   3: ['hightek', 'forest_psy', 'psytrance', 'dark_psy', 'weird_finnish_trance'],
+  4: ['hightek'],
 };
 
 function genresChangedSince(version: number): Set<string> {
