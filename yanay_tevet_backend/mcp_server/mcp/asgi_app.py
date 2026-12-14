@@ -1,5 +1,8 @@
 import asyncio
 
+from asgiref.sync import sync_to_async
+from django.db import close_old_connections
+
 from mcp_server.mcp.server import build_mcp_server
 
 # Built once at import time (after django.setup()). The streamable_http_app() call also
@@ -25,6 +28,22 @@ async def _run_session_manager() -> None:
         await asyncio.Event().wait()  # never set; keeps the run() context alive
 
 
+async def with_fresh_db_connection(app, scope, receive, send) -> None:
+    """Run one MCP request with Django's per-request database-connection hygiene.
+
+    Django closes stale connections on its request_started/request_finished signals, but MCP
+    requests bypass Django's handler, so those never fire here. All MCP database work (token checks
+    in the auth middleware, tool calls in the session manager's task group) runs on asgiref's one
+    shared sync thread, so without this it reuses one connection forever: once Postgres drops it,
+    every MCP request fails with "the connection is closed" until the process restarts.
+    """
+    await sync_to_async(close_old_connections)()
+    try:
+        await app(scope, receive, send)
+    finally:
+        await sync_to_async(close_old_connections)()
+
+
 async def mcp_asgi_app(scope, receive, send) -> None:
     global _started
     if scope['type'] == 'lifespan':
@@ -37,4 +56,4 @@ async def mcp_asgi_app(scope, receive, send) -> None:
         _started = True
         asyncio.ensure_future(_run_session_manager())
     await _ready.wait()
-    await _starlette_app(scope, receive, send)
+    await with_fresh_db_connection(_starlette_app, scope, receive, send)
