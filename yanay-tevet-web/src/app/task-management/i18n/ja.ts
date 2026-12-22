@@ -16,6 +16,7 @@ export const ja: TasksStrings = {
   statuses: {
     todo: '未完了',
     in_progress: '進行中',
+    waiting: 'あなたの回答待ち',
     done: '完了',
     cancelled: '中止',
   },
@@ -132,5 +133,35 @@ export const ja: TasksStrings = {
     linkNeedsTarget: '各リンクにウェブアドレスかIDを入力してください。',
     none: 'なし',
     changedElsewhere: '開いた後に、このタスクが変更されました。編集内容は下に残っています。保存すると、次の新しい内容が置き換えられます:',
+  },
+
+  waiting: {
+    title: 'あなたの回答待ち',
+    answer: '回答する',
+    yourAnswer: 'あなたの回答',
+    send: '回答を送信',
+    questionClosed: 'この質問はすでに回答されたか、差し替えられました。',
+    sendFailed: '回答を送信できませんでした。もう一度お試しください。',
+    questionPlaceholder: '作業を進める前に、何への回答が必要ですか？',
+    questionMissing: 'このタスクが待っている質問を書いてください。',
+  },
+
+  claim: {
+    chipLabel: '{name}が担当中。解放する',
+    releaseTitle: 'このタスクを解放しますか？',
+    releaseText: '「{name}」が{date}から担当しています。解放すると、別のセッションが始められるようになります。',
+    release: '解放',
+  },
+
+  log: {
+    title: '作業ログ',
+    placeholder: 'メモを追加',
+    empty: 'まだ何もありません。',
+    question: '質問',
+    answer: '回答',
+    deleteEntry: '記録を削除',
+    deleteConfirm: 'この記録を削除しますか？元に戻せません。',
+    loadFailed: '作業ログを読み込めませんでした。',
+    saveFailed: '保存できませんでした。もう一度お試しください。',
   },
 };

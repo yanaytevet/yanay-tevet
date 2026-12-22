@@ -6,10 +6,13 @@ from django.db import transaction
 from django.db.models import F, Func, JSONField, Max, Value
 from django.utils import timezone
 
+from task_management.enums.task_log_kind import TaskLogKind
 from task_management.enums.task_status import TaskStatus
 from task_management.exceptions.task_changed_exception import TaskChangedException
+from task_management.exceptions.task_claimed_exception import TaskClaimedException
 from task_management.managers.task_tag_manager import TaskTagManager
 from task_management.models.task import Task
+from task_management.models.task_log_entry import TaskLogEntry
 from task_management.models.task_project import TaskProject
 from task_management.serializers.task_serializers.task_serializer import TaskLinkSchema, TaskWritableSchema
 from common.django_utils.model_utils import ModelUtils
@@ -22,6 +25,8 @@ from users.models import User
 
 class TaskManager:
     DAILY_RESET_HOUR = 4
+    # A repeating task in one of these keeps it overnight: it was dropped, or somebody still owes it an answer.
+    KEPT_BY_RESET = [TaskStatus.CANCELLED, TaskStatus.WAITING]
 
     def __init__(self, user: User) -> None:
         self.user = user
@@ -78,7 +83,7 @@ class TaskManager:
             due_ids = [
                 task.id
                 async for task in Task.objects.filter(project_id=project.id, is_repeating=True)
-                .exclude(status=TaskStatus.CANCELLED)
+                .exclude(status__in=self.KEPT_BY_RESET)
                 if task.last_reset_at is None
                 or task.last_reset_at < self._last_reset_boundary(tzinfo, task.repeat_days)
             ]
@@ -86,8 +91,10 @@ class TaskManager:
                 continue
             due_tasks = Task.objects.filter(id__in=due_ids)
             # Reset tasks that were started/completed in a previous cycle back to TODO.
-            reset_count = await due_tasks.exclude(status__in=[TaskStatus.TODO, TaskStatus.CANCELLED]).aupdate(
+            reset_count = await due_tasks.exclude(status__in=[TaskStatus.TODO, *self.KEPT_BY_RESET]).aupdate(
                 status=TaskStatus.TODO,
+                claimed_by='',
+                claimed_at=None,
                 completed_at=None,
                 last_reset_at=now,
                 updated_at=now,
@@ -105,6 +112,8 @@ class TaskManager:
                 await TaskProjectWebsocketEventManager(project.id).announce_change()
 
     async def create_task(self, project_id: int, writable: TaskWritableSchema) -> Task:
+        if writable.status == TaskStatus.WAITING:
+            raise self._question_required()
         await self._validate_parent(project_id, writable.parent_id)
         writable = await self._with_clean_lists(writable, project_id)
         next_order = await self._next_order(project_id, writable.parent_id)
@@ -122,9 +131,12 @@ class TaskManager:
 
     async def update_task(
         self, task: Task, writable: TaskWritableSchema, seen_updated_at: datetime | None = None,
+        question: str | None = None, session_name: str = '',
     ) -> None:
         """Change the fields set on writable. Given seen_updated_at, the updated_at of the task as the caller
-        read it, raises TaskChangedException if one of those fields was also changed since."""
+        read it, raises TaskChangedException if one of those fields was also changed since.
+
+        A change to waiting needs the question to answer, which goes into the work log."""
         fields = writable.model_dump(exclude_unset=True)
         if 'parent_id' in fields:
             await self._validate_parent(task.project_id, fields['parent_id'], task_id=task.id)
@@ -133,7 +145,7 @@ class TaskManager:
             # A page left open overnight can update a task before anything has read it today. Without
             # the reset first, the next read would undo this update as if it were yesterday's.
             await self.reset_due_repeating_tasks(task.project_id)
-        await sync_to_async(self._save_changes)(task.id, writable, seen_updated_at)
+        await sync_to_async(self._save_changes)(task.id, writable, seen_updated_at, question, session_name)
         await task.arefresh_from_db()
         await TaskProjectWebsocketEventManager(task.project_id).announce_change()
 
@@ -153,23 +165,133 @@ class TaskManager:
         await task.adelete()
         await TaskProjectWebsocketEventManager(task.project_id).announce_change()
 
-    def _save_changes(self, task_id: int, writable: TaskWritableSchema, seen_updated_at: datetime | None) -> None:
+    def _save_changes(
+        self, task_id: int, writable: TaskWritableSchema, seen_updated_at: datetime | None,
+        question: str | None, session_name: str,
+    ) -> None:
         # Two saves of one task take turns, so each checks and changes what the other left.
         with transaction.atomic():
             task = Task.objects.select_for_update().get(id=task_id)
             before = self._tracked_values(task)
-            changed_at = dict(task.field_changed_at)
             async_to_sync(ModelUtils.update_from_schema)(task, writable)
             if seen_updated_at is not None:
                 self._raise_if_changed_since(seen_updated_at, task, before)
-            self._sync_completed_at(task)
-            self._sync_repeating(task)
-            now = timezone.now().isoformat()
-            after = self._tracked_values(task)
-            task.field_changed_at = {
-                **changed_at, **{field: now for field, value in after.items() if value != before[field]},
-            }
-            task.save()
+            if question is not None and task.status != TaskStatus.WAITING:
+                raise RestAPIException(
+                    status_code=StatusCode.HTTP_400_BAD_REQUEST,
+                    message='Only a waiting task has a question. Set the status to waiting with it.',
+                    error_code='question_without_waiting',
+                )
+            if question is not None and before['status'] == TaskStatus.WAITING:
+                # A second question would hide the first, which nobody answered yet.
+                raise RestAPIException(
+                    status_code=StatusCode.HTTP_409_CONFLICT,
+                    message='The task already waits for an answer. To replace the question, change the status back first.',
+                    error_code='already_waiting',
+                )
+            if question is None and task.status == TaskStatus.WAITING and before['status'] != TaskStatus.WAITING:
+                raise self._question_required()
+            self._save_with_history(task, before)
+            if question is not None:
+                self._add_log_entry(task, TaskLogKind.QUESTION, question, session_name)
+
+    async def claim_task(self, task: Task, session_name: str, take_over: bool = False) -> None:
+        """Mark an open task as being worked on by one Claude session. Raises TaskClaimedException when a session
+        holds it, even one with the same name, as two sessions may pick the same name."""
+        if task.is_repeating:
+            await self.reset_due_repeating_tasks(task.project_id)
+        await sync_to_async(self._claim)(task.id, session_name, take_over)
+        await task.arefresh_from_db()
+        await TaskProjectWebsocketEventManager(task.project_id).announce_change()
+
+    def _claim(self, task_id: int, session_name: str, take_over: bool) -> None:
+        # Two claims take turns, so the second one sees the first.
+        with transaction.atomic():
+            task = Task.objects.select_for_update().get(id=task_id)
+            if task.status in TaskStatus.get_closed():
+                raise RestAPIException(
+                    status_code=StatusCode.HTTP_409_CONFLICT,
+                    message=f'This task is {task.status}. Reopen it before claiming it.',
+                    error_code='task_closed',
+                )
+            if task.claimed_by and not take_over:
+                raise TaskClaimedException(task.claimed_by, task.claimed_at)
+            before = self._tracked_values(task)
+            task.claimed_by = session_name
+            task.claimed_at = timezone.now()
+            # A waiting task still needs its answer, whoever works on it.
+            if task.status == TaskStatus.TODO:
+                task.status = TaskStatus.IN_PROGRESS
+            self._save_with_history(task, before)
+
+    async def release_task(self, task: Task, claimed_by: str) -> None:
+        """End the claim held by claimed_by, and refuse if another session holds the task by now. A task in progress
+        goes back to todo, and a waiting one keeps waiting."""
+        await sync_to_async(self._release)(task.id, claimed_by)
+        await task.arefresh_from_db()
+        await TaskProjectWebsocketEventManager(task.project_id).announce_change()
+
+    def _release(self, task_id: int, claimed_by: str) -> None:
+        with transaction.atomic():
+            task = Task.objects.select_for_update().get(id=task_id)
+            if not task.claimed_by:
+                return
+            if task.claimed_by != claimed_by:
+                raise TaskClaimedException(task.claimed_by, task.claimed_at)
+            before = self._tracked_values(task)
+            task.claimed_by = ''
+            task.claimed_at = None
+            if task.status == TaskStatus.IN_PROGRESS:
+                task.status = TaskStatus.TODO
+            self._save_with_history(task, before)
+
+    async def answer_question(self, task: Task, question_id: int, text: str, session_name: str = '') -> None:
+        """Log the answer and end the wait: back to in progress for the session that claimed the task, or to todo."""
+        await sync_to_async(self._answer)(task.id, question_id, text, session_name)
+        await task.arefresh_from_db()
+        await TaskProjectWebsocketEventManager(task.project_id).announce_change()
+
+    def _answer(self, task_id: int, question_id: int, text: str, session_name: str) -> None:
+        with transaction.atomic():
+            task = Task.objects.select_for_update().get(id=task_id)
+            current = TaskLogEntry.objects.filter(task_id=task_id, kind=TaskLogKind.QUESTION).order_by('-id').first()
+            if task.status != TaskStatus.WAITING or current is None or current.id != question_id:
+                raise RestAPIException(
+                    status_code=StatusCode.HTTP_409_CONFLICT,
+                    message='The task no longer waits for an answer to this question.',
+                    error_code='question_closed',
+                )
+            before = self._tracked_values(task)
+            task.status = TaskStatus.IN_PROGRESS if task.claimed_by else TaskStatus.TODO
+            self._save_with_history(task, before)
+            self._add_log_entry(task, TaskLogKind.ANSWER, text, session_name)
+
+    def _add_log_entry(self, task: Task, kind: TaskLogKind, text: str, session_name: str) -> None:
+        TaskLogEntry.objects.create(task=task, author=self.user, session_name=session_name, kind=kind, text=text)
+
+    def _question_required(self) -> RestAPIException:
+        return RestAPIException(
+            status_code=StatusCode.HTTP_400_BAD_REQUEST,
+            message='A task can only be changed to waiting together with the question it waits on.',
+            error_code='question_required',
+        )
+
+    def _save_with_history(self, task: Task, before: dict[str, object]) -> None:
+        """Save a locked task, recording when each field that differs from before was changed."""
+        self._sync_completed_at(task)
+        self._sync_repeating(task)
+        self._sync_claim(task)
+        now = timezone.now().isoformat()
+        task.field_changed_at = {
+            **task.field_changed_at,
+            **{field: now for field, value in self._tracked_values(task).items() if value != before[field]},
+        }
+        task.save()
+
+    def _sync_claim(self, task: Task) -> None:
+        if task.status not in (TaskStatus.IN_PROGRESS, TaskStatus.WAITING):
+            task.claimed_by = ''
+            task.claimed_at = None
 
     def _tracked_values(self, task: Task) -> dict[str, object]:
         return {

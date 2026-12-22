@@ -18,6 +18,7 @@ export const en = {
   statuses: {
     todo: 'To do',
     in_progress: 'In progress',
+    waiting: 'Waiting for you',
     done: 'Done',
     cancelled: 'Cancelled',
   } satisfies Record<TaskStatus, string>,
@@ -142,6 +143,39 @@ export const en = {
     linkNeedsTarget: 'Add a web address or an id for each link.',
     none: 'None',
     changedElsewhere: 'This task changed since you opened it. Your edits are kept below. Saving them replaces the newer version:',
+  },
+
+  // Tasks that wait for an answer
+  waiting: {
+    title: 'Waiting for you',
+    answer: 'Answer',
+    yourAnswer: 'Your answer',
+    send: 'Send answer',
+    questionClosed: 'This question was already answered or replaced.',
+    sendFailed: 'Your answer could not be sent. Try again.',
+    questionPlaceholder: 'What needs an answer before the work can go on?',
+    questionMissing: 'Write the question this task waits on.',
+  },
+
+  // A Claude session working on a task
+  claim: {
+    chipLabel: 'Claimed by {name}. Release it',
+    releaseTitle: 'Release this task?',
+    releaseText: '“{name}” has had this task since {date}. Releasing it lets another session start it.',
+    release: 'Release',
+  },
+
+  // Work log
+  log: {
+    title: 'Work log',
+    placeholder: 'Add a note',
+    empty: 'Nothing here yet.',
+    question: 'Question',
+    answer: 'Answer',
+    deleteEntry: 'Delete entry',
+    deleteConfirm: 'Delete this entry? This cannot be undone.',
+    loadFailed: 'Could not load the work log.',
+    saveFailed: 'That could not be saved. Try again.',
   },
 };
 

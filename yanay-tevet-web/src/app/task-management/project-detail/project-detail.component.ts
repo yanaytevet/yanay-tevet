@@ -6,7 +6,7 @@ import {FormControl, ReactiveFormsModule} from '@angular/forms';
 import {ActivatedRoute, RouterLink} from '@angular/router';
 import {isAxiosError} from 'axios';
 import {debounceTime, filter, fromEvent, merge, Subject, Subscription} from 'rxjs';
-import {bootstrapGripVertical} from '@ng-icons/bootstrap-icons';
+import {bootstrapGripVertical, bootstrapRobot} from '@ng-icons/bootstrap-icons';
 import {NgIcon, provideIcons} from '@ng-icons/core';
 import {
   featherArchive,
@@ -34,6 +34,7 @@ import {
   listTaskProjectMembersView,
   listTaskTagsView,
   paginateTasksView,
+  releaseTaskView,
   reorderTasksView,
   shareTaskProjectView,
   TaskPriority,
@@ -60,6 +61,7 @@ import {
   TaskDialogResult,
   TaskDialogValues,
 } from '../dialogs/task-dialog/task-dialog.component';
+import {AnswerDialogComponent, AnswerDialogData} from '../dialogs/answer-dialog/answer-dialog.component';
 import {
   linkHref,
   formatRepeatDays,
@@ -228,6 +230,12 @@ export class ProjectDetailComponent {
       const text = href ? link.label || new URL(href).hostname : [link.label, link.target].filter(Boolean).join(' · ');
       return {href, text, target: link.target};
     })])));
+  readonly claimLabelById = computed(() => {
+    const template = this.t().claim.chipLabel;
+    return Object.fromEntries(this.tasks()
+      .filter(task => task.claimed_by)
+      .map(task => [task.id, fill(template, {name: task.claimed_by})]));
+  });
   readonly completedLabel = computed(() => {
     const t = this.t().detail;
     const closed = this.closedTasks();
@@ -297,6 +305,7 @@ export class ProjectDetailComponent {
   protected readonly featherShare2 = featherShare2;
   protected readonly featherTrash2 = featherTrash2;
   protected readonly bootstrapGripVertical = bootstrapGripVertical;
+  protected readonly bootstrapRobot = bootstrapRobot;
 
   constructor() {
     this.route.paramMap.subscribe(params => {
@@ -543,6 +552,8 @@ export class ProjectDetailComponent {
         confirmActionName: this.t().save,
         ...this.dialogValues(task),
         showStatus: true,
+        taskId: task.id,
+        openQuestionId: task.question?.id ?? null,
         knownTags: this.knownTags(),
         refused,
       },
@@ -580,6 +591,7 @@ export class ProjectDetailComponent {
       repeat_days: edits.repeatDays,
       links: edits.links,
       tags: edits.tags,
+      question: edits.question,
     };
     let base = task;
     while (true) {
@@ -610,6 +622,43 @@ export class ProjectDetailComponent {
     } catch (err) {
       await this.dialogService.showNotificationDialog({title: this.t().error, text: `${err}`});
       return null;
+    }
+  }
+
+  async answer(task: TaskSchema): Promise<void> {
+    if (!task.question) {
+      return;
+    }
+    const saved = await this.runWrite(() => this.dialogService.open<AnswerDialogData, TaskSchema>(
+      AnswerDialogComponent, {taskId: task.id, taskName: task.name, question: task.question!}));
+    if (saved) {
+      this.tasks.update(prev => prev.map(t => (t.id === saved.id ? saved : t)));
+    }
+  }
+
+  async releaseClaim(task: TaskSchema): Promise<void> {
+    const t = this.t();
+    const format = new Intl.DateTimeFormat(this.languageService.language(), {dateStyle: 'medium', timeStyle: 'short'});
+    const confirmed = await this.dialogService.getBooleanFromConfirmationDialog({
+      title: t.claim.releaseTitle,
+      text: fill(t.claim.releaseText, {name: task.claimed_by, date: format.format(new Date(task.claimed_at!))}),
+      confirmActionName: t.claim.release,
+      cancelActionName: t.cancel,
+    });
+    if (!confirmed) {
+      return;
+    }
+    try {
+      const {data} = await this.runWrite(() =>
+        releaseTaskView({body: {claimed_by: task.claimed_by}, path: {object_id: task.id}, throwOnError: true}));
+      this.tasks.update(prev => prev.map(other => (other.id === data.id ? data : other)));
+    } catch (err) {
+      if (isAxiosError(err) && err.response?.status === 409) {
+        // Another session holds it by now: show that one instead of ending its claim.
+        await this.refetchTask(task.id);
+        return;
+      }
+      await this.dialogService.showNotificationDialog({title: t.error, text: `${err}`});
     }
   }
 

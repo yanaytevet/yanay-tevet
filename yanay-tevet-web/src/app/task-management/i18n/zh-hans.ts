@@ -16,6 +16,7 @@ export const zhHans: TasksStrings = {
   statuses: {
     todo: '待办',
     in_progress: '进行中',
+    waiting: '等你答复',
     done: '已完成',
     cancelled: '已取消',
   },
@@ -132,5 +133,35 @@ export const zhHans: TasksStrings = {
     linkNeedsTarget: '请为每个链接填写网址或编号。',
     none: '无',
     changedElsewhere: '此任务在你打开后已被更改。你的修改仍保留在下方，保存后将替换较新的版本：',
+  },
+
+  waiting: {
+    title: '等你答复',
+    answer: '答复',
+    yourAnswer: '你的答复',
+    send: '发送答复',
+    questionClosed: '此问题已有答复或已被替换。',
+    sendFailed: '无法发送你的答复。请重试。',
+    questionPlaceholder: '继续之前需要先回答什么？',
+    questionMissing: '请写下此任务等待答复的问题。',
+  },
+
+  claim: {
+    chipLabel: '由 {name} 认领。释放',
+    releaseTitle: '释放此任务？',
+    releaseText: '“{name}”自 {date} 起认领了此任务。释放后，其他会话可以开始处理。',
+    release: '释放',
+  },
+
+  log: {
+    title: '工作日志',
+    placeholder: '添加备注',
+    empty: '暂无记录。',
+    question: '问题',
+    answer: '答复',
+    deleteEntry: '删除记录',
+    deleteConfirm: '删除这条记录？此操作无法撤销。',
+    loadFailed: '无法加载工作日志。',
+    saveFailed: '无法保存。请重试。',
   },
 };

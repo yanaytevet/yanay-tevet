@@ -16,6 +16,7 @@ export const de: TasksStrings = {
   statuses: {
     todo: 'Offen',
     in_progress: 'In Arbeit',
+    waiting: 'Wartet auf dich',
     done: 'Erledigt',
     cancelled: 'Abgebrochen',
   },
@@ -133,5 +134,35 @@ export const de: TasksStrings = {
     linkNeedsTarget: 'Gib für jeden Link eine Webadresse oder ID an.',
     none: 'Keine',
     changedElsewhere: 'Diese Aufgabe wurde geändert, seit du sie geöffnet hast. Deine Änderungen stehen noch unten. Beim Speichern ersetzen sie die neuere Version:',
+  },
+
+  waiting: {
+    title: 'Wartet auf dich',
+    answer: 'Antworten',
+    yourAnswer: 'Deine Antwort',
+    send: 'Antwort senden',
+    questionClosed: 'Diese Frage wurde bereits beantwortet oder ersetzt.',
+    sendFailed: 'Deine Antwort konnte nicht gesendet werden. Versuche es noch einmal.',
+    questionPlaceholder: 'Was muss geklärt werden, bevor es weitergeht?',
+    questionMissing: 'Schreib die Frage auf, auf die diese Aufgabe wartet.',
+  },
+
+  claim: {
+    chipLabel: 'Übernommen von {name}. Freigeben',
+    releaseTitle: 'Diese Aufgabe freigeben?',
+    releaseText: '„{name}“ hat diese Aufgabe seit {date}. Nach der Freigabe kann eine andere Sitzung sie beginnen.',
+    release: 'Freigeben',
+  },
+
+  log: {
+    title: 'Arbeitsprotokoll',
+    placeholder: 'Notiz hinzufügen',
+    empty: 'Noch keine Einträge.',
+    question: 'Frage',
+    answer: 'Antwort',
+    deleteEntry: 'Eintrag löschen',
+    deleteConfirm: 'Diesen Eintrag löschen? Das lässt sich nicht rückgängig machen.',
+    loadFailed: 'Das Arbeitsprotokoll konnte nicht geladen werden.',
+    saveFailed: 'Das konnte nicht gespeichert werden. Versuche es noch einmal.',
   },
 };

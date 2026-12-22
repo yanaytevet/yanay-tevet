@@ -7,6 +7,8 @@
         </button>
     </app-page-header>
 
+    <app-waiting-tasks/>
+
     @if (isLoading()) {
         <app-loading-state [label]="t().list.loading"/>
     } @else if (projects().length === 0) {

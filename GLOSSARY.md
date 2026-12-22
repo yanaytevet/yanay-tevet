@@ -25,6 +25,12 @@ Avoid: editor, participant.
 **Task project**: a group of tasks in Task Management.
 Avoid: list, board.
 
+**Claim**: a Claude session's hold on a task it is working on. Releasing it lets another session start the task.
+Avoid: lock, assignment.
+
+**Work log**: the dated entries on a task: notes, questions and answers. The brief stays in the description.
+Avoid: comments, history.
+
 **Apartment hunt project**: one search for a home to rent, with the apartments considered for it.
 Avoid: rental project.
 

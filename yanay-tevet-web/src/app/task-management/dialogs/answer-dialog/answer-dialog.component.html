@@ -1,0 +1,23 @@
+<div class="dialog-container w-full">
+    <h2><bdi>{{ data.taskName }}</bdi></h2>
+
+    <div class="mb-4 rounded-lg bg-warning-soft p-3 max-h-60 overflow-y-auto">
+        <div class="text-body text-writing whitespace-pre-wrap break-words" dir="auto">{{ data.question.text }}</div>
+    </div>
+
+    <div class="flex flex-col gap-1.5">
+        <span class="input-label">{{ t().waiting.yourAnswer }}</span>
+        <textarea class="main-input w-full leading-relaxed" rows="4" dir="auto" maxlength="10000"
+                  [attr.aria-label]="t().waiting.yourAnswer" [formControl]="answerCtrl"></textarea>
+        @if (error(); as error) {
+            <div class="text-caption text-danger" role="alert">
+                {{ error === 'closed' ? t().waiting.questionClosed : t().waiting.sendFailed }}
+            </div>
+        }
+    </div>
+
+    <div class="dialog-buttons-container">
+        <button type="button" class="btn btn-secondary" (click)="emitClose(null)">{{ t().cancel }}</button>
+        <button type="button" class="btn btn-primary" [disabled]="isSending()" (click)="send()">{{ t().waiting.send }}</button>
+    </div>
+</div>

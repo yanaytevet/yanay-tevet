@@ -5,7 +5,7 @@ import {fill} from '../shared/i18n/strings';
 
 export const TASK_PRIORITY_ORDER: TaskPriority[] = ['none', 'low', 'medium', 'high', 'urgent'];
 
-export const TASK_STATUS_ORDER: TaskStatus[] = ['todo', 'in_progress', 'done', 'cancelled'];
+export const TASK_STATUS_ORDER: TaskStatus[] = ['todo', 'in_progress', 'waiting', 'done', 'cancelled'];
 
 // Something a task points to: a web address, or an id from another system, such as a ticket number.
 export interface TaskLink {

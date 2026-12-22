@@ -302,6 +302,46 @@ export type TaskLinkSchema = {
 };
 
 /**
+ * TaskLogEntrySchema
+ */
+export type TaskLogEntrySchema = {
+    /**
+     * Id
+     */
+    id: number;
+    /**
+     * Task Id
+     */
+    task_id: number;
+    kind: TaskLogKind;
+    /**
+     * Text
+     */
+    text: string;
+    /**
+     * Author Id
+     */
+    author_id: number | null;
+    /**
+     * Author Name
+     */
+    author_name: string;
+    /**
+     * Session Name
+     */
+    session_name: string;
+    /**
+     * Created At
+     */
+    created_at: string;
+};
+
+/**
+ * TaskLogKind
+ */
+export type TaskLogKind = 'note' | 'question' | 'answer';
+
+/**
  * TaskPriority
  */
 export type TaskPriority = 'none' | 'low' | 'medium' | 'high' | 'urgent';
@@ -373,6 +413,15 @@ export type TaskSchema = {
      */
     tags: Array<string>;
     /**
+     * Claimed By
+     */
+    claimed_by: string;
+    /**
+     * Claimed At
+     */
+    claimed_at: string | null;
+    question: TaskLogEntrySchema | null;
+    /**
      * Created At
      */
     created_at: string;
@@ -385,7 +434,7 @@ export type TaskSchema = {
 /**
  * TaskStatus
  */
-export type TaskStatus = 'todo' | 'in_progress' | 'done' | 'cancelled';
+export type TaskStatus = 'todo' | 'in_progress' | 'waiting' | 'done' | 'cancelled';
 
 /**
  * ReorderTasksPath
@@ -515,6 +564,72 @@ export type TaskUpdateSchema = {
      * Seen Updated At
      */
     seen_updated_at?: string | null;
+    /**
+     * Question
+     */
+    question?: string | null;
+};
+
+/**
+ * ReleaseTaskSchema
+ */
+export type ReleaseTaskSchema = {
+    /**
+     * Claimed By
+     */
+    claimed_by: string;
+};
+
+/**
+ * AnswerTaskSchema
+ */
+export type AnswerTaskSchema = {
+    /**
+     * Question Id
+     */
+    question_id: number;
+    /**
+     * Text
+     */
+    text: string;
+};
+
+/**
+ * WaitingTaskSchema
+ */
+export type WaitingTaskSchema = {
+    /**
+     * Id
+     */
+    id: number;
+    /**
+     * Name
+     */
+    name: string;
+    priority: TaskPriority;
+    /**
+     * Project Id
+     */
+    project_id: number;
+    /**
+     * Project Name
+     */
+    project_name: string;
+    /**
+     * Claimed By
+     */
+    claimed_by: string;
+    question: TaskLogEntrySchema;
+};
+
+/**
+ * WaitingTasksSchema
+ */
+export type WaitingTasksSchema = {
+    /**
+     * Tasks
+     */
+    tasks: Array<WaitingTaskSchema>;
 };
 
 /**
@@ -525,6 +640,26 @@ export type TaskTagsSchema = {
      * Tags
      */
     tags: Array<string>;
+};
+
+/**
+ * TaskLogSchema
+ */
+export type TaskLogSchema = {
+    /**
+     * Entries
+     */
+    entries: Array<TaskLogEntrySchema>;
+};
+
+/**
+ * AddTaskLogEntrySchema
+ */
+export type AddTaskLogEntrySchema = {
+    /**
+     * Text
+     */
+    text: string;
 };
 
 export type PaginateTaskProjectsViewData = {
@@ -886,6 +1021,64 @@ export type UpdateTaskViewResponses = {
 
 export type UpdateTaskViewResponse = UpdateTaskViewResponses[keyof UpdateTaskViewResponses];
 
+export type ReleaseTaskViewData = {
+    body: ReleaseTaskSchema;
+    path: {
+        /**
+         * Object Id
+         */
+        object_id: number;
+    };
+    query?: never;
+    url: '/api/task-management/tasks/{object_id}/release/';
+};
+
+export type ReleaseTaskViewResponses = {
+    /**
+     * OK
+     */
+    200: TaskSchema;
+};
+
+export type ReleaseTaskViewResponse = ReleaseTaskViewResponses[keyof ReleaseTaskViewResponses];
+
+export type AnswerTaskViewData = {
+    body: AnswerTaskSchema;
+    path: {
+        /**
+         * Object Id
+         */
+        object_id: number;
+    };
+    query?: never;
+    url: '/api/task-management/tasks/{object_id}/answer/';
+};
+
+export type AnswerTaskViewResponses = {
+    /**
+     * OK
+     */
+    200: TaskSchema;
+};
+
+export type AnswerTaskViewResponse = AnswerTaskViewResponses[keyof AnswerTaskViewResponses];
+
+export type ListWaitingTasksViewData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/task-management/waiting-tasks/';
+};
+
+export type ListWaitingTasksViewResponses = {
+    /**
+     * OK
+     */
+    200: WaitingTasksSchema;
+};
+
+export type ListWaitingTasksViewResponse = ListWaitingTasksViewResponses[keyof ListWaitingTasksViewResponses];
+
 export type ListTaskTagsViewData = {
     body?: never;
     path?: never;
@@ -901,3 +1094,64 @@ export type ListTaskTagsViewResponses = {
 };
 
 export type ListTaskTagsViewResponse = ListTaskTagsViewResponses[keyof ListTaskTagsViewResponses];
+
+export type ListTaskLogViewData = {
+    body?: never;
+    path: {
+        /**
+         * Object Id
+         */
+        object_id: number;
+    };
+    query?: never;
+    url: '/api/task-management/tasks/{object_id}/log/';
+};
+
+export type ListTaskLogViewResponses = {
+    /**
+     * OK
+     */
+    200: TaskLogSchema;
+};
+
+export type ListTaskLogViewResponse = ListTaskLogViewResponses[keyof ListTaskLogViewResponses];
+
+export type AddTaskLogEntryViewData = {
+    body: AddTaskLogEntrySchema;
+    path: {
+        /**
+         * Object Id
+         */
+        object_id: number;
+    };
+    query?: never;
+    url: '/api/task-management/tasks/{object_id}/log/';
+};
+
+export type AddTaskLogEntryViewResponses = {
+    /**
+     * OK
+     */
+    200: TaskLogEntrySchema;
+};
+
+export type AddTaskLogEntryViewResponse = AddTaskLogEntryViewResponses[keyof AddTaskLogEntryViewResponses];
+
+export type DeleteTaskLogEntryViewData = {
+    body?: EmptySchema | null;
+    path: {
+        /**
+         * Object Id
+         */
+        object_id: number;
+    };
+    query?: never;
+    url: '/api/task-management/task-log/{object_id}/';
+};
+
+export type DeleteTaskLogEntryViewResponses = {
+    /**
+     * OK
+     */
+    200: unknown;
+};

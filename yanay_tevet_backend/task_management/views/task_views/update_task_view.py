@@ -37,4 +37,5 @@ class UpdateTaskView(UpdateItemByIdAPIView):
     @classmethod
     async def update_object(cls, request: APIRequest, obj: Task, data: TaskUpdateSchema, path: Path) -> None:
         user = await request.future_user
-        await TaskManager(user).update_task(obj, data, seen_updated_at=data.seen_updated_at)
+        await TaskManager(user).update_task(
+            obj, data, seen_updated_at=data.seen_updated_at, question=data.question)

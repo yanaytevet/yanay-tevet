@@ -16,6 +16,7 @@ export const es: TasksStrings = {
   statuses: {
     todo: 'Pendiente',
     in_progress: 'En curso',
+    waiting: 'Te espera',
     done: 'Hecha',
     cancelled: 'Cancelada',
   },
@@ -133,5 +134,35 @@ export const es: TasksStrings = {
     linkNeedsTarget: 'Añade una dirección web o un identificador a cada enlace.',
     none: 'Ninguna',
     changedElsewhere: 'Esta tarea ha cambiado desde que la abriste. Tus cambios siguen abajo. Si los guardas, sustituirán la versión más reciente:',
+  },
+
+  waiting: {
+    title: 'Te espera',
+    answer: 'Responder',
+    yourAnswer: 'Tu respuesta',
+    send: 'Enviar respuesta',
+    questionClosed: 'Esta pregunta ya se respondió o se sustituyó.',
+    sendFailed: 'No se pudo enviar tu respuesta. Inténtalo de nuevo.',
+    questionPlaceholder: '¿Qué hay que responder antes de seguir?',
+    questionMissing: 'Escribe la pregunta que espera esta tarea.',
+  },
+
+  claim: {
+    chipLabel: 'En manos de {name}. Liberar',
+    releaseTitle: '¿Liberar esta tarea?',
+    releaseText: '«{name}» tiene esta tarea desde el {date}. Al liberarla, otra sesión podrá empezarla.',
+    release: 'Liberar',
+  },
+
+  log: {
+    title: 'Registro de trabajo',
+    placeholder: 'Añadir una nota',
+    empty: 'Aún no hay nada.',
+    question: 'Pregunta',
+    answer: 'Respuesta',
+    deleteEntry: 'Eliminar entrada',
+    deleteConfirm: '¿Eliminar esta entrada? No se puede deshacer.',
+    loadFailed: 'No se pudo cargar el registro de trabajo.',
+    saveFailed: 'No se pudo guardar. Inténtalo de nuevo.',
   },
 };

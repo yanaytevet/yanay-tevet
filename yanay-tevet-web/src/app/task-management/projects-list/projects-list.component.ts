@@ -9,12 +9,13 @@ import {EmptyStateComponent} from '../../common/components/page/empty-state/empt
 import {LoadingStateComponent} from '../../common/components/page/loading-state/loading-state.component';
 import {LanguageService} from '../../shared/i18n/language.service';
 import {injectStrings, plural} from '../../shared/i18n/strings';
+import {WaitingTasksComponent} from '../waiting-tasks/waiting-tasks.component';
 import {TASKS_STRINGS} from '../i18n';
 
 @Component({
   selector: 'app-task-projects-list',
   standalone: true,
-  imports: [NgIcon, RouterLink, PageHeaderComponent, EmptyStateComponent, LoadingStateComponent],
+  imports: [NgIcon, RouterLink, PageHeaderComponent, EmptyStateComponent, LoadingStateComponent, WaitingTasksComponent],
   templateUrl: './projects-list.component.html',
 })
 export class ProjectsListComponent {

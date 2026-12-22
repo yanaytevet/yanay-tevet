@@ -9,6 +9,13 @@ from task_management.enums.task_priority import TaskPriority
 from task_management.enums.task_status import TaskStatus
 from task_management.models.task import Task
 from common.simple_api.serializers.serializer import Serializer
+from task_management.managers.task_log_manager import TaskLogManager
+from task_management.models.task_log_entry import TaskLogEntry
+from task_management.serializers.task_log_serializers.task_log_entry_serializer import (
+    TaskLogEntrySchema,
+    TaskLogEntrySerializer,
+    TaskLogText,
+)
 
 
 class TaskLinkSchema(Schema):
@@ -40,6 +47,11 @@ class TaskSchema(Schema):
     cancelled_subtask_count: int
     links: list[TaskLinkSchema]
     tags: list[str]
+    # The Claude session working on it, and since when; empty when nobody claimed it.
+    claimed_by: str
+    claimed_at: Optional[datetime]
+    # What a waiting task needs answered. Null unless its status is waiting.
+    question: Optional[TaskLogEntrySchema]
     created_at: datetime
     updated_at: datetime
 
@@ -63,6 +75,8 @@ class TaskUpdateSchema(TaskWritableSchema):
     # The updated_at of the task as the caller read it. With it, the save is refused (409, task_changed) when a
     # field it changes was also changed since. Without it, the save always goes through.
     seen_updated_at: Optional[AwareDatetime] = None
+    # Needed to change the status to waiting.
+    question: Optional[TaskLogText] = None
 
 
 class TaskSerializer(Serializer[TaskSchema]):
@@ -73,7 +87,7 @@ class TaskSerializer(Serializer[TaskSchema]):
         return await self._serialize_all([task async for task in cursor])
 
     async def _serialize_all(self, tasks: list[Task]) -> list[TaskSchema]:
-        """One query for the subtask counts, however many tasks there are."""
+        """One query for the subtask counts, and one for the questions if any task is waiting."""
         # order_by() drops the model's default ordering, which would otherwise join the GROUP BY.
         counts = {
             row['parent_id']: row
@@ -85,13 +99,15 @@ class TaskSerializer(Serializer[TaskSchema]):
                 cancelled=Count('id', filter=Q(status=TaskStatus.CANCELLED)),
             )
         }
+        waiting_ids = [task.id for task in tasks if task.status == TaskStatus.WAITING]
+        questions = await TaskLogManager.current_questions(waiting_ids) if waiting_ids else {}
         no_subtasks = {'total': 0, 'done': 0, 'cancelled': 0}
         return [
-            self._build(task, counts.get(task.id, no_subtasks)) for task in tasks
+            self._build(task, counts.get(task.id, no_subtasks), questions.get(task.id)) for task in tasks
         ]
 
     @classmethod
-    def _build(cls, obj: Task, subtask_counts: dict[str, int]) -> TaskSchema:
+    def _build(cls, obj: Task, subtask_counts: dict[str, int], question: TaskLogEntry | None) -> TaskSchema:
         return TaskSchema(
             id=obj.id,
             project_id=obj.project_id,
@@ -110,6 +126,9 @@ class TaskSerializer(Serializer[TaskSchema]):
             cancelled_subtask_count=subtask_counts['cancelled'],
             links=obj.links,
             tags=obj.tags,
+            claimed_by=obj.claimed_by,
+            claimed_at=obj.claimed_at,
+            question=TaskLogEntrySerializer.build(question) if question else None,
             created_at=obj.created_at,
             updated_at=obj.updated_at,
         )

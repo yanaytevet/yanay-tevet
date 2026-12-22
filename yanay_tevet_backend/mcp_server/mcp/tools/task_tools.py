@@ -9,10 +9,12 @@ from common.simple_api.exceptions.object_doesnt_exist_api_exception import Objec
 from mcp_server.mcp.context import get_current_user
 from mcp_server.mcp.schemas.task_schemas import (
     INCLUDE_DESCRIPTION_DESCRIPTION,
+    QUESTION_DESCRIPTION,
     SEEN_UPDATED_AT_DESCRIPTION,
     DeletedTaskResult,
     NewTask,
     ReorderedTasksResult,
+    SessionName,
     TaskChanges,
     TaskProjectDetails,
     TaskSummary,
@@ -23,6 +25,7 @@ from task_management.enums.project_status import ProjectStatus
 from task_management.enums.task_priority import TaskPriority
 from task_management.enums.task_status import TaskStatus
 from task_management.exceptions.task_changed_exception import TaskChangedException
+from task_management.managers.task_log_manager import TaskLogManager
 from task_management.managers.task_manager import TaskManager
 from task_management.managers.task_project_manager import TaskProjectManager
 from task_management.managers.task_tag_manager import TaskTagManager
@@ -30,6 +33,11 @@ from task_management.models.task import Task
 from task_management.models.task_project import TaskProject
 from task_management.permissions_checkers.project_member_permission_checker import ProjectMemberPermissionChecker
 from task_management.permissions_checkers.task_management_permission_checker import TaskManagementPermissionChecker
+from task_management.serializers.task_log_serializers.task_log_entry_serializer import (
+    TaskLogEntrySchema,
+    TaskLogEntrySerializer,
+    TaskLogText,
+)
 from task_management.serializers.task_project_serializers.task_project_serializer import (
     TaskProjectSchema,
     TaskProjectSerializer,
@@ -38,6 +46,10 @@ from task_management.serializers.task_serializers.task_serializer import (
     TaskSchema,
     TaskSerializer,
     TaskWritableSchema,
+)
+from task_management.serializers.task_serializers.waiting_task_serializer import (
+    WaitingTaskSchema,
+    WaitingTaskSerializer,
 )
 from users.models import User
 
@@ -72,12 +84,14 @@ async def _load_task(user: User, task_id: int) -> Task:
     return task
 
 
-def _project_tasks(project_id: int, include_done: bool, include_cancelled: bool) -> QuerySet[Task]:
+def _project_tasks(project_id: int, include_done: bool, include_cancelled: bool, include_waiting: bool) -> QuerySet[Task]:
     tasks = Task.objects.filter(project_id=project_id).order_by('order', 'id')
     if not include_done:
         tasks = tasks.exclude(status=TaskStatus.DONE)
     if not include_cancelled:
         tasks = tasks.exclude(status=TaskStatus.CANCELLED)
+    if not include_waiting:
+        tasks = tasks.exclude(status=TaskStatus.WAITING)
     return tasks
 
 
@@ -105,7 +119,7 @@ def register(mcp: FastMCP) -> None:
     @handle_tool_errors
     async def list_task_projects(include_archived: bool = False) -> list[TaskProjectSchema]:
         """List the task projects you're a member of (owned or shared with you), most recently
-        updated first, with task counts."""
+        updated first, with task counts. Open tasks include the waiting ones."""
         user = await _get_user()
         await TaskManager(user).reset_all_due_repeating_tasks()
         projects = TaskProject.objects.filter(memberships__user_id=user.id).distinct().order_by('-updated_at')
@@ -117,14 +131,16 @@ def register(mcp: FastMCP) -> None:
     @handle_tool_errors
     async def get_task_project(
         project_id: int, include_done: bool = False, include_cancelled: bool = False,
+        include_waiting: bool = False,
     ) -> TaskProjectDetails:
         """Get a project and its tasks (flat, in display order; subtasks carry parent_id). Done tasks
-        are left out unless include_done is true, and cancelled ones unless include_cancelled is. Descriptions come in full, which is long for a big
-        project: list_tasks gives a short list, and get_task one task in full."""
+        are left out unless include_done is true, and cancelled ones unless include_cancelled is.
+        Tasks waiting for somebody's answer are left out too unless include_waiting is true. Descriptions come
+        in full, which is long for a big project: list_tasks gives a short list, and get_task one task in full."""
         user = await _get_user()
         project = await _load_project(user, project_id)
         await TaskManager(user).reset_due_repeating_tasks(project.id)
-        tasks = _project_tasks(project.id, include_done, include_cancelled)
+        tasks = _project_tasks(project.id, include_done, include_cancelled, include_waiting)
         return TaskProjectDetails(
             project=await TaskProjectSerializer().serialize(project),
             tasks=await TaskSerializer().serialize_query(tasks),
@@ -136,6 +152,7 @@ def register(mcp: FastMCP) -> None:
         project_id: int,
         include_done: bool = False,
         include_cancelled: bool = False,
+        include_waiting: bool = False,
         description_labels: Annotated[list[str], Field(
             description='Also return the description lines that start with these labels, e.g. ["Size"] for '
                         'a line "Size: quick". Long lines are cut.',
@@ -143,11 +160,12 @@ def register(mcp: FastMCP) -> None:
     ) -> list[TaskSummary]:
         """List a project's tasks without their descriptions (flat, in display order; subtasks carry
         parent_id). Done tasks are left out unless include_done is true, and cancelled ones unless
-        include_cancelled is. Read one in full with get_task."""
+        include_cancelled is. Tasks waiting for somebody's answer are left out too unless include_waiting is
+        true, so pass it to see every open task. Read one in full with get_task."""
         user = await _get_user()
         project = await _load_project(user, project_id)
         await TaskManager(user).reset_due_repeating_tasks(project.id)
-        tasks = _project_tasks(project.id, include_done, include_cancelled)
+        tasks = _project_tasks(project.id, include_done, include_cancelled, include_waiting)
         return [
             TaskSummary(
                 id=task.id,
@@ -157,6 +175,8 @@ def register(mcp: FastMCP) -> None:
                 priority=TaskPriority(task.priority),
                 due_at=task.due_at,
                 tags=task.tags,
+                claimed_by=task.claimed_by,
+                claimed_at=task.claimed_at,
                 description_lines=_labelled_lines(task.description, description_labels),
             )
             async for task in tasks
@@ -244,18 +264,80 @@ def register(mcp: FastMCP) -> None:
         changes: TaskChanges,
         seen_updated_at: Annotated[AwareDatetime | None, Field(description=SEEN_UPDATED_AT_DESCRIPTION)] = None,
         include_description: Annotated[bool, Field(description=INCLUDE_DESCRIPTION_DESCRIPTION)] = True,
+        question: Annotated[TaskLogText | None, Field(description=QUESTION_DESCRIPTION)] = None,
+        session_name: SessionName | None = None,
     ) -> TaskSchema:
         """Update a task — e.g. mark it done (status 'done') or dropped (status 'cancelled'), rename
-        it, reprioritize, reschedule, link or tag it, or move it under another task. Only the fields included in `changes` are modified."""
+        it, reprioritize, reschedule, link or tag it, or move it under another task. Only the fields included in
+        `changes` are modified. To start a task use claim_task instead of status 'in_progress'. Status 'waiting'
+        stops the task until somebody answers `question`. Status 'done', 'cancelled' or 'todo' ends its claim."""
         user = await _get_user()
         task = await _load_task(user, task_id)
         writable = TaskWritableSchema(**changes.model_dump(exclude_unset=True))
         try:
-            await TaskManager(user).update_task(task, writable, seen_updated_at=seen_updated_at)
+            await TaskManager(user).update_task(
+                task, writable, seen_updated_at=seen_updated_at, question=question, session_name=session_name or '')
         except TaskChangedException as exc:
             raise ValueError(_describe_newer_values(exc)) from exc
         result = await TaskSerializer().serialize(task)
         return result if include_description else _without_description(result)
+
+    @mcp.tool(annotations=WRITE)
+    @handle_tool_errors
+    async def claim_task(
+        task_id: int,
+        session_name: SessionName,
+        take_over: Annotated[bool, Field(
+            description='Take the task from the session that holds it. Only when the user asks for that.',
+        )] = False,
+    ) -> TaskSchema:
+        """Start working on a task: puts your session's name on it and moves it from todo to in progress. Refused
+        when a session already holds it, with its name and since when. If it is held, leave the task alone, unless
+        this session is the one that claimed it. A waiting task can be claimed, and keeps waiting."""
+        user = await _get_user()
+        task = await _load_task(user, task_id)
+        await TaskManager(user).claim_task(task, session_name, take_over=take_over)
+        return await TaskSerializer().serialize(task)
+
+    @mcp.tool(annotations=READ_ONLY)
+    @handle_tool_errors
+    async def list_waiting_tasks() -> list[WaitingTaskSchema]:
+        """List the tasks waiting for somebody's answer, in all your active projects, each with its question. The
+        longest waiting come first."""
+        user = await _get_user()
+        questions = await TaskLogManager(user).list_open_questions()
+        return [await WaitingTaskSerializer().serialize(entry) for entry in questions]
+
+    @mcp.tool(annotations=WRITE)
+    @handle_tool_errors
+    async def answer_task(task_id: int, question_id: int, answer: TaskLogText, session_name: SessionName) -> TaskSchema:
+        """Record the user's answer to a waiting task's question and end the wait. question_id is the id of the
+        task's `question`. Only for an answer the user gave you, never one you made up. The task goes back to in
+        progress if it is claimed, otherwise to todo."""
+        user = await _get_user()
+        task = await _load_task(user, task_id)
+        await TaskManager(user).answer_question(task, question_id, answer, session_name)
+        return await TaskSerializer().serialize(task)
+
+    @mcp.tool(annotations=READ_ONLY)
+    @handle_tool_errors
+    async def list_task_log(task_id: int) -> list[TaskLogEntrySchema]:
+        """Read a task's work log, newest first: progress notes, and the questions asked with their answers. Read it
+        before picking up a task somebody already worked on."""
+        user = await _get_user()
+        task = await _load_task(user, task_id)
+        entries = await TaskLogManager(user).list_entries(task)
+        return [await TaskLogEntrySerializer().serialize(entry) for entry in entries]
+
+    @mcp.tool(annotations=WRITE)
+    @handle_tool_errors
+    async def add_task_log_entry(task_id: int, text: TaskLogText, session_name: SessionName) -> TaskLogEntrySchema:
+        """Add a note to a task's work log: what was done, what was found, or where the work stopped. A few plain
+        sentences that let another session carry on. Entries can't be edited. The brief stays in the description."""
+        user = await _get_user()
+        task = await _load_task(user, task_id)
+        entry = await TaskLogManager(user).add_note(task, text, session_name)
+        return await TaskLogEntrySerializer().serialize(entry)
 
     @mcp.tool(annotations=DESTRUCTIVE)
     @handle_tool_errors

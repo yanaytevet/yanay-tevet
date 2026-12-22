@@ -1,8 +1,8 @@
 from datetime import datetime
-from typing import Optional
+from typing import Annotated, Optional
 
 from ninja import Schema
-from pydantic import Field
+from pydantic import Field, StringConstraints
 
 from task_management.enums.task_priority import TaskPriority
 from task_management.enums.task_status import TaskStatus
@@ -38,6 +38,20 @@ SEEN_UPDATED_AT_DESCRIPTION = (
     'field was changed since, and the error gives the newer value. Do not take it from a reply that left the '
     'description out, or you may overwrite a description you never saw. Without it, the update always goes through.'
 )
+
+
+SESSION_NAME_DESCRIPTION = (
+    'What this Claude session is called, so people and other sessions can tell who wrote it: the session title, or a '
+    'few words on what it is doing. Use the same name throughout the session.'
+)
+
+QUESTION_DESCRIPTION = (
+    'Required when changing the status to waiting: what somebody has to answer or decide before the work can go on. '
+    'Write it so it makes sense on its own, with the options and your recommendation.'
+)
+
+SessionName = Annotated[
+    str, StringConstraints(strip_whitespace=True, min_length=1, max_length=120), Field(description=SESSION_NAME_DESCRIPTION)]
 
 
 class NewSubtask(Schema):
@@ -97,6 +111,9 @@ class TaskSummary(Schema):
     priority: TaskPriority
     due_at: Optional[datetime]
     tags: list[str]
+    # The Claude session working on it, and since when; empty when nobody claimed it.
+    claimed_by: str
+    claimed_at: Optional[datetime]
     # The description lines asked for with description_labels; get_task has the whole description.
     description_lines: list[str]
 

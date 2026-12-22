@@ -21,6 +21,7 @@ import {fill, injectStrings} from '../../../shared/i18n/strings';
 import {TASKS_STRINGS} from '../../i18n';
 import {CheckboxMarkComponent} from '../../../common/components/inputs/checkbox-mark/checkbox-mark.component';
 import {TaskLinksEditorComponent} from '../task-links-editor/task-links-editor.component';
+import {TaskLogComponent} from '../../task-log/task-log.component';
 import {TaskTagsInputComponent} from '../task-tags-input/task-tags-input.component';
 
 export interface TaskDialogData {
@@ -36,6 +37,9 @@ export interface TaskDialogData {
   links: TaskLink[];
   tags: string[];
   showStatus: boolean;
+  /** The task whose work log to show. */
+  taskId: number;
+  openQuestionId: number | null;
   /** The tags already in use, offered while typing. */
   knownTags: string[];
   /** Set when a save was refused: the refused edits, shown again over the newer task in the other fields. */
@@ -55,12 +59,15 @@ export interface TaskDialogValues {
 }
 
 /** Only the fields the user changed, so a save can't put back old values of the others. */
-export type TaskDialogResult = Partial<TaskDialogValues>;
+export type TaskDialogResult = Partial<TaskDialogValues> & {
+  /** Comes with a change to waiting: what the task waits on. */
+  question?: string;
+};
 
 @Component({
   selector: 'app-task-dialog',
   standalone: true,
-  imports: [CheckboxMarkComponent, ReactiveFormsModule, NgIcon, TaskLinksEditorComponent, TaskTagsInputComponent],
+  imports: [CheckboxMarkComponent, ReactiveFormsModule, NgIcon, TaskLinksEditorComponent, TaskLogComponent, TaskTagsInputComponent],
   providers: [provideIcons({featherRotateCcw, featherX})],
   templateUrl: './task-dialog.component.html',
 })
@@ -74,9 +81,15 @@ export class TaskDialogComponent extends BaseDialogComponent<TaskDialogData, Tas
   readonly dueAtCtrl = new FormControl<string>('', {nonNullable: true});
 
   readonly statusCtrl = new FormControl<TaskStatus>('todo', {nonNullable: true});
+  readonly questionCtrl = new FormControl<string>('', {nonNullable: true});
+  readonly questionMissing = signal<boolean>(false);
+  private readonly statusValue = toSignal(this.statusCtrl.valueChanges, {initialValue: this.data.status});
+  // A task that already waits has its question in the work log.
+  readonly needsQuestion = computed(() => this.statusValue() === 'waiting' && this.data.status !== 'waiting');
   readonly links = signal<TaskLink[]>([]);
   readonly tags = signal<string[]>([]);
   private readonly tagsInput = viewChild.required(TaskTagsInputComponent);
+  private readonly taskLog = viewChild.required(TaskLogComponent);
   readonly linkNeedsTarget = signal<boolean>(false);
   readonly isRepeating = signal<boolean>(false);
   readonly repeatDays = signal<number[]>([]);
@@ -155,6 +168,7 @@ export class TaskDialogComponent extends BaseDialogComponent<TaskDialogData, Tas
     this.initialValues = this.readValues();
     if (this.data.refused) {
       this.show({...this.data, ...this.data.refused.edits});
+      this.questionCtrl.setValue(this.data.refused.edits.question ?? '');
     }
   }
 
@@ -185,7 +199,7 @@ export class TaskDialogComponent extends BaseDialogComponent<TaskDialogData, Tas
     this.repeatDays.set([...days]);
   }
 
-  onSave(): void {
+  async onSave(): Promise<void> {
     this.tagsInput().addDraft();
     const values = this.readValues();
     if (!values.name) {
@@ -198,12 +212,22 @@ export class TaskDialogComponent extends BaseDialogComponent<TaskDialogData, Tas
     const changes: TaskDialogResult = Object.fromEntries(
       Object.entries(values).filter(([key, value]) =>
         JSON.stringify(value) !== JSON.stringify(this.initialValues[key as keyof TaskDialogValues])));
+    if (this.needsQuestion()) {
+      changes.question = this.questionCtrl.value.trim();
+      if (!changes.question) {
+        this.questionMissing.set(true);
+        return;
+      }
+    }
     // One setting in two fields: the server drops repeat days sent for a task that no longer repeats.
     if (changes.isRepeating !== undefined || changes.repeatDays !== undefined) {
       changes.isRepeating = values.isRepeating;
       changes.repeatDays = values.repeatDays;
     }
-    this.emitClose(changes);
+    // A note typed but not added yet would be lost with the dialog.
+    if (await this.taskLog().addNote()) {
+      this.emitClose(changes);
+    }
   }
 
   private readValues(): TaskDialogValues {

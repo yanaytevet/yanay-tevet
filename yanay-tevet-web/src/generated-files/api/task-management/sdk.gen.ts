@@ -2,7 +2,7 @@
 
 import type { Client, Options as Options2, TDataShape } from './client';
 import { client } from './client.gen';
-import type { ArchiveTaskProjectViewData, ArchiveTaskProjectViewResponses, CreateTaskProjectViewData, CreateTaskProjectViewResponses, CreateTaskViewData, CreateTaskViewResponses, DeleteTaskProjectViewData, DeleteTaskProjectViewResponses, DeleteTaskViewData, DeleteTaskViewResponses, GetTaskProjectViewData, GetTaskProjectViewResponses, GetTaskViewData, GetTaskViewResponses, ListTaskProjectMembersViewData, ListTaskProjectMembersViewResponses, ListTaskTagsViewData, ListTaskTagsViewResponses, PaginateTaskProjectsViewData, PaginateTaskProjectsViewResponses, PaginateTasksViewData, PaginateTasksViewResponses, ReorderTasksViewData, ReorderTasksViewResponses, ShareTaskProjectViewData, ShareTaskProjectViewResponses, UnarchiveTaskProjectViewData, UnarchiveTaskProjectViewResponses, UnshareTaskProjectViewData, UnshareTaskProjectViewResponses, UpdateTaskProjectViewData, UpdateTaskProjectViewResponses, UpdateTaskViewData, UpdateTaskViewResponses } from './types.gen';
+import type { AddTaskLogEntryViewData, AddTaskLogEntryViewResponses, AnswerTaskViewData, AnswerTaskViewResponses, ArchiveTaskProjectViewData, ArchiveTaskProjectViewResponses, CreateTaskProjectViewData, CreateTaskProjectViewResponses, CreateTaskViewData, CreateTaskViewResponses, DeleteTaskLogEntryViewData, DeleteTaskLogEntryViewResponses, DeleteTaskProjectViewData, DeleteTaskProjectViewResponses, DeleteTaskViewData, DeleteTaskViewResponses, GetTaskProjectViewData, GetTaskProjectViewResponses, GetTaskViewData, GetTaskViewResponses, ListTaskLogViewData, ListTaskLogViewResponses, ListTaskProjectMembersViewData, ListTaskProjectMembersViewResponses, ListTaskTagsViewData, ListTaskTagsViewResponses, ListWaitingTasksViewData, ListWaitingTasksViewResponses, PaginateTaskProjectsViewData, PaginateTaskProjectsViewResponses, PaginateTasksViewData, PaginateTasksViewResponses, ReleaseTaskViewData, ReleaseTaskViewResponses, ReorderTasksViewData, ReorderTasksViewResponses, ShareTaskProjectViewData, ShareTaskProjectViewResponses, UnarchiveTaskProjectViewData, UnarchiveTaskProjectViewResponses, UnshareTaskProjectViewData, UnshareTaskProjectViewResponses, UpdateTaskProjectViewData, UpdateTaskProjectViewResponses, UpdateTaskViewData, UpdateTaskViewResponses } from './types.gen';
 
 export type Options<TData extends TDataShape = TDataShape, ThrowOnError extends boolean = boolean> = Options2<TData, ThrowOnError> & {
     /**
@@ -205,10 +205,79 @@ export const updateTaskView = <ThrowOnError extends boolean = false>(options: Op
 });
 
 /**
+ * Post
+ */
+export const releaseTaskView = <ThrowOnError extends boolean = false>(options: Options<ReleaseTaskViewData, ThrowOnError>) => (options.client ?? client).post<ReleaseTaskViewResponses, unknown, ThrowOnError>({
+    responseType: 'json',
+    url: '/api/task-management/tasks/{object_id}/release/',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * Post
+ */
+export const answerTaskView = <ThrowOnError extends boolean = false>(options: Options<AnswerTaskViewData, ThrowOnError>) => (options.client ?? client).post<AnswerTaskViewResponses, unknown, ThrowOnError>({
+    responseType: 'json',
+    url: '/api/task-management/tasks/{object_id}/answer/',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * Get
+ */
+export const listWaitingTasksView = <ThrowOnError extends boolean = false>(options?: Options<ListWaitingTasksViewData, ThrowOnError>) => (options?.client ?? client).get<ListWaitingTasksViewResponses, unknown, ThrowOnError>({
+    responseType: 'json',
+    url: '/api/task-management/waiting-tasks/',
+    ...options
+});
+
+/**
  * Get
  */
 export const listTaskTagsView = <ThrowOnError extends boolean = false>(options?: Options<ListTaskTagsViewData, ThrowOnError>) => (options?.client ?? client).get<ListTaskTagsViewResponses, unknown, ThrowOnError>({
     responseType: 'json',
     url: '/api/task-management/tags/',
     ...options
+});
+
+/**
+ * Get
+ */
+export const listTaskLogView = <ThrowOnError extends boolean = false>(options: Options<ListTaskLogViewData, ThrowOnError>) => (options.client ?? client).get<ListTaskLogViewResponses, unknown, ThrowOnError>({
+    responseType: 'json',
+    url: '/api/task-management/tasks/{object_id}/log/',
+    ...options
+});
+
+/**
+ * Post
+ */
+export const addTaskLogEntryView = <ThrowOnError extends boolean = false>(options: Options<AddTaskLogEntryViewData, ThrowOnError>) => (options.client ?? client).post<AddTaskLogEntryViewResponses, unknown, ThrowOnError>({
+    responseType: 'json',
+    url: '/api/task-management/tasks/{object_id}/log/',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * Delete
+ */
+export const deleteTaskLogEntryView = <ThrowOnError extends boolean = false>(options: Options<DeleteTaskLogEntryViewData, ThrowOnError>) => (options.client ?? client).delete<DeleteTaskLogEntryViewResponses, unknown, ThrowOnError>({
+    url: '/api/task-management/task-log/{object_id}/',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
 });

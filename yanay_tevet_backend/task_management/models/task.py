@@ -66,6 +66,11 @@ class Task(models.Model):
     field_changed_at = models.JSONField(
         default=dict, db_default=models.Value({}, output_field=models.JSONField()), blank=True)
 
+    # The Claude session working on the task, by the name it gave, and since when. Empty when nobody holds it.
+    # A claim lasts until it is released, or the task is done, cancelled or put back to todo.
+    claimed_by = models.CharField(max_length=120, blank=True, default='', db_default='')
+    claimed_at = models.DateTimeField(null=True, blank=True)
+
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 

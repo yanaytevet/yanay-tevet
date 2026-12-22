@@ -4,6 +4,8 @@ from common.base_enum import BaseEnum
 class TaskStatus(BaseEnum):
     TODO = 'todo'
     IN_PROGRESS = 'in_progress'
+    # Stopped until someone answers the task's current question (TaskLogKind.QUESTION).
+    WAITING = 'waiting'
     DONE = 'done'
     CANCELLED = 'cancelled'
 

@@ -16,6 +16,7 @@ export const he: TasksStrings = {
   statuses: {
     todo: 'לביצוע',
     in_progress: 'בתהליך',
+    waiting: 'מחכה לך',
     done: 'בוצע',
     cancelled: 'בוטל',
   },
@@ -133,5 +134,35 @@ export const he: TasksStrings = {
     linkNeedsTarget: 'יש להוסיף כתובת אתר או מזהה לכל קישור.',
     none: 'ללא',
     changedElsewhere: 'המשימה השתנתה מאז שנפתחה. העריכות שלך נשמרו למטה. שמירה שלהן תחליף את הגרסה החדשה יותר:',
+  },
+
+  waiting: {
+    title: 'מחכה לך',
+    answer: 'מענה',
+    yourAnswer: 'התשובה שלך',
+    send: 'שליחת התשובה',
+    questionClosed: 'השאלה הזו כבר נענתה או הוחלפה.',
+    sendFailed: 'לא ניתן היה לשלוח את התשובה. אפשר לנסות שוב.',
+    questionPlaceholder: 'מה צריך לברר לפני שממשיכים?',
+    questionMissing: 'יש לכתוב את השאלה שהמשימה מחכה לה.',
+  },
+
+  claim: {
+    chipLabel: 'בטיפול של {name}. שחרור',
+    releaseTitle: 'לשחרר את המשימה?',
+    releaseText: 'המשימה אצל "{name}" מאז {date}. אחרי השחרור אפשר יהיה להתחיל אותה בשיחה אחרת.',
+    release: 'שחרור',
+  },
+
+  log: {
+    title: 'יומן עבודה',
+    placeholder: 'הוספת הערה',
+    empty: 'עדיין אין כאן כלום.',
+    question: 'שאלה',
+    answer: 'תשובה',
+    deleteEntry: 'מחיקת רשומה',
+    deleteConfirm: 'למחוק את הרשומה? אי אפשר לבטל את הפעולה.',
+    loadFailed: 'לא ניתן לטעון את יומן העבודה.',
+    saveFailed: 'השמירה נכשלה. אפשר לנסות שוב.',
   },
 };

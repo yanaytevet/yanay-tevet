@@ -16,6 +16,7 @@ export const ar: TasksStrings = {
   statuses: {
     todo: 'للتنفيذ',
     in_progress: 'قيد التنفيذ',
+    waiting: 'بانتظارك',
     done: 'منجزة',
     cancelled: 'ملغاة',
   },
@@ -170,5 +171,35 @@ export const ar: TasksStrings = {
     linkNeedsTarget: 'أضف عنوان ويب أو معرّفًا لكل رابط.',
     none: 'لا شيء',
     changedElsewhere: 'تغيّرت هذه المهمة منذ أن فتحتها. تعديلاتك محفوظة أدناه، وحفظها يستبدل النسخة الأحدث:',
+  },
+
+  waiting: {
+    title: 'بانتظارك',
+    answer: 'إجابة',
+    yourAnswer: 'إجابتك',
+    send: 'إرسال الإجابة',
+    questionClosed: 'سبق أن أُجيب عن هذا السؤال أو استُبدل.',
+    sendFailed: 'تعذّر إرسال إجابتك. حاول مرة أخرى.',
+    questionPlaceholder: 'ما الذي يحتاج إلى إجابة قبل متابعة العمل؟',
+    questionMissing: 'اكتب السؤال الذي تنتظره هذه المهمة.',
+  },
+
+  claim: {
+    chipLabel: 'محجوزة لـ {name}. تحريرها',
+    releaseTitle: 'تحرير هذه المهمة؟',
+    releaseText: 'المهمة لدى «{name}» منذ {date}. تحريرها يتيح لجلسة أخرى أن تبدأها.',
+    release: 'تحرير',
+  },
+
+  log: {
+    title: 'سجل العمل',
+    placeholder: 'إضافة ملاحظة',
+    empty: 'لا شيء هنا بعد.',
+    question: 'سؤال',
+    answer: 'إجابة',
+    deleteEntry: 'حذف الإدخال',
+    deleteConfirm: 'حذف هذا الإدخال؟ لا يمكن التراجع عن ذلك.',
+    loadFailed: 'تعذّر تحميل سجل العمل.',
+    saveFailed: 'تعذّر الحفظ. حاول مرة أخرى.',
   },
 };

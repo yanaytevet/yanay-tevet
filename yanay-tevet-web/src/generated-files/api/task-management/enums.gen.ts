@@ -8,6 +8,12 @@ export enum ProjectRoleEnum {
   COLLABORATOR = 'collaborator',
 }
 
+export enum TaskLogKindEnum {
+  NOTE = 'note',
+  QUESTION = 'question',
+  ANSWER = 'answer',
+}
+
 export enum TaskPriorityEnum {
   NONE = 'none',
   LOW = 'low',
@@ -19,6 +25,7 @@ export enum TaskPriorityEnum {
 export enum TaskStatusEnum {
   TODO = 'todo',
   IN_PROGRESS = 'in_progress',
+  WAITING = 'waiting',
   DONE = 'done',
   CANCELLED = 'cancelled',
 }

@@ -53,6 +53,18 @@
         </div>
     </div>
 
+    @if (needsQuestion()) {
+        <div class="mb-4 flex flex-col gap-1.5">
+            <span class="input-label">{{ t().log.question }} <span class="text-writing-least">*</span></span>
+            <textarea class="main-input w-full leading-relaxed" rows="2" dir="auto" maxlength="10000"
+                      [placeholder]="t().waiting.questionPlaceholder" [attr.aria-label]="t().log.question"
+                      [formControl]="questionCtrl"></textarea>
+            @if (questionMissing()) {
+                <div class="text-caption text-danger" role="alert">{{ t().waiting.questionMissing }}</div>
+            }
+        </div>
+    }
+
     <div class="mb-4 flex flex-col gap-1.5">
         <span class="input-label">{{ t().dialog.dueDate }}</span>
         <input type="datetime-local" dir="auto" class="main-input w-full" [formControl]="dueAtCtrl" />
@@ -113,6 +125,8 @@
             <p class="text-caption text-danger" role="alert">{{ t().dialog.linkNeedsTarget }}</p>
         }
     </div>
+
+    <app-task-log [taskId]="data.taskId" [openQuestionId]="data.openQuestionId"/>
 
     <div class="flex items-center justify-end gap-2 mt-6">
         <button type="button" class="btn btn-secondary" (click)="onClose()">{{ t().cancel }}</button>

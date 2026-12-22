@@ -16,6 +16,7 @@ export const fr: TasksStrings = {
   statuses: {
     todo: 'À faire',
     in_progress: 'En cours',
+    waiting: 'En attente de vous',
     done: 'Terminée',
     cancelled: 'Annulée',
   },
@@ -133,5 +134,35 @@ export const fr: TasksStrings = {
     linkNeedsTarget: 'Indiquez une adresse web ou un identifiant pour chaque lien.',
     none: 'Aucune',
     changedElsewhere: 'Cette tâche a changé depuis son ouverture. Vos modifications sont conservées ci-dessous. Les enregistrer remplacera la version plus récente :',
+  },
+
+  waiting: {
+    title: 'En attente de vous',
+    answer: 'Répondre',
+    yourAnswer: 'Votre réponse',
+    send: 'Envoyer la réponse',
+    questionClosed: 'Cette question a déjà reçu une réponse ou a été remplacée.',
+    sendFailed: 'Votre réponse n’a pas pu être envoyée. Réessayez.',
+    questionPlaceholder: 'À quoi faut-il répondre avant de continuer ?',
+    questionMissing: 'Écrivez la question que cette tâche attend.',
+  },
+
+  claim: {
+    chipLabel: 'Prise par {name}. La libérer',
+    releaseTitle: 'Libérer cette tâche ?',
+    releaseText: '« {name} » a cette tâche depuis le {date}. La libérer permet à une autre session de la commencer.',
+    release: 'Libérer',
+  },
+
+  log: {
+    title: 'Journal de travail',
+    placeholder: 'Ajouter une note',
+    empty: 'Rien pour l’instant.',
+    question: 'Question',
+    answer: 'Réponse',
+    deleteEntry: 'Supprimer l’entrée',
+    deleteConfirm: 'Supprimer cette entrée ? Cette action est irréversible.',
+    loadFailed: 'Impossible de charger le journal de travail.',
+    saveFailed: 'Impossible d’enregistrer. Réessayez.',
   },
 };

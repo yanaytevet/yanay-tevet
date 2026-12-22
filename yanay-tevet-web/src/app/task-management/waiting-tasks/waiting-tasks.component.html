@@ -1,0 +1,26 @@
+@if (rows().length > 0) {
+    <div class="mb-8">
+        <div class="eyebrow mb-3">{{ t().waiting.title }}</div>
+        <div class="card divide-y divide-line-subtle">
+            @for (row of rows(); track row.task.id) {
+                <div class="flex flex-col gap-2 p-4">
+                    <div class="flex items-start justify-between gap-3">
+                        <div class="min-w-0">
+                            <a [routerLink]="row.projectUrl" class="text-ui font-semibold text-writing no-underline hover:underline break-words"><bdi>{{ row.task.name }}</bdi></a>
+                            <div class="text-caption text-writing-minor"><bdi>{{ row.task.project_name }}</bdi></div>
+                        </div>
+                        <button type="button" class="btn btn-primary btn-sm shrink-0" (click)="answer(row.task)">{{ t().waiting.answer }}</button>
+                    </div>
+                    <div class="text-body text-writing whitespace-pre-wrap break-words line-clamp-6" dir="auto">{{ row.task.question.text }}</div>
+                    <div class="flex flex-wrap items-center gap-1.5 text-caption text-writing-minor">
+                        @if (row.task.question.session_name) {
+                            <ng-icon [svg]="bootstrapRobot" class="shrink-0" aria-label="Claude"/>
+                        }
+                        <bdi class="break-words min-w-0">{{ row.asker }}</bdi>
+                        <span>{{ row.when }}</span>
+                    </div>
+                </div>
+            }
+        </div>
+    </div>
+}

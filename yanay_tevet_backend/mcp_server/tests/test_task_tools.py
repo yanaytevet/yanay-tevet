@@ -119,6 +119,35 @@ class TaskToolsTest(TestCase):
                 self.assertEqual(task['id'] in [row['id'] for row in full], listed)
         self.assertEqual((await self.call('list_task_tags', {}, self.stranger))['result'], [])
 
+    async def test_claim_wait_answer_and_log_go_through_the_connector(self) -> None:
+        task_id = self.task.id
+        claimed = await self.call('claim_task', {'task_id': task_id, 'session_name': 'One'})
+        self.assertEqual((claimed['status'], claimed['claimed_by']), ('in_progress', 'One'))
+        with self.assertRaisesRegex(ToolError, '"One" already claimed'):
+            await self.call('claim_task', {'task_id': task_id, 'session_name': 'Two'})
+        waiting = {'task_id': task_id, 'changes': {'status': 'waiting'}, 'session_name': 'One'}
+        with self.assertRaisesRegex(ToolError, 'question'):
+            await self.call('update_task', waiting)
+        question = (await self.call('update_task', {**waiting, 'question': 'Which?'}))['question']
+        self.assertEqual((question['text'], question['session_name']), ('Which?', 'One'))
+        # Sessions connected before the status existed don't know it, so they only see it on request.
+        for arguments, listed in (({}, False), ({'include_waiting': True}, True)):
+            with self.subTest(arguments=arguments):
+                project = {'project_id': self.project.id, **arguments}
+                short = (await self.call('list_tasks', project))['result']
+                full = (await self.call('get_task_project', project))['tasks']
+                self.assertEqual(task_id in [row['id'] for row in short], listed)
+                self.assertEqual(task_id in [row['id'] for row in full], listed)
+        self.assertEqual([row['id'] for row in (await self.call('list_waiting_tasks', {}))['result']], [task_id])
+        answered = await self.call('answer_task', {
+            'task_id': task_id, 'question_id': question['id'], 'answer': 'This', 'session_name': 'One'})
+        self.assertEqual((answered['status'], answered['question']), ('in_progress', None))
+        await self.call('add_task_log_entry', {'task_id': task_id, 'text': 'Built it', 'session_name': 'One'})
+        log = (await self.call('list_task_log', {'task_id': task_id}))['result']
+        self.assertEqual([row['kind'] for row in log], ['note', 'answer', 'question'])
+        with self.assertRaises(ToolError):
+            await self.call('list_task_log', {'task_id': task_id}, self.stranger)
+
 
 class TaskSerializerQueriesTest(TestCase):
     def test_the_number_of_queries_does_not_grow_with_the_tasks(self) -> None:

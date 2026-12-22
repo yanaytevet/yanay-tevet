@@ -1,0 +1,45 @@
+<div class="flex flex-col gap-2">
+    <span class="input-label">{{ t().log.title }}</span>
+
+    <div class="flex items-start gap-2">
+        <textarea class="main-input flex-1 min-w-0" rows="1" dir="auto" maxlength="10000" [placeholder]="t().log.placeholder"
+                  [attr.aria-label]="t().log.placeholder" [formControl]="noteCtrl"></textarea>
+        <button type="button" class="btn btn-secondary" [disabled]="isSaving()" (click)="addNote()">{{ t().detail.add }}</button>
+    </div>
+
+    @if (error(); as error) {
+        <div class="text-caption text-danger" role="alert">{{ error === 'load' ? t().log.loadFailed : t().log.saveFailed }}</div>
+    }
+
+    @if (rows().length > 0) {
+        <div class="rounded-lg border border-line divide-y divide-line-subtle max-h-72 overflow-y-auto">
+            @for (row of rows(); track row.id) {
+                <div class="flex items-start gap-2 p-3">
+                    <div class="min-w-0 flex-1">
+                        <div class="flex flex-wrap items-center gap-1.5 text-caption text-writing-minor">
+                            @if (row.kind === 'question') {
+                                <span class="chip chip-warning">{{ t().log.question }}</span>
+                            } @else if (row.kind === 'answer') {
+                                <span class="chip chip-success">{{ t().log.answer }}</span>
+                            }
+                            @if (row.session_name) {
+                                <ng-icon [svg]="bootstrapRobot" class="shrink-0" aria-label="Claude"/>
+                            }
+                            <bdi class="font-medium break-words min-w-0">{{ row.writer }}</bdi>
+                            <span>{{ row.when }}</span>
+                        </div>
+                        <div class="text-body text-writing whitespace-pre-wrap break-words mt-1" dir="auto">{{ row.text }}</div>
+                    </div>
+                    @if (row.canDelete) {
+                        <button type="button" class="icon-btn icon-btn-danger shrink-0" [attr.aria-label]="t().log.deleteEntry"
+                                (click)="deleteEntry(row.id)">
+                            <ng-icon [svg]="featherTrash2"/>
+                        </button>
+                    }
+                </div>
+            }
+        </div>
+    } @else if (!isLoading() && error() !== 'load') {
+        <div class="text-caption text-writing-minor">{{ t().log.empty }}</div>
+    }
+</div>
