@@ -90,7 +90,7 @@ export const en = {
     addTaskPlaceholder: 'Add a task',
     add: 'Add',
     everythingDone: 'Everything is done',
-    emptyText: 'Add a task above. Tick its box when it’s done; open it to set a due date, priority, subtasks or a linked list.',
+    emptyText: 'Add a task above. Tick its box when it’s done; open it to set a due date, priority, subtasks, tags or links.',
     completed: 'Completed ({count})',
     completedAndCancelled: 'Completed and cancelled ({count})',
     filterByTag: 'Filter by tag',

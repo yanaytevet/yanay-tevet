@@ -82,7 +82,7 @@ export const de: TasksStrings = {
     addTaskPlaceholder: 'Aufgabe hinzufügen',
     add: 'Hinzufügen',
     everythingDone: 'Alles erledigt',
-    emptyText: 'Füge oben eine Aufgabe hinzu. Hake sie ab, wenn sie erledigt ist; öffne sie, um Fälligkeit, Priorität, Unteraufgaben oder eine verknüpfte Liste festzulegen.',
+    emptyText: 'Füge oben eine Aufgabe hinzu. Hake sie ab, wenn sie erledigt ist; öffne sie, um Fälligkeit, Priorität, Unteraufgaben, Tags oder Links festzulegen.',
     completed: 'Erledigt ({count})',
     completedAndCancelled: 'Erledigt und abgebrochen ({count})',
     filterByTag: 'Nach Tag filtern',

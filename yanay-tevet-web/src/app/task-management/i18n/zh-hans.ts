@@ -82,7 +82,7 @@ export const zhHans: TasksStrings = {
     addTaskPlaceholder: '添加任务',
     add: '添加',
     everythingDone: '全部完成了',
-    emptyText: '在上方添加任务。完成后勾选；打开任务可设置截止日期、优先级、子任务或关联清单。',
+    emptyText: '在上方添加任务。完成后勾选；打开任务可设置截止日期、优先级、子任务、标签或链接。',
     completed: '已完成（{count}）',
     completedAndCancelled: '已完成和已取消（{count}）',
     filterByTag: '按标签筛选',

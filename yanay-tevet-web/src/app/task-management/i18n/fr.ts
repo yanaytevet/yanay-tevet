@@ -82,7 +82,7 @@ export const fr: TasksStrings = {
     addTaskPlaceholder: 'Ajouter une tâche',
     add: 'Ajouter',
     everythingDone: 'Tout est terminé',
-    emptyText: 'Ajoutez une tâche ci-dessus. Cochez-la une fois faite ; ouvrez-la pour définir une échéance, une priorité, des sous-tâches ou une liste liée.',
+    emptyText: 'Ajoutez une tâche ci-dessus. Cochez-la une fois faite ; ouvrez-la pour définir une échéance, une priorité, des sous-tâches, des étiquettes ou des liens.',
     completed: 'Terminées ({count})',
     completedAndCancelled: 'Terminées et annulées ({count})',
     filterByTag: 'Filtrer par étiquette',

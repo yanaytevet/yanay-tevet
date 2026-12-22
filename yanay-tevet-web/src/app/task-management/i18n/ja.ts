@@ -82,7 +82,7 @@ export const ja: TasksStrings = {
     addTaskPlaceholder: 'タスクを追加',
     add: '追加',
     everythingDone: 'すべて完了しました',
-    emptyText: '上でタスクを追加しましょう。終わったらチェックを付け、開くと期限・優先度・サブタスク・リンクするリストを設定できます。',
+    emptyText: '上でタスクを追加しましょう。終わったらチェックを付け、開くと期限・優先度・サブタスク・タグ・リンクを設定できます。',
     completed: '完了済み（{count}）',
     completedAndCancelled: '完了・中止（{count}）',
     filterByTag: 'タグで絞り込む',

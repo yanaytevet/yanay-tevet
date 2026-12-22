@@ -82,7 +82,7 @@ export const es: TasksStrings = {
     addTaskPlaceholder: 'Añade una tarea',
     add: 'Añadir',
     everythingDone: 'Todo está hecho',
-    emptyText: 'Añade una tarea arriba. Márcala cuando esté hecha; ábrela para poner fecha límite, prioridad, subtareas o una lista vinculada.',
+    emptyText: 'Añade una tarea arriba. Márcala cuando esté hecha; ábrela para poner fecha límite, prioridad, subtareas, etiquetas o enlaces.',
     completed: 'Completadas ({count})',
     completedAndCancelled: 'Completadas y canceladas ({count})',
     filterByTag: 'Filtrar por etiqueta',

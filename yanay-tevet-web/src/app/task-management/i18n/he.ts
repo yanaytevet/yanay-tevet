@@ -82,7 +82,7 @@ export const he: TasksStrings = {
     addTaskPlaceholder: 'הוספת משימה',
     add: 'הוספה',
     everythingDone: 'הכול בוצע',
-    emptyText: 'הוסיפו משימה למעלה. סמנו אותה כשהיא בוצעה; פתחו אותה כדי לקבוע תאריך יעד, עדיפות, תתי־משימות או רשימה מקושרת.',
+    emptyText: 'הוסיפו משימה למעלה. סמנו אותה כשהיא בוצעה; פתחו אותה כדי לקבוע תאריך יעד, עדיפות, תתי־משימות, תגיות או קישורים.',
     completed: 'הושלמו ({count})',
     completedAndCancelled: 'הושלמו ובוטלו ({count})',
     filterByTag: 'סינון לפי תגית',
