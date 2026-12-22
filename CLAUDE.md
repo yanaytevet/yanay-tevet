@@ -39,6 +39,7 @@ starting it.
 | Angular — components, templates, styling, dialogs, icons, navigation | `docs/frontend.md` |
 | Django — app layout, views, permissions, serializers, models, background work | `docs/backend.md` |
 | Any UI at all | `DESIGN.md` (see **Design System** below) |
+| Naming anything a user or a task would name (project, renter, workout…) | `GLOSSARY.md`; add or change its words in the same change that adds or renames a product word |
 | The Claude connector — OAuth server, MCP tools, ngrok in dev | `docs/mcp-server.md` |
 | The new-version banner and the reload after a missing lazy chunk | `docs/frontend.md`, *New-version refresh* |
 | Genre trainer — track generators, the Tone.js player | `docs/genre-trainer.md` |
