@@ -129,7 +129,6 @@ export const ru: TasksStrings = {
     repeat: 'Повтор',
     repeats: 'Повторяется · {days}',
     doesNotRepeat: 'Не повторяется',
-    linkedList: 'Связанный список в дорогу',
     tags: 'Теги',
     tagsPlaceholder: 'Добавить тег',
     removeTag: 'Убрать тег «{tag}»',

@@ -154,39 +154,6 @@ export class RoutingService {
     return this.router.navigateByUrl(this.getPdfEditorUrl());
   }
 
-  // Japanese
-  getJapaneseHomeUrl(): UrlTree {
-    return this.router.createUrlTree(['/japanese']);
-  }
-
-  navigateToJapaneseHome(): Promise<boolean> {
-    return this.router.navigateByUrl(this.getJapaneseHomeUrl());
-  }
-
-  getJapaneseNodeUrl(nodeId: number): UrlTree {
-    return this.router.createUrlTree(['/japanese/node', nodeId]);
-  }
-
-  navigateToJapaneseNode(nodeId: number): Promise<boolean> {
-    return this.router.navigateByUrl(this.getJapaneseNodeUrl(nodeId));
-  }
-
-  getJapaneseIngestUrl(): UrlTree {
-    return this.router.createUrlTree(['/japanese/ingest']);
-  }
-
-  navigateToJapaneseIngest(): Promise<boolean> {
-    return this.router.navigateByUrl(this.getJapaneseIngestUrl());
-  }
-
-  getJapaneseReviewUrl(): UrlTree {
-    return this.router.createUrlTree(['/japanese/review']);
-  }
-
-  navigateToJapaneseReview(): Promise<boolean> {
-    return this.router.navigateByUrl(this.getJapaneseReviewUrl());
-  }
-
   // My Dashboard
   getMyDashboardUrl(): UrlTree {
     return this.router.createUrlTree(['/my-dashboard']);
@@ -212,22 +179,6 @@ export class RoutingService {
 
   navigateToHomeSweetHome(): Promise<boolean> {
     return this.router.navigateByUrl(this.getHomeSweetHomeUrl());
-  }
-
-  getVillaVillekullaUrl(): UrlTree {
-    return this.router.createUrlTree(['/home-sweet-home/villa-villekulla']);
-  }
-
-  navigateToVillaVillekulla(): Promise<boolean> {
-    return this.router.navigateByUrl(this.getVillaVillekullaUrl());
-  }
-
-  getVillaVillekullaProjectUrl(projectId: number): UrlTree {
-    return this.router.createUrlTree(['/home-sweet-home/villa-villekulla/projects', projectId]);
-  }
-
-  navigateToVillaVillekullaProject(projectId: number): Promise<boolean> {
-    return this.router.navigateByUrl(this.getVillaVillekullaProjectUrl(projectId));
   }
 
   getRentersCrmUrl(): UrlTree {
@@ -325,39 +276,6 @@ export class RoutingService {
 
   navigateToApartmentHuntEditProspect(projectId: number, prospectId: number): Promise<boolean> {
     return this.router.navigateByUrl(this.getApartmentHuntEditProspectUrl(projectId, prospectId));
-  }
-
-  // Itinerary Lists
-  getItineraryListsUrl(): UrlTree {
-    return this.router.createUrlTree(['/itinerary-lists']);
-  }
-
-  navigateToItineraryLists(): Promise<boolean> {
-    return this.router.navigateByUrl(this.getItineraryListsUrl());
-  }
-
-  getItineraryListsNewListUrl(): UrlTree {
-    return this.router.createUrlTree(['/itinerary-lists/lists/new']);
-  }
-
-  navigateToItineraryListsNewList(): Promise<boolean> {
-    return this.router.navigateByUrl(this.getItineraryListsNewListUrl());
-  }
-
-  getItineraryListUrl(listId: number): UrlTree {
-    return this.router.createUrlTree(['/itinerary-lists/lists', listId]);
-  }
-
-  navigateToItineraryList(listId: number): Promise<boolean> {
-    return this.router.navigateByUrl(this.getItineraryListUrl(listId));
-  }
-
-  getItineraryListEditUrl(listId: number): UrlTree {
-    return this.router.createUrlTree(['/itinerary-lists/lists', listId, 'edit']);
-  }
-
-  navigateToItineraryListEdit(listId: number): Promise<boolean> {
-    return this.router.navigateByUrl(this.getItineraryListEditUrl(listId));
   }
 
   // Special Dates

@@ -114,18 +114,6 @@
         }
     </div>
 
-    @if (data.itineraryLists.length > 0) {
-        <div class="mb-2 flex flex-col gap-1.5">
-            <span class="input-label">{{ t().dialog.linkedList }}</span>
-            <select class="main-input w-full" [formControl]="itineraryListCtrl">
-                <option [ngValue]="null">{{ t().dialog.none }}</option>
-                @for (list of data.itineraryLists; track list.id) {
-                    <option [ngValue]="list.id" dir="auto">{{ list.name }}</option>
-                }
-            </select>
-        </div>
-    }
-
     <div class="flex items-center justify-end gap-2 mt-6">
         <button type="button" class="btn btn-secondary" (click)="onClose()">{{ t().cancel }}</button>
         <button type="button" class="btn btn-primary" [disabled]="!canSave()" (click)="onSave()">

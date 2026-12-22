@@ -147,10 +147,11 @@ INSTALLED_APPS = [
     'emails',
     'dream_diary',
     'genre_trainer',
-    'japanese',
     'my_dashboard',
     'apartment_hunt',
+    # Removed apps, kept only for their migrations: the tasks app's first one depends on Itinerary Lists.
     'itinerary_lists',
+    'japanese',
     'shopping_lists',
     'special_dates',
     'task_management',

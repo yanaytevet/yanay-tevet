@@ -18,7 +18,6 @@ import {
   featherEdit,
   featherExternalLink,
   featherHash,
-  featherLink,
   featherMoreHorizontal,
   featherPlus,
   featherRotateCcw,
@@ -44,7 +43,6 @@ import {
   unshareTaskProjectView,
   updateTaskView,
 } from '../../../generated-files/api/task-management';
-import {paginateItineraryListsView} from '../../../generated-files/api/itinerary-lists';
 import {MenuButtonComponent, MenuItem, SEPARATOR} from '../../common/components/menu-button/menu-button.component';
 import {CelebrationService} from '../../common/components/celebration/celebration.service';
 import {AuthenticationService} from '../../common/authentication/authentication.service';
@@ -59,7 +57,6 @@ import {ErrorStateComponent} from '../../common/components/page/error-state/erro
 import {
   TaskDialogComponent,
   TaskDialogData,
-  TaskDialogItineraryList,
   TaskDialogResult,
   TaskDialogValues,
 } from '../dialogs/task-dialog/task-dialog.component';
@@ -91,7 +88,6 @@ import {CheckboxMarkComponent} from '../../common/components/inputs/checkbox-mar
   featherEdit,
   featherExternalLink,
   featherHash,
-  featherLink,
   featherMoreHorizontal,
   featherPlus,
   featherRotateCcw,
@@ -121,7 +117,6 @@ export class ProjectDetailComponent {
   readonly isUpdatingStatus = signal<boolean>(false);
   readonly savingTaskId = signal<number | null>(null);
   readonly showDone = signal<boolean>(false);
-  readonly itineraryLists = signal<TaskDialogItineraryList[]>([]);
   private readonly tagsEverywhere = signal<string[]>([]);
   private readonly selectedTag = signal<string | null>(null);
 
@@ -296,7 +291,6 @@ export class ProjectDetailComponent {
   protected readonly featherEdit = featherEdit;
   protected readonly featherExternalLink = featherExternalLink;
   protected readonly featherHash = featherHash;
-  protected readonly featherLink = featherLink;
   protected readonly featherMoreHorizontal = featherMoreHorizontal;
   protected readonly featherPlus = featherPlus;
   protected readonly featherRotateCcw = featherRotateCcw;
@@ -387,7 +381,6 @@ export class ProjectDetailComponent {
       this.syncAfterLoad = false;
       void this.sync();
     }
-    void this.loadItineraryLists();
     void this.loadTags();
   }
 
@@ -449,15 +442,6 @@ export class ProjectDetailComponent {
         this.syncAfterWrites = false;
         void this.sync();
       }
-    }
-  }
-
-  private async loadItineraryLists(): Promise<void> {
-    try {
-      const res = await paginateItineraryListsView({query: {page: 0, page_size: 100}});
-      this.itineraryLists.set(res.data.data.map(l => ({id: l.id, name: l.name})));
-    } catch {
-      this.itineraryLists.set([]);
     }
   }
 
@@ -559,7 +543,6 @@ export class ProjectDetailComponent {
         confirmActionName: this.t().save,
         ...this.dialogValues(task),
         showStatus: true,
-        itineraryLists: this.itineraryLists(),
         knownTags: this.knownTags(),
         refused,
       },
@@ -576,7 +559,6 @@ export class ProjectDetailComponent {
       dueAt: task.due_at,
       isRepeating: task.is_repeating,
       repeatDays: task.repeat_days,
-      itineraryListId: task.itinerary_list_id,
       links: task.links.map(link => ({label: link.label ?? '', target: link.target})),
       tags: task.tags,
     };
@@ -596,7 +578,6 @@ export class ProjectDetailComponent {
       due_at: edits.dueAt,
       is_repeating: edits.isRepeating,
       repeat_days: edits.repeatDays,
-      itinerary_list_id: edits.itineraryListId,
       links: edits.links,
       tags: edits.tags,
     };
@@ -676,12 +657,6 @@ export class ProjectDetailComponent {
       this.tasks.update(prev => prev.filter(t => t.id !== task.id && t.parent_id !== task.id));
     } catch (err) {
       await this.dialogService.showNotificationDialog({title: this.t().error, text: `${err}`});
-    }
-  }
-
-  async openLinkedList(task: TaskSchema): Promise<void> {
-    if (task.itinerary_list_id !== null) {
-      await this.routingService.navigateToItineraryList(task.itinerary_list_id);
     }
   }
 

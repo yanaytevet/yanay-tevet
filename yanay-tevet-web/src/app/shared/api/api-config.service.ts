@@ -5,12 +5,9 @@ import {client as api_configurationsClient} from '../../../generated-files/api/c
 import {client as api_blocksClient} from '../../../generated-files/api/blocks/client.gen';
 import {client as api_dreamdiaryClient} from '../../../generated-files/api/dream-diary/client.gen';
 import {client as api_genretrainerClient} from '../../../generated-files/api/genre-trainer/client.gen';
-import {client as api_japaneseClient} from '../../../generated-files/api/japanese/client.gen';
 import {client as api_mydashboardClient} from '../../../generated-files/api/my-dashboard/client.gen';
 import {client as api_apartmenthuntClient} from '../../../generated-files/api/apartment-hunt/client.gen';
-import {client as api_villavillekullaClient} from '../../../generated-files/api/villa-villekulla/client.gen';
 import {client as api_renterscrmClient} from '../../../generated-files/api/renters-crm/client.gen';
-import {client as api_itinerarylistsClient} from '../../../generated-files/api/itinerary-lists/client.gen';
 import {client as api_shoppinglistsClient} from '../../../generated-files/api/shopping-lists/client.gen';
 import {client as api_taskmanagementClient} from '../../../generated-files/api/task-management/client.gen';
 import {client as api_workoutplanClient} from '../../../generated-files/api/workout-plan/client.gen';
@@ -24,7 +21,7 @@ import {environment} from '../../../environments/environment';
     providedIn: 'root'
 })
 export class ApiConfigService {
-    readonly clients = [authClient, api_usersClient, api_configurationsClient, api_blocksClient, api_dreamdiaryClient, api_genretrainerClient, api_japaneseClient, api_mydashboardClient, api_apartmenthuntClient, api_villavillekullaClient, api_renterscrmClient, api_itinerarylistsClient, api_shoppinglistsClient, api_taskmanagementClient, api_workoutplanClient, api_specialdatesClient, api_specialdatespublicClient, api_mcpClient];
+    readonly clients = [authClient, api_usersClient, api_configurationsClient, api_blocksClient, api_dreamdiaryClient, api_genretrainerClient, api_mydashboardClient, api_apartmenthuntClient, api_renterscrmClient, api_shoppinglistsClient, api_taskmanagementClient, api_workoutplanClient, api_specialdatesClient, api_specialdatespublicClient, api_mcpClient];
     authService = inject(AuthenticationService);
 
   getBaseUrl(): string {

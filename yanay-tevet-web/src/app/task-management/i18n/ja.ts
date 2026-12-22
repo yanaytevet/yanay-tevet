@@ -121,7 +121,6 @@ export const ja: TasksStrings = {
     repeat: '繰り返し',
     repeats: '繰り返し · {days}',
     doesNotRepeat: '繰り返しなし',
-    linkedList: 'リンクする持ち物リスト',
     tags: 'タグ',
     tagsPlaceholder: 'タグを追加',
     removeTag: 'タグ「{tag}」を外す',

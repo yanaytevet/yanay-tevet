@@ -110,28 +110,6 @@ export const routes: Routes = [
                 canActivate: [hasPermissionGuard('dream_diary')],
             },
             {
-                path: 'japanese',
-                loadComponent: () =>
-                    import('./japanese/japanese-home/japanese-home.component').then(m => m.JapaneseHomeComponent),
-            },
-            {
-                path: 'japanese/node/:id',
-                loadComponent: () =>
-                    import('./japanese/japanese-node-detail/japanese-node-detail.component').then(m => m.JapaneseNodeDetailComponent),
-            },
-            {
-                path: 'japanese/ingest',
-                loadComponent: () =>
-                    import('./japanese/japanese-ingest/japanese-ingest.component').then(m => m.JapaneseIngestComponent),
-                canActivate: [adminGuard],
-            },
-            {
-                path: 'japanese/review',
-                loadComponent: () =>
-                    import('./japanese/japanese-review/japanese-review.component').then(m => m.JapaneseReviewComponent),
-                canActivate: [adminGuard],
-            },
-            {
                 path: 'my-dashboard',
                 loadComponent: () =>
                     import('./my-dashboard/my-dashboard.component').then(m => m.MyDashboardComponent),
@@ -147,31 +125,7 @@ export const routes: Routes = [
                 path: 'home-sweet-home',
                 loadChildren: () =>
                     import('./home-sweet-home/home-sweet-home.routes').then(m => m.HOME_SWEET_HOME_ROUTES),
-                canActivate: [hasAnyPermissionGuard('apartment_hunt', 'villa_villekulla', 'renters_crm')],
-            },
-            {
-                path: 'itinerary-lists',
-                loadComponent: () =>
-                    import('./itinerary-lists/lists/lists.component').then(m => m.ListsComponent),
-                canActivate: [hasPermissionGuard('itinerary_lists')],
-            },
-            {
-                path: 'itinerary-lists/lists/new',
-                loadComponent: () =>
-                    import('./itinerary-lists/list-form/list-form.component').then(m => m.ListFormComponent),
-                canActivate: [hasPermissionGuard('itinerary_lists')],
-            },
-            {
-                path: 'itinerary-lists/lists/:id/edit',
-                loadComponent: () =>
-                    import('./itinerary-lists/list-form/list-form.component').then(m => m.ListFormComponent),
-                canActivate: [hasPermissionGuard('itinerary_lists')],
-            },
-            {
-                path: 'itinerary-lists/lists/:id',
-                loadComponent: () =>
-                    import('./itinerary-lists/list-detail/list-detail.component').then(m => m.ListDetailComponent),
-                canActivate: [hasPermissionGuard('itinerary_lists')],
+                canActivate: [hasAnyPermissionGuard('apartment_hunt', 'renters_crm')],
             },
             {
                 path: 'shopping-lists',
@@ -252,5 +206,10 @@ export const routes: Routes = [
                 canActivate: [hasPermissionGuard('workout_plan')],
             },
         ],
+    },
+    // An address that matches no page, such as a bookmark to a removed app
+    {
+        path: '**',
+        redirectTo: '',
     },
 ];

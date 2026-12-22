@@ -22,9 +22,6 @@ export class HomeSweetHomeNavComponent {
     if (this.authService.hasPermission('apartment_hunt')) {
       links.push({label: t.apartmentHunt, url: this.routingService.getApartmentHuntUrl()});
     }
-    if (this.authService.hasPermission('villa_villekulla')) {
-      links.push({label: t.villaVillekulla, url: this.routingService.getVillaVillekullaUrl()});
-    }
     if (this.authService.hasPermission('renters_crm')) {
       links.push({label: t.rentersCrm, url: this.routingService.getRentersCrmUrl()});
     }

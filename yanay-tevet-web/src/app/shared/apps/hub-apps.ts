@@ -6,10 +6,8 @@ import {
   bootstrapHeadphones,
   bootstrapHeartPulse,
   bootstrapHouseHeart,
-  bootstrapLuggage,
   bootstrapMoonStars,
   bootstrapSpeedometer2,
-  bootstrapTranslate,
 } from '@ng-icons/bootstrap-icons';
 
 // Each key has a pair of accent colours under [data-app="<key>"] in styles.css (DESIGN.md §2, App accents).
@@ -19,9 +17,7 @@ export type HubAppKey =
   | 'dates'
   | 'dreams'
   | 'workout'
-  | 'itinerary'
   | 'home'
-  | 'japanese'
   | 'genre'
   | 'pdf'
   | 'dashboard';
@@ -41,9 +37,7 @@ export const HUB_APPS: Record<HubAppKey, HubApp> = {
   dates: {key: 'dates', name: 'Special Dates', icon: bootstrapCake2, rootSegment: 'special-dates'},
   dreams: {key: 'dreams', name: 'Dream Diary', icon: bootstrapMoonStars, rootSegment: 'dream-diary'},
   workout: {key: 'workout', name: 'Workout Plan', icon: bootstrapHeartPulse, rootSegment: 'workout-plan'},
-  itinerary: {key: 'itinerary', name: 'Itinerary Lists', icon: bootstrapLuggage, rootSegment: 'itinerary-lists'},
   home: {key: 'home', name: 'Home Sweet Home', icon: bootstrapHouseHeart, rootSegment: 'home-sweet-home'},
-  japanese: {key: 'japanese', name: 'Japanese', icon: bootstrapTranslate, rootSegment: 'japanese'},
   genre: {key: 'genre', name: 'Genre Trainer', icon: bootstrapHeadphones, rootSegment: 'genre-trainer'},
   pdf: {key: 'pdf', name: 'PDF Editor', icon: bootstrapFileEarmarkPdf, rootSegment: 'pdf-editor'},
   dashboard: {key: 'dashboard', name: 'My Dashboard', icon: bootstrapSpeedometer2, rootSegment: 'my-dashboard'},

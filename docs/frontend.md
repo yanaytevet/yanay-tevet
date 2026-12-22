@@ -123,7 +123,7 @@ account settings) or `LanguageChooserService.choose()` for a button or menu entr
 
 **Every user-facing string is translated, in all nine languages, in the same change that adds it** —
 templates, dialog titles, menu entries, errors shown to the user, `aria-label`s and placeholders alike.
-Exceptions: admin-only pages (user management, Japanese ingest and review queue) stay English, and text that
+Exceptions: admin-only pages (user management) stay English, and text that
 comes from users or the backend is shown as is.
 
 ### Strings files

@@ -21,7 +21,7 @@ task_management/
 ```
 
 An input schema is declared in the view file that takes it; one shared between views (such as
-`TaskWritableSchema`) sits with the serializer. `users`, `japanese` and `mcp_server` also keep a
+`TaskWritableSchema`) sits with the serializer. `users` and `mcp_server` also keep a
 `schemas/` package.
 
 ## Adding an app
@@ -181,7 +181,7 @@ test methods. `common/testing/authenticated_client.py` calls the API as a given 
 
 Work that outlives a request runs in-process: `run_in_background(coro)` in
 `common/async_utils/background_task_runner.py` gives the coroutine its own thread and event loop, and a
-websocket event reports when it is done (`japanese` content generation is the user). Celery is set up in
+websocket event can report when it is done (nothing uses it at the moment). Celery is set up in
 `yanay_tevet_backend/celery.py` (queues `main` and `emails`, one beat task) but is dormant: no code
 enqueues a task and `settings.py` has no `CELERY_BROKER_URL`, so the dev stack runs no worker.
 `run_backend_worker.sh` and `run_backend_celery_beat.sh` start one by hand once a broker is set.

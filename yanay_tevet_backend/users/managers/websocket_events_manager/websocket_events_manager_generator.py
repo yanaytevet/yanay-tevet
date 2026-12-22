@@ -1,6 +1,5 @@
 from common.type_hints import JSONType
 from users.managers.websocket_events_manager.base_websocket_events_manager import BaseWebsocketEventsManager
-from users.managers.websocket_events_manager.node_websocket_events_manager import NodeWebsocketEventManager
 from users.managers.websocket_events_manager.notifications_websocket_events_manager import \
     NotificationsWebsocketEventManager
 from users.managers.websocket_events_manager.task_project_websocket_events_manager import \
@@ -10,7 +9,6 @@ from users.managers.websocket_events_manager.task_project_websocket_events_manag
 class WebsocketEventsManagerGenerator:
     EVENT_TYPE_TO_CLS = {
         NotificationsWebsocketEventManager.get_event_type(): NotificationsWebsocketEventManager,
-        NodeWebsocketEventManager.get_event_type(): NodeWebsocketEventManager,
         TaskProjectWebsocketEventManager.get_event_type(): TaskProjectWebsocketEventManager,
     }
 

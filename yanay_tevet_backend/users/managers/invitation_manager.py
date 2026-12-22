@@ -4,8 +4,6 @@ from apartment_hunt.models.project_membership import ProjectMembership
 from apartment_hunt.models.rental_project import RentalProject
 from common.time_utils import TimeUtils
 from emails.email_templates.invitation_email import InvitationEmail, InvitationEmailContext
-from itinerary_lists.models.itinerary_list import ItineraryList
-from itinerary_lists.models.itinerary_list_membership import ItineraryListMembership
 from shopping_lists.models.shopping_list import ShoppingList
 from shopping_lists.models.shopping_list_membership import ShoppingListMembership
 from special_dates.models.special_date_calendar import SpecialDateCalendar
@@ -132,8 +130,6 @@ class InvitationManager:
                 targets = RentalProject.objects
             case InvitationMembershipType.TASK_PROJECT:
                 targets = TaskProject.objects
-            case InvitationMembershipType.ITINERARY_LIST:
-                targets = ItineraryList.objects
             case InvitationMembershipType.SHOPPING_LIST:
                 targets = ShoppingList.objects
             case InvitationMembershipType.SPECIAL_DATE_CALENDAR:
@@ -205,13 +201,6 @@ class InvitationManager:
             case InvitationMembershipType.TASK_PROJECT:
                 await TaskProjectMembership.objects.aupdate_or_create(
                     project_id=membership.object_id,
-                    user_id=user.id,
-                    defaults=update_defaults,
-                    create_defaults=create_defaults,
-                )
-            case InvitationMembershipType.ITINERARY_LIST:
-                await ItineraryListMembership.objects.aupdate_or_create(
-                    itinerary_list_id=membership.object_id,
                     user_id=user.id,
                     defaults=update_defaults,
                     create_defaults=create_defaults,

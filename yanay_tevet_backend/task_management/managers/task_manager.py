@@ -6,8 +6,6 @@ from django.db import transaction
 from django.db.models import F, Func, JSONField, Max, Value
 from django.utils import timezone
 
-from itinerary_lists.models.itinerary_list import ItineraryList
-from itinerary_lists.models.itinerary_list_membership import ItineraryListMembership
 from task_management.enums.task_status import TaskStatus
 from task_management.exceptions.task_changed_exception import TaskChangedException
 from task_management.managers.task_tag_manager import TaskTagManager
@@ -108,7 +106,6 @@ class TaskManager:
 
     async def create_task(self, project_id: int, writable: TaskWritableSchema) -> Task:
         await self._validate_parent(project_id, writable.parent_id)
-        await self._validate_itinerary_link(writable.itinerary_list_id)
         writable = await self._with_clean_lists(writable, project_id)
         next_order = await self._next_order(project_id, writable.parent_id)
         task = Task(
@@ -131,8 +128,6 @@ class TaskManager:
         fields = writable.model_dump(exclude_unset=True)
         if 'parent_id' in fields:
             await self._validate_parent(task.project_id, fields['parent_id'], task_id=task.id)
-        if 'itinerary_list_id' in fields:
-            await self._validate_itinerary_link(fields['itinerary_list_id'])
         writable = await self._with_clean_lists(writable, task.project_id, task_id=task.id)
         if task.is_repeating:
             # A page left open overnight can update a task before anything has read it today. Without
@@ -186,7 +181,6 @@ class TaskManager:
             'is_repeating': task.is_repeating,
             'repeat_days': task.repeat_days,
             'parent_id': task.parent_id,
-            'itinerary_list_id': task.itinerary_list_id,
             'links': task.links,
             'tags': task.tags,
         }
@@ -248,26 +242,6 @@ class TaskManager:
                 status_code=StatusCode.HTTP_400_BAD_REQUEST,
                 message='Subtasks can only be nested one level deep.',
                 error_code='invalid_parent',
-            )
-
-    async def _validate_itinerary_link(self, itinerary_list_id: int | None) -> None:
-        if itinerary_list_id is None:
-            return
-        itinerary_list = await ItineraryList.objects.filter(id=itinerary_list_id).afirst()
-        if itinerary_list is None:
-            raise RestAPIException(
-                status_code=StatusCode.HTTP_404_NOT_FOUND,
-                message='The itinerary list to link was not found.',
-                error_code='itinerary_list_not_found',
-            )
-        is_member = await ItineraryListMembership.objects.filter(
-            itinerary_list_id=itinerary_list_id, user_id=self.user.id
-        ).aexists()
-        if not is_member:
-            raise RestAPIException(
-                status_code=StatusCode.HTTP_403_FORBIDDEN,
-                message='You can only link itinerary lists you are a member of.',
-                error_code='itinerary_list_not_accessible',
             )
 
     async def reorder_tasks(self, project_id: int, parent_id: int | None, ordered_ids: list[int]) -> None:

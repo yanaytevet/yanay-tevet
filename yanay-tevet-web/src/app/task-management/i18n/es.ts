@@ -122,7 +122,6 @@ export const es: TasksStrings = {
     repeat: 'Repetir',
     repeats: 'Se repite · {days}',
     doesNotRepeat: 'No se repite',
-    linkedList: 'Lista de viaje vinculada',
     tags: 'Etiquetas',
     tagsPlaceholder: 'Añadir una etiqueta',
     removeTag: 'Quitar la etiqueta «{tag}»',

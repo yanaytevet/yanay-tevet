@@ -17,8 +17,6 @@
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
           <app-hub-tile [app]="apps().genre" [url]="genreTrainerUrl"
                         [description]="t().descriptions.genre"/>
-          <app-hub-tile [app]="apps().japanese" [url]="japaneseUrl"
-                        [description]="t().descriptions.japanese"/>
           <app-hub-tile [app]="apps().dates" [url]="specialDatesUrl"
                         [description]="t().descriptions.dates"/>
         </div>
@@ -35,10 +33,6 @@
             @if (hasShoppingLists()) {
               <app-hub-tile [app]="apps().shopping" [url]="shoppingListsUrl"
                             [description]="t().descriptions.shopping"/>
-            }
-            @if (hasItineraryLists()) {
-              <app-hub-tile [app]="apps().itinerary" [url]="itineraryListsUrl"
-                            [description]="t().descriptions.itinerary"/>
             }
             @if (hasHomeSweetHome()) {
               <app-hub-tile [app]="apps().home" [url]="homeSweetHomeUrl()"
@@ -108,8 +102,6 @@
         <div class="grid grid-cols-1 gap-3">
           <app-hub-tile [app]="apps().genre" [url]="genreTrainerUrl"
                         [description]="t().descriptions.genre"/>
-          <app-hub-tile [app]="apps().japanese" [url]="japaneseUrl"
-                        [description]="t().descriptions.japaneseShort"/>
           <app-hub-tile [app]="apps().dates" [url]="specialDatesUrl"
                         [description]="t().descriptions.datesShort"/>
         </div>

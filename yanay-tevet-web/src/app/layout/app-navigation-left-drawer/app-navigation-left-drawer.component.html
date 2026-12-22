@@ -15,21 +15,6 @@
             {{ apps().genre.name }}
         </a>
 
-        <a class="nav-item" [routerLink]="japaneseUrl" routerLinkActive="nav-item-active"
-           [routerLinkActiveOptions]="{exact: true}"
-           [attr.data-app]="apps().japanese.key" (click)="layoutService.closeBothDrawers()">
-            <span class="app-chip size-7 text-body" aria-hidden="true"><ng-icon [svg]="apps().japanese.icon"/></span>
-            {{ apps().japanese.name }}
-        </a>
-        @if (authService.user()?.is_admin) {
-            <div class="nav-subitems">
-                <a class="nav-subitem" [routerLink]="japaneseIngestUrl" routerLinkActive="nav-subitem-active"
-                   (click)="layoutService.closeBothDrawers()">{{ t().ingest }}</a>
-                <a class="nav-subitem" [routerLink]="japaneseReviewUrl" routerLinkActive="nav-subitem-active"
-                   (click)="layoutService.closeBothDrawers()">{{ t().reviewQueue }}</a>
-            </div>
-        }
-
         @if (authService.isLoggedIn()) {
 
             <a class="nav-item" [routerLink]="specialDatesUrl" routerLinkActive="nav-item-active"
@@ -54,14 +39,6 @@
                 </a>
             }
 
-            @if (hasItineraryLists()) {
-                <a class="nav-item" [routerLink]="itineraryListsUrl" routerLinkActive="nav-item-active"
-                   [attr.data-app]="apps().itinerary.key" (click)="layoutService.closeBothDrawers()">
-                    <span class="app-chip size-7 text-body" aria-hidden="true"><ng-icon [svg]="apps().itinerary.icon"/></span>
-                    {{ apps().itinerary.name }}
-                </a>
-            }
-
             @if (hasHomeSweetHome()) {
                 <a class="nav-item" [routerLink]="homeSweetHomeUrl()" routerLinkActive="nav-item-active"
                    [routerLinkActiveOptions]="{exact: true}"
@@ -73,10 +50,6 @@
                     @if (hasApartmentHunt()) {
                         <a class="nav-subitem" [routerLink]="apartmentHuntUrl" routerLinkActive="nav-subitem-active"
                            (click)="layoutService.closeBothDrawers()">{{ t().apartmentHunt }}</a>
-                    }
-                    @if (hasVillaVillekulla()) {
-                        <a class="nav-subitem" [routerLink]="villaVillekullaUrl" routerLinkActive="nav-subitem-active"
-                           (click)="layoutService.closeBothDrawers()">{{ t().villaVillekulla }}</a>
                     }
                     @if (hasRentersCrm()) {
                         <a class="nav-subitem" [routerLink]="rentersCrmUrl" routerLinkActive="nav-subitem-active"

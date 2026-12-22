@@ -159,7 +159,6 @@ export const ar: TasksStrings = {
     repeat: 'التكرار',
     repeats: 'تتكرر · {days}',
     doesNotRepeat: 'لا تتكرر',
-    linkedList: 'قائمة سفر مرتبطة',
     tags: 'الوسوم',
     tagsPlaceholder: 'إضافة وسم',
     removeTag: 'إزالة الوسم «{tag}»',

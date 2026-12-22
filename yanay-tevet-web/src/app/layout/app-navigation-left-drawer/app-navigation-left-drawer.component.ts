@@ -36,15 +36,10 @@ export class AppNavigationLeftDrawer implements OnInit {
   protected readonly t = injectStrings(CHROME_STRINGS);
   protected readonly homeUrl = this.routingService.getHomeUrl();
   protected readonly genreTrainerUrl = this.routingService.getGenreTrainerUrl();
-  protected readonly japaneseUrl = this.routingService.getJapaneseHomeUrl();
-  protected readonly japaneseIngestUrl = this.routingService.getJapaneseIngestUrl();
-  protected readonly japaneseReviewUrl = this.routingService.getJapaneseReviewUrl();
   protected readonly specialDatesUrl = this.routingService.getSpecialDatesUrl();
   protected readonly dreamDiaryUrl = this.routingService.getDreamDiaryUrl();
   protected readonly apartmentHuntUrl = this.routingService.getApartmentHuntUrl();
-  protected readonly villaVillekullaUrl = this.routingService.getVillaVillekullaUrl();
   protected readonly rentersCrmUrl = this.routingService.getRentersCrmUrl();
-  protected readonly itineraryListsUrl = this.routingService.getItineraryListsUrl();
   protected readonly shoppingListsUrl = this.routingService.getShoppingListsUrl();
   protected readonly taskManagementUrl = this.routingService.getTaskManagementUrl();
   protected readonly workoutPlanUrl = this.routingService.getWorkoutPlanUrl();
@@ -57,20 +52,13 @@ export class AppNavigationLeftDrawer implements OnInit {
 
   public readonly hasApartmentHunt = computed(() => this.authService.hasPermission('apartment_hunt'));
   public readonly hasRentersCrm = computed(() => this.authService.hasPermission('renters_crm'));
-  public readonly hasVillaVillekulla = computed(() => this.authService.hasPermission('villa_villekulla'));
-  public readonly hasHomeSweetHome = computed(
-    () => this.hasApartmentHunt() || this.hasRentersCrm() || this.hasVillaVillekulla(),
-  );
+  public readonly hasHomeSweetHome = computed(() => this.hasApartmentHunt() || this.hasRentersCrm());
   public readonly homeSweetHomeUrl = computed(() => {
     if (this.hasApartmentHunt()) {
       return this.routingService.getApartmentHuntUrl();
     }
-    if (this.hasVillaVillekulla()) {
-      return this.routingService.getVillaVillekullaUrl();
-    }
     return this.routingService.getRentersCrmUrl();
   });
-  public readonly hasItineraryLists = computed(() => this.authService.hasPermission('itinerary_lists'));
   public readonly hasShoppingLists = computed(() => this.authService.hasPermission('shopping_lists'));
   public readonly hasTaskManagement = computed(() => this.authService.hasPermission('task_management'));
   public readonly hasWorkoutPlan = computed(() => this.authService.hasPermission('workout_plan'));

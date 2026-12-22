@@ -7,7 +7,6 @@ from mcp.server.auth.middleware.bearer_auth import AuthenticatedUser
 from mcp.server.auth.provider import AccessToken
 from mcp.server.fastmcp.exceptions import ToolError
 
-from itinerary_lists.models.itinerary_list import ItineraryList
 from mcp_server.mcp.server import build_mcp_server
 from task_management.enums.project_role import ProjectRole
 from task_management.enums.task_status import TaskStatus
@@ -30,9 +29,8 @@ class TaskToolsTest(TestCase):
             username='other@example.com', email='other@example.com', permissions=[Permissions.TASK_MANAGEMENT])
         cls.project = TaskProject.objects.create(name='Backlog', owner=cls.user)
         TaskProjectMembership.objects.create(project=cls.project, user=cls.user, role=ProjectRole.OWNER)
-        trip = ItineraryList.objects.create(name='Trip', owner=cls.user)
         cls.task = Task.objects.create(
-            project=cls.project, name='First', description=DESCRIPTION, order=1, itinerary_list=trip)
+            project=cls.project, name='First', description=DESCRIPTION, order=1)
         cls.open_subtask = Task.objects.create(project=cls.project, name='Open', parent=cls.task, order=2)
         cls.done_subtask = Task.objects.create(
             project=cls.project, name='Done', parent=cls.task, order=3, status=TaskStatus.DONE)
@@ -62,7 +60,6 @@ class TaskToolsTest(TestCase):
         task = await self.call('get_task', {'task_id': self.task.id})
         self.assertEqual(task['description'], DESCRIPTION)
         self.assertEqual((task['subtask_count'], task['done_subtask_count']), (2, 1))
-        self.assertEqual(task['itinerary_list_name'], 'Trip')
 
     async def test_a_non_member_cannot_read(self) -> None:
         for name, arguments in (('list_tasks', {'project_id': self.project.id}), ('get_task', {'task_id': self.task.id})):
@@ -128,7 +125,6 @@ class TaskSerializerQueriesTest(TestCase):
         user = User.objects.create(username='user@example.com')
         project = TaskProject.objects.create(name='Backlog', owner=user)
         for index in range(10):
-            trip = ItineraryList.objects.create(name=str(index), owner=user)
-            Task.objects.create(project=project, name=str(index), itinerary_list=trip)
-        with self.assertNumQueries(3):
+            Task.objects.create(project=project, name=str(index))
+        with self.assertNumQueries(2):
             async_to_sync(TaskSerializer().serialize_query)(Task.objects.filter(project=project))

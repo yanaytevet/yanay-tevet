@@ -131,7 +131,6 @@ export const en = {
     repeat: 'Repeat',
     repeats: 'Repeats · {days}',
     doesNotRepeat: 'Does not repeat',
-    linkedList: 'Linked itinerary list',
     tags: 'Tags',
     tagsPlaceholder: 'Add a tag',
     removeTag: 'Remove the tag “{tag}”',

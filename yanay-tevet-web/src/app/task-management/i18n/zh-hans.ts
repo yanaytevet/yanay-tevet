@@ -121,7 +121,6 @@ export const zhHans: TasksStrings = {
     repeat: '重复',
     repeats: '重复 · {days}',
     doesNotRepeat: '不重复',
-    linkedList: '关联的行程清单',
     tags: '标签',
     tagsPlaceholder: '添加标签',
     removeTag: '移除标签“{tag}”',

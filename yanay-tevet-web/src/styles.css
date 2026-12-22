@@ -124,9 +124,7 @@ html, body {
   [data-app="dates"]     { --color-accent: #c2255c; }
   [data-app="dreams"]    { --color-accent: #7048c8; }
   [data-app="workout"]   { --color-accent: #c2410c; }
-  [data-app="itinerary"] { --color-accent: #0e7c86; }
   [data-app="home"]      { --color-accent: #8a5a2b; }
-  [data-app="japanese"]  { --color-accent: #3b4fb8; }
   [data-app="genre"]     { --color-accent: #a3238f; }
   [data-app="pdf"]       { --color-accent: #7a6200; }
   [data-app="dashboard"] { --color-accent: #4d5a6a; }
@@ -137,9 +135,7 @@ html, body {
   .dark[data-app="dates"],     .dark [data-app="dates"]     { --color-accent: #f783ac; }
   .dark[data-app="dreams"],    .dark [data-app="dreams"]    { --color-accent: #b39cf5; }
   .dark[data-app="workout"],   .dark [data-app="workout"]   { --color-accent: #ff8f5a; }
-  .dark[data-app="itinerary"], .dark [data-app="itinerary"] { --color-accent: #4cc9d3; }
   .dark[data-app="home"],      .dark [data-app="home"]      { --color-accent: #d9a46c; }
-  .dark[data-app="japanese"],  .dark [data-app="japanese"]  { --color-accent: #98a6ff; }
   .dark[data-app="genre"],     .dark [data-app="genre"]     { --color-accent: #ee82dc; }
   .dark[data-app="pdf"],       .dark [data-app="pdf"]       { --color-accent: #e0c04a; }
   .dark[data-app="dashboard"], .dark [data-app="dashboard"] { --color-accent: #aab6c4; }
@@ -312,12 +308,6 @@ html, body {
   transition: transform 200ms cubic-bezier(0, 0, 0.2, 1);
 }
 
-
-/* Itinerary item status chips */
-.status-need-buy { background: var(--color-warning-soft); color: var(--color-warning); }
-.status-in-house { background: var(--color-layer-3); color: var(--color-writing-minor); }
-.status-ready    { background: var(--color-accent-soft); color: var(--color-accent); }
-.status-in-car   { background: var(--color-success-soft); color: var(--color-success); }
 
 /* Special dates — calendar chips and the "today" highlight */
 .calendar-chip-hebrew    { background: rgba(42,157,153,0.14); color: #1f7f7c; }

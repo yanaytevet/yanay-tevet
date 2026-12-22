@@ -122,7 +122,6 @@ export const de: TasksStrings = {
     repeat: 'Wiederholen',
     repeats: 'Wiederholt sich · {days}',
     doesNotRepeat: 'Wiederholt sich nicht',
-    linkedList: 'Verknüpfte Reiseliste',
     tags: 'Tags',
     tagsPlaceholder: 'Tag hinzufügen',
     removeTag: 'Tag „{tag}“ entfernen',

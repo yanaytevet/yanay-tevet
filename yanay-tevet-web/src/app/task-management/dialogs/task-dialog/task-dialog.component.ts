@@ -23,11 +23,6 @@ import {CheckboxMarkComponent} from '../../../common/components/inputs/checkbox-
 import {TaskLinksEditorComponent} from '../task-links-editor/task-links-editor.component';
 import {TaskTagsInputComponent} from '../task-tags-input/task-tags-input.component';
 
-export interface TaskDialogItineraryList {
-  id: number;
-  name: string;
-}
-
 export interface TaskDialogData {
   title: string;
   confirmActionName: string;
@@ -38,13 +33,11 @@ export interface TaskDialogData {
   dueAt: string | null;
   isRepeating: boolean;
   repeatDays: number[];
-  itineraryListId: number | null;
   links: TaskLink[];
   tags: string[];
   showStatus: boolean;
   /** The tags already in use, offered while typing. */
   knownTags: string[];
-  itineraryLists: TaskDialogItineraryList[];
   /** Set when a save was refused: the refused edits, shown again over the newer task in the other fields. */
   refused?: {edits: TaskDialogResult; clashes: (keyof TaskDialogValues)[]};
 }
@@ -57,7 +50,6 @@ export interface TaskDialogValues {
   dueAt: string | null;
   isRepeating: boolean;
   repeatDays: number[];
-  itineraryListId: number | null;
   links: TaskLink[];
   tags: string[];
 }
@@ -80,7 +72,6 @@ export class TaskDialogComponent extends BaseDialogComponent<TaskDialogData, Tas
   readonly descriptionCtrl = new FormControl<string>('', {nonNullable: true});
   readonly priorityCtrl = new FormControl<TaskPriority>('none', {nonNullable: true});
   readonly dueAtCtrl = new FormControl<string>('', {nonNullable: true});
-  readonly itineraryListCtrl = new FormControl<number | null>(null);
 
   readonly statusCtrl = new FormControl<TaskStatus>('todo', {nonNullable: true});
   readonly links = signal<TaskLink[]>([]);
@@ -141,10 +132,6 @@ export class TaskDialogComponent extends BaseDialogComponent<TaskDialogData, Tas
           : t.dialog.doesNotRepeat,
       });
     }
-    if (clashes.has('itineraryListId')) {
-      const list = this.data.itineraryLists.find(l => l.id === this.data.itineraryListId);
-      rows.push({label: t.dialog.linkedList, value: list?.name ?? t.dialog.none});
-    }
     if (clashes.has('tags')) {
       rows.push({label: t.dialog.tags, value: this.data.tags.join(', ') || t.dialog.none});
     }
@@ -180,7 +167,6 @@ export class TaskDialogComponent extends BaseDialogComponent<TaskDialogData, Tas
     this.isRepeating.set(values.isRepeating);
     this.repeatDays.set([...values.repeatDays]);
     this.priorityCtrl.setValue(values.priority);
-    this.itineraryListCtrl.setValue(values.itineraryListId);
     this.dueAtCtrl.setValue(values.dueAt ? this.toDatetimeLocal(values.dueAt) : '');
   }
 
@@ -230,7 +216,6 @@ export class TaskDialogComponent extends BaseDialogComponent<TaskDialogData, Tas
       dueAt: local ? new Date(local).toISOString() : null,
       isRepeating: this.isRepeating(),
       repeatDays: this.isRepeating() ? this.repeatDays() : [],
-      itineraryListId: this.itineraryListCtrl.value ?? null,
       links: this.links()
         .map(link => ({label: link.label.trim(), target: normalizeLinkTarget(link.target)}))
         .filter(link => link.label || link.target),

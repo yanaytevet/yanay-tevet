@@ -73,9 +73,7 @@ text on the page and card backgrounds. The registry is `src/app/shared/apps/hub-
 | Special dates (`dates`) | `bootstrapCake2` | `#c2255c` | `#f783ac` |
 | Dream diary (`dreams`) | `bootstrapMoonStars` | `#7048c8` | `#b39cf5` |
 | Workout plan (`workout`) | `bootstrapHeartPulse` | `#c2410c` | `#ff8f5a` |
-| Itinerary lists (`itinerary`) | `bootstrapLuggage` | `#0e7c86` | `#4cc9d3` |
-| Home Sweet Home, apartment hunt, villa, renters CRM (`home`) | `bootstrapHouseHeart` | `#8a5a2b` | `#d9a46c` |
-| Japanese (`japanese`) | `bootstrapTranslate` | `#3b4fb8` | `#98a6ff` |
+| Home Sweet Home, apartment hunt, renters CRM (`home`) | `bootstrapHouseHeart` | `#8a5a2b` | `#d9a46c` |
 | Genre trainer (`genre`) | `bootstrapHeadphones` | `#a3238f` | `#ee82dc` |
 | PDF editor (`pdf`) | `bootstrapFileEarmarkPdf` | `#7a6200` | `#e0c04a` |
 | My dashboard (`dashboard`) | `bootstrapSpeedometer2` | `#4d5a6a` | `#aab6c4` |
@@ -131,7 +129,7 @@ tracking — use the role, never `text-[13px]`:
   A card that only frames a list of rows has no padding and lets the rows pad themselves.
 - **Page width** — two containers, both with `px-4 py-6 sm:px-6`:
   - `.page-narrow` (`max-w-3xl`): lists, details, forms, settings, dialogs-as-pages.
-  - `.page-wide` (`max-w-5xl`): tables and grids (apartment hunt, renters CRM, Japanese, dashboard).
+  - `.page-wide` (`max-w-5xl`): tables and grids (apartment hunt, renters CRM, dashboard).
   A sub-nav bar uses the same container class as the content under it, so their edges line up.
 - **Radius:** `rounded` (4px) inputs; `rounded-md` (6px) buttons, icon buttons, small chips-as-buttons;
   `rounded-xl` (12px) cards and dialogs; `rounded-full` pills, avatars, dots. No `rounded-[Npx]`.
@@ -192,7 +190,7 @@ focus), `input-label` above it (`text-meta` 500 `writing-minor`), helper or erro
 `<app-tabs-group>` with `<app-tab name label>` children for in-page tabs: real buttons with `role="tab"`, the
 current tab in a query param (so it survives a reload and can be linked), and `(tabChange)` for a page that
 loads a tab's data on first view. Its scroll arrows work in both directions. `<app-sub-nav>` is for an app's
-section links (Japanese, Home Sweet Home). Both mark the active item with a 2px `accent` underline and
+section links (Home Sweet Home). Both mark the active item with a 2px `accent` underline and
 `text-writing`; idle items are `text-writing-minor`.
 
 ### Checkboxes

@@ -5,7 +5,6 @@ from django.db.models import Count, Q, QuerySet
 from ninja import Schema
 from pydantic import AwareDatetime, Field, StringConstraints
 
-from itinerary_lists.models.itinerary_list import ItineraryList
 from task_management.enums.task_priority import TaskPriority
 from task_management.enums.task_status import TaskStatus
 from task_management.models.task import Task
@@ -36,8 +35,6 @@ class TaskSchema(Schema):
     order: int
     is_repeating: bool
     repeat_days: list[int]
-    itinerary_list_id: Optional[int]
-    itinerary_list_name: Optional[str]
     subtask_count: int
     done_subtask_count: int
     cancelled_subtask_count: int
@@ -57,7 +54,6 @@ class TaskWritableSchema(Schema):
     is_repeating: Optional[bool] = None
     repeat_days: Optional[list[int]] = None
     parent_id: Optional[int] = None
-    itinerary_list_id: Optional[int] = None
     # Each replaces the whole list; null empties it.
     links: Optional[TaskLinks] = None
     tags: Optional[TaskTags] = None
@@ -77,7 +73,7 @@ class TaskSerializer(Serializer[TaskSchema]):
         return await self._serialize_all([task async for task in cursor])
 
     async def _serialize_all(self, tasks: list[Task]) -> list[TaskSchema]:
-        """Two queries however many tasks there are: the subtask counts and the itinerary list names."""
+        """One query for the subtask counts, however many tasks there are."""
         # order_by() drops the model's default ordering, which would otherwise join the GROUP BY.
         counts = {
             row['parent_id']: row
@@ -89,19 +85,13 @@ class TaskSerializer(Serializer[TaskSchema]):
                 cancelled=Count('id', filter=Q(status=TaskStatus.CANCELLED)),
             )
         }
-        list_ids = {task.itinerary_list_id for task in tasks if task.itinerary_list_id is not None}
-        list_names = {
-            row['id']: row['name']
-            async for row in ItineraryList.objects.filter(id__in=list_ids).values('id', 'name')
-        }
         no_subtasks = {'total': 0, 'done': 0, 'cancelled': 0}
         return [
-            self._build(task, counts.get(task.id, no_subtasks), list_names.get(task.itinerary_list_id))
-            for task in tasks
+            self._build(task, counts.get(task.id, no_subtasks)) for task in tasks
         ]
 
     @classmethod
-    def _build(cls, obj: Task, subtask_counts: dict[str, int], itinerary_list_name: str | None) -> TaskSchema:
+    def _build(cls, obj: Task, subtask_counts: dict[str, int]) -> TaskSchema:
         return TaskSchema(
             id=obj.id,
             project_id=obj.project_id,
@@ -115,8 +105,6 @@ class TaskSerializer(Serializer[TaskSchema]):
             order=obj.order,
             is_repeating=obj.is_repeating,
             repeat_days=obj.repeat_days,
-            itinerary_list_id=obj.itinerary_list_id,
-            itinerary_list_name=itinerary_list_name,
             subtask_count=subtask_counts['total'],
             done_subtask_count=subtask_counts['done'],
             cancelled_subtask_count=subtask_counts['cancelled'],

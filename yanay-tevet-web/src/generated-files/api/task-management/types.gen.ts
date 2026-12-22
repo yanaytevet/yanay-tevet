@@ -353,14 +353,6 @@ export type TaskSchema = {
      */
     repeat_days: Array<number>;
     /**
-     * Itinerary List Id
-     */
-    itinerary_list_id: number | null;
-    /**
-     * Itinerary List Name
-     */
-    itinerary_list_name: string | null;
-    /**
      * Subtask Count
      */
     subtask_count: number;
@@ -464,10 +456,6 @@ export type CreateTaskSchema = {
      */
     parent_id?: number | null;
     /**
-     * Itinerary List Id
-     */
-    itinerary_list_id?: number | null;
-    /**
      * Links
      */
     links?: Array<TaskLinkSchema> | null;
@@ -515,10 +503,6 @@ export type TaskUpdateSchema = {
      * Parent Id
      */
     parent_id?: number | null;
-    /**
-     * Itinerary List Id
-     */
-    itinerary_list_id?: number | null;
     /**
      * Links
      */

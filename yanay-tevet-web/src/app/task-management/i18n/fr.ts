@@ -122,7 +122,6 @@ export const fr: TasksStrings = {
     repeat: 'Répétition',
     repeats: 'Se répète · {days}',
     doesNotRepeat: 'Ne se répète pas',
-    linkedList: 'Liste de voyage liée',
     tags: 'Étiquettes',
     tagsPlaceholder: 'Ajouter une étiquette',
     removeTag: 'Retirer l’étiquette « {tag} »',

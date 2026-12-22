@@ -122,7 +122,6 @@ export const he: TasksStrings = {
     repeat: 'חזרה',
     repeats: 'חוזרת · {days}',
     doesNotRepeat: 'לא חוזרת',
-    linkedList: 'רשימה לטיול מקושרת',
     tags: 'תגיות',
     tagsPlaceholder: 'הוספת תגית',
     removeTag: 'הסרת התגית „{tag}”',

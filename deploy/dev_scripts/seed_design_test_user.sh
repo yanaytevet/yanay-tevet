@@ -23,12 +23,6 @@ from shopping_lists.models.shopping_list import ShoppingList
 from shopping_lists.models.shopping_item import ShoppingItem
 from shopping_lists.models.shopping_list_membership import ShoppingListMembership
 from shopping_lists.enums.shopping_list_role import ShoppingListRole
-from itinerary_lists.models.itinerary_list import ItineraryList
-from itinerary_lists.models.itinerary_item import ItineraryItem
-from itinerary_lists.models.itinerary_list_membership import ItineraryListMembership
-from itinerary_lists.enums.list_role import ListRole
-from itinerary_lists.enums.list_status import ListStatus
-from itinerary_lists.enums.item_status import ItemStatus
 from workout_plan.models import Exercise, PlanDay, PlanExercise, SetLog, WorkoutPlan, WorkoutPlanMembership, WorkoutSession
 from workout_plan.enums.workout_plan_role import WorkoutPlanRole
 from special_dates.models.special_date_calendar import SpecialDateCalendar
@@ -84,12 +78,6 @@ if not ShoppingList.objects.filter(owner=user).exists():
     ShoppingListMembership.objects.create(shopping_list=groceries, user=user, role=ShoppingListRole.OWNER)
     for order, (name, checked) in enumerate([('Milk', False), ('Eggs', False), ('Tomatoes', False), ('חומוס', False), ('Bread', True), ('Coffee beans', True)]):
         ShoppingItem.objects.create(shopping_list=groceries, created_by=user, name=name, is_checked=checked, order=order)
-
-if not ItineraryList.objects.filter(owner=user).exists():
-    camping = ItineraryList.objects.create(owner=user, name='Camping weekend', description='Everything for two nights in the Galilee.', status=ListStatus.ACTIVE, activated_at=timezone.now())
-    ItineraryListMembership.objects.create(itinerary_list=camping, user=user, role=ListRole.OWNER)
-    for order, (name, status) in enumerate([('Tent', ItemStatus.IN_THE_CAR), ('Sleeping bags', ItemStatus.READY), ('Gas canister', ItemStatus.NEED_TO_BUY), ('Head torches', ItemStatus.IN_THE_HOUSE)]):
-        ItineraryItem.objects.create(itinerary_list=camping, created_by=user, name=name, status=status, order=order)
 
 if not WorkoutPlan.objects.filter(owner=user).exists():
     catalog = {e.catalog_key: e for e in Exercise.objects.filter(owner__isnull=True)}

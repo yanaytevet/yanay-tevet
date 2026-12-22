@@ -19,7 +19,7 @@ export type Language = 'en' | 'he' | 'de' | 'es' | 'fr' | 'ru' | 'ar' | 'ja' | '
 /**
  * Permissions
  */
-export type Permissions = 'admin' | 'editor' | 'dream_diary' | 'apartment_hunt' | 'renters_crm' | 'villa_villekulla' | 'itinerary_lists' | 'shopping_lists' | 'task_management' | 'workout_plan' | 'pdf_editor';
+export type Permissions = 'admin' | 'editor' | 'dream_diary' | 'apartment_hunt' | 'renters_crm' | 'shopping_lists' | 'task_management' | 'workout_plan' | 'pdf_editor';
 
 /**
  * SubscriptionLimitsSchema

@@ -151,7 +151,7 @@
 
         <div class="min-w-0 flex-1 py-1.5">
             <div class="{{ isSubtask ? 'text-meta' : 'text-body' }} text-writing break-words {{ closedById()[task.id] ? 'line-through !text-writing-least' : '' }}"><bdi>{{ task.name }}</bdi></div>
-            @if (task.priority !== 'none' || task.due_at || task.is_repeating || (!isSubtask && subtaskProgressById()[task.id]) || task.status === 'cancelled' || task.tags.length > 0 || task.links.length > 0 || task.itinerary_list_name || task.description) {
+            @if (task.priority !== 'none' || task.due_at || task.is_repeating || (!isSubtask && subtaskProgressById()[task.id]) || task.status === 'cancelled' || task.tags.length > 0 || task.links.length > 0 || task.description) {
                 <div class="flex flex-wrap items-center gap-1.5 mt-1">
                     @if (task.status === 'cancelled') {
                         <span class="chip">{{ t().statuses.cancelled }}</span>
@@ -176,12 +176,6 @@
                             <ng-icon [svg]="featherCornerDownRight" class="rtl:-scale-x-100" aria-hidden="true"/>
                             {{ progress.text }}
                         </span>
-                    }
-                    @if (task.itinerary_list_name) {
-                        <button type="button" class="chip chip-accent hover:underline" (click)="openLinkedList(task)">
-                            <ng-icon [svg]="featherLink" aria-hidden="true"/>
-                            <bdi>{{ task.itinerary_list_name }}</bdi>
-                        </button>
                     }
                     @for (link of linksById()[task.id]; track $index) {
                         @if (link.href) {
