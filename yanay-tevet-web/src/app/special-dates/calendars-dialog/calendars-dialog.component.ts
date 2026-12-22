@@ -2,12 +2,12 @@ import {Component, computed, inject, signal} from '@angular/core';
 import {NgIcon} from '@ng-icons/core';
 import {featherEdit, featherLogOut, featherPlus, featherTrash2, featherUserPlus, featherX} from '@ng-icons/feather-icons';
 import {
-  deleteSpecialDateCalendarView,
-  leaveSpecialDateCalendarView,
-  listSpecialDateCalendarsView,
-  renameSpecialDateCalendarView,
-  SpecialDateCalendarSchema,
-  updateSpecialDateCalendarPreferencesView,
+  deleteCalendarView,
+  leaveCalendarView,
+  listCalendarsView,
+  renameCalendarView,
+  CalendarSchema,
+  updateCalendarPreferencesView,
 } from '../../../generated-files/api/special-dates';
 import {LoadingStateComponent} from '../../common/components/page/loading-state/loading-state.component';
 import {BaseDialogComponent} from '../../common/dialogs/base-dialog.component';
@@ -16,8 +16,8 @@ import {LanguageService} from '../../shared/i18n/language.service';
 import {fill, injectStrings, plural} from '../../shared/i18n/strings';
 import {SPECIAL_DATES_STRINGS} from '../i18n';
 import {CalendarShareDialogComponent, CalendarShareDialogData} from '../calendar-share-dialog/calendar-share-dialog.component';
-import {MoveDatesDialogComponent, MoveDatesDialogData} from '../move-dates-dialog/move-dates-dialog.component';
-import {SpecialDateCalendarsService} from '../special-date-calendars.service';
+import {MoveEventsDialogComponent, MoveEventsDialogData} from '../move-events-dialog/move-events-dialog.component';
+import {CalendarsService} from '../calendars.service';
 import {calendarColorClass} from '../special-dates.constants';
 import {CheckboxMarkComponent} from '../../common/components/inputs/checkbox-mark/checkbox-mark.component';
 
@@ -31,11 +31,11 @@ const CALENDAR_NAME_MAX_LENGTH = 100;
 })
 export class CalendarsDialogComponent extends BaseDialogComponent<void, boolean> {
   private readonly dialogService = inject(DialogService);
-  private readonly calendarsService = inject(SpecialDateCalendarsService);
+  private readonly calendarsService = inject(CalendarsService);
   private readonly language = inject(LanguageService).language;
   protected readonly t = injectStrings(SPECIAL_DATES_STRINGS);
 
-  readonly calendars = signal<SpecialDateCalendarSchema[]>([]);
+  readonly calendars = signal<CalendarSchema[]>([]);
   readonly isLoading = signal<boolean>(true);
 
   readonly rows = computed(() => {
@@ -70,7 +70,7 @@ export class CalendarsDialogComponent extends BaseDialogComponent<void, boolean>
 
   private async load(): Promise<void> {
     try {
-      const res = await listSpecialDateCalendarsView();
+      const res = await listCalendarsView();
       if (!res.error) {
         this.calendars.set(res.data.calendars);
       }
@@ -95,7 +95,7 @@ export class CalendarsDialogComponent extends BaseDialogComponent<void, boolean>
     }
   }
 
-  async share(calendar: SpecialDateCalendarSchema): Promise<void> {
+  async share(calendar: CalendarSchema): Promise<void> {
     const changed = await this.dialogService.open<CalendarShareDialogData, boolean>(
       CalendarShareDialogComponent, {calendarId: calendar.id}, 40);
     if (changed) {
@@ -103,15 +103,15 @@ export class CalendarsDialogComponent extends BaseDialogComponent<void, boolean>
     }
   }
 
-  async moveInto(calendar: SpecialDateCalendarSchema): Promise<void> {
-    const moved = await this.dialogService.open<MoveDatesDialogData, boolean>(
-      MoveDatesDialogComponent, {targetCalendarId: calendar.id, isAfterJoin: false}, 40);
+  async moveInto(calendar: CalendarSchema): Promise<void> {
+    const moved = await this.dialogService.open<MoveEventsDialogData, boolean>(
+      MoveEventsDialogComponent, {targetCalendarId: calendar.id, isAfterJoin: false}, 40);
     if (moved) {
       await this.reloadAfterChange();
     }
   }
 
-  async rename(calendar: SpecialDateCalendarSchema): Promise<void> {
+  async rename(calendar: CalendarSchema): Promise<void> {
     const name = (await this.dialogService.getTextFromInputDialog({
       title: this.t().calendars.renameTitle,
       text: '',
@@ -124,7 +124,7 @@ export class CalendarsDialogComponent extends BaseDialogComponent<void, boolean>
     if (!name || name === calendar.name) {
       return;
     }
-    const res = await renameSpecialDateCalendarView({path: {object_id: calendar.id}, body: {name}});
+    const res = await renameCalendarView({path: {object_id: calendar.id}, body: {name}});
     if (res.error) {
       await this.showError(res.error, this.t().calendars.renameFailed);
       return;
@@ -132,8 +132,8 @@ export class CalendarsDialogComponent extends BaseDialogComponent<void, boolean>
     await this.reloadAfterChange();
   }
 
-  async toggleShowInUpcoming(calendar: SpecialDateCalendarSchema): Promise<void> {
-    const res = await updateSpecialDateCalendarPreferencesView({
+  async toggleShowInUpcoming(calendar: CalendarSchema): Promise<void> {
+    const res = await updateCalendarPreferencesView({
       path: {object_id: calendar.id},
       body: {hide_from_upcoming: !calendar.hide_from_upcoming},
     });
@@ -142,7 +142,7 @@ export class CalendarsDialogComponent extends BaseDialogComponent<void, boolean>
     }
   }
 
-  async deleteCalendar(calendar: SpecialDateCalendarSchema): Promise<void> {
+  async deleteCalendar(calendar: CalendarSchema): Promise<void> {
     const t = this.t();
     const forms = calendar.member_count > 1 ? t.calendars.deleteTextShared : t.calendars.deleteText;
     const confirmed = await this.dialogService.getBooleanFromConfirmationDialog({
@@ -155,7 +155,7 @@ export class CalendarsDialogComponent extends BaseDialogComponent<void, boolean>
     if (!confirmed) {
       return;
     }
-    const res = await deleteSpecialDateCalendarView({path: {object_id: calendar.id}});
+    const res = await deleteCalendarView({path: {object_id: calendar.id}});
     if (res.error) {
       await this.showError(res.error, this.t().calendars.deleteFailed);
       return;
@@ -163,7 +163,7 @@ export class CalendarsDialogComponent extends BaseDialogComponent<void, boolean>
     await this.reloadAfterChange();
   }
 
-  async leave(calendar: SpecialDateCalendarSchema): Promise<void> {
+  async leave(calendar: CalendarSchema): Promise<void> {
     const confirmed = await this.dialogService.getBooleanFromConfirmationDialog({
       title: this.t().calendars.leave,
       text: fill(this.t().calendars.leaveText, {name: calendar.name}),
@@ -174,7 +174,7 @@ export class CalendarsDialogComponent extends BaseDialogComponent<void, boolean>
     if (!confirmed) {
       return;
     }
-    const res = await leaveSpecialDateCalendarView({path: {object_id: calendar.id}, body: {}});
+    const res = await leaveCalendarView({path: {object_id: calendar.id}, body: {}});
     if (res.error) {
       await this.showError(res.error, this.t().calendars.leaveFailed);
       return;

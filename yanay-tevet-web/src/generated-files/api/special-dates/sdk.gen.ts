@@ -2,7 +2,7 @@
 
 import type { Client, Options as Options2, TDataShape } from './client';
 import { client } from './client.gen';
-import type { ConvertSpecialDateViewData, ConvertSpecialDateViewResponses, CreateSpecialDateCalendarViewData, CreateSpecialDateCalendarViewResponses, CreateSpecialDateViewData, CreateSpecialDateViewResponses, DeleteSpecialDateCalendarViewData, DeleteSpecialDateCalendarViewResponses, DeleteSpecialDateViewData, DeleteSpecialDateViewResponses, GetHebrewYearViewData, GetHebrewYearViewResponses, GetUpcomingSpecialDatesViewData, GetUpcomingSpecialDatesViewResponses, JoinSpecialDateCalendarViewData, JoinSpecialDateCalendarViewResponses, LeaveSpecialDateCalendarViewData, LeaveSpecialDateCalendarViewResponses, ListSpecialDateCalendarMembersViewData, ListSpecialDateCalendarMembersViewResponses, ListSpecialDateCalendarsViewData, ListSpecialDateCalendarsViewResponses, MoveSpecialDatesViewData, MoveSpecialDatesViewResponses, PaginateSpecialDatesViewData, PaginateSpecialDatesViewResponses, RemoveSpecialDateCalendarMemberViewData, RemoveSpecialDateCalendarMemberViewResponses, RenameSpecialDateCalendarViewData, RenameSpecialDateCalendarViewResponses, ResetSpecialDateCalendarLinkViewData, ResetSpecialDateCalendarLinkViewResponses, ShareSpecialDateCalendarViewData, ShareSpecialDateCalendarViewResponses, UpdateSpecialDateCalendarPreferencesViewData, UpdateSpecialDateCalendarPreferencesViewResponses, UpdateSpecialDateViewData, UpdateSpecialDateViewResponses } from './types.gen';
+import type { ConvertDateViewData, ConvertDateViewResponses, CreateCalendarViewData, CreateCalendarViewResponses, CreateEventViewData, CreateEventViewResponses, DeleteCalendarViewData, DeleteCalendarViewResponses, DeleteEventViewData, DeleteEventViewResponses, GetHebrewYearViewData, GetHebrewYearViewResponses, GetUpcomingEventsViewData, GetUpcomingEventsViewResponses, JoinCalendarViewData, JoinCalendarViewResponses, LeaveCalendarViewData, LeaveCalendarViewResponses, ListCalendarMembersViewData, ListCalendarMembersViewResponses, ListCalendarsViewData, ListCalendarsViewResponses, MoveEventsViewData, MoveEventsViewResponses, PaginateEventsViewData, PaginateEventsViewResponses, RemoveCalendarMemberViewData, RemoveCalendarMemberViewResponses, RenameCalendarViewData, RenameCalendarViewResponses, ResetCalendarLinkViewData, ResetCalendarLinkViewResponses, ShareCalendarViewData, ShareCalendarViewResponses, UpdateCalendarPreferencesViewData, UpdateCalendarPreferencesViewResponses, UpdateEventViewData, UpdateEventViewResponses } from './types.gen';
 
 export type Options<TData extends TDataShape = TDataShape, ThrowOnError extends boolean = boolean> = Options2<TData, ThrowOnError> & {
     /**
@@ -21,7 +21,7 @@ export type Options<TData extends TDataShape = TDataShape, ThrowOnError extends 
 /**
  * Pagination
  */
-export const paginateSpecialDatesView = <ThrowOnError extends boolean = false>(options?: Options<PaginateSpecialDatesViewData, ThrowOnError>) => (options?.client ?? client).get<PaginateSpecialDatesViewResponses, unknown, ThrowOnError>({
+export const paginateEventsView = <ThrowOnError extends boolean = false>(options?: Options<PaginateEventsViewData, ThrowOnError>) => (options?.client ?? client).get<PaginateEventsViewResponses, unknown, ThrowOnError>({
     responseType: 'json',
     url: '/api/special-dates/dates/',
     ...options
@@ -30,7 +30,7 @@ export const paginateSpecialDatesView = <ThrowOnError extends boolean = false>(o
 /**
  * Post
  */
-export const createSpecialDateView = <ThrowOnError extends boolean = false>(options: Options<CreateSpecialDateViewData, ThrowOnError>) => (options.client ?? client).post<CreateSpecialDateViewResponses, unknown, ThrowOnError>({
+export const createEventView = <ThrowOnError extends boolean = false>(options: Options<CreateEventViewData, ThrowOnError>) => (options.client ?? client).post<CreateEventViewResponses, unknown, ThrowOnError>({
     responseType: 'json',
     url: '/api/special-dates/dates/',
     ...options,
@@ -43,7 +43,7 @@ export const createSpecialDateView = <ThrowOnError extends boolean = false>(opti
 /**
  * Post
  */
-export const moveSpecialDatesView = <ThrowOnError extends boolean = false>(options: Options<MoveSpecialDatesViewData, ThrowOnError>) => (options.client ?? client).post<MoveSpecialDatesViewResponses, unknown, ThrowOnError>({
+export const moveEventsView = <ThrowOnError extends boolean = false>(options: Options<MoveEventsViewData, ThrowOnError>) => (options.client ?? client).post<MoveEventsViewResponses, unknown, ThrowOnError>({
     responseType: 'json',
     url: '/api/special-dates/dates/move/',
     ...options,
@@ -56,7 +56,7 @@ export const moveSpecialDatesView = <ThrowOnError extends boolean = false>(optio
 /**
  * Delete
  */
-export const deleteSpecialDateView = <ThrowOnError extends boolean = false>(options: Options<DeleteSpecialDateViewData, ThrowOnError>) => (options.client ?? client).delete<DeleteSpecialDateViewResponses, unknown, ThrowOnError>({
+export const deleteEventView = <ThrowOnError extends boolean = false>(options: Options<DeleteEventViewData, ThrowOnError>) => (options.client ?? client).delete<DeleteEventViewResponses, unknown, ThrowOnError>({
     url: '/api/special-dates/dates/{object_id}/',
     ...options,
     headers: {
@@ -68,7 +68,7 @@ export const deleteSpecialDateView = <ThrowOnError extends boolean = false>(opti
 /**
  * Patch
  */
-export const updateSpecialDateView = <ThrowOnError extends boolean = false>(options: Options<UpdateSpecialDateViewData, ThrowOnError>) => (options.client ?? client).patch<UpdateSpecialDateViewResponses, unknown, ThrowOnError>({
+export const updateEventView = <ThrowOnError extends boolean = false>(options: Options<UpdateEventViewData, ThrowOnError>) => (options.client ?? client).patch<UpdateEventViewResponses, unknown, ThrowOnError>({
     responseType: 'json',
     url: '/api/special-dates/dates/{object_id}/',
     ...options,
@@ -81,7 +81,7 @@ export const updateSpecialDateView = <ThrowOnError extends boolean = false>(opti
 /**
  * Get
  */
-export const getUpcomingSpecialDatesView = <ThrowOnError extends boolean = false>(options?: Options<GetUpcomingSpecialDatesViewData, ThrowOnError>) => (options?.client ?? client).get<GetUpcomingSpecialDatesViewResponses, unknown, ThrowOnError>({
+export const getUpcomingEventsView = <ThrowOnError extends boolean = false>(options?: Options<GetUpcomingEventsViewData, ThrowOnError>) => (options?.client ?? client).get<GetUpcomingEventsViewResponses, unknown, ThrowOnError>({
     responseType: 'json',
     url: '/api/special-dates/upcoming/',
     ...options
@@ -90,7 +90,7 @@ export const getUpcomingSpecialDatesView = <ThrowOnError extends boolean = false
 /**
  * Get
  */
-export const convertSpecialDateView = <ThrowOnError extends boolean = false>(options: Options<ConvertSpecialDateViewData, ThrowOnError>) => (options.client ?? client).get<ConvertSpecialDateViewResponses, unknown, ThrowOnError>({
+export const convertDateView = <ThrowOnError extends boolean = false>(options: Options<ConvertDateViewData, ThrowOnError>) => (options.client ?? client).get<ConvertDateViewResponses, unknown, ThrowOnError>({
     responseType: 'json',
     url: '/api/special-dates/convert/',
     ...options
@@ -108,7 +108,7 @@ export const getHebrewYearView = <ThrowOnError extends boolean = false>(options:
 /**
  * Get
  */
-export const listSpecialDateCalendarsView = <ThrowOnError extends boolean = false>(options?: Options<ListSpecialDateCalendarsViewData, ThrowOnError>) => (options?.client ?? client).get<ListSpecialDateCalendarsViewResponses, unknown, ThrowOnError>({
+export const listCalendarsView = <ThrowOnError extends boolean = false>(options?: Options<ListCalendarsViewData, ThrowOnError>) => (options?.client ?? client).get<ListCalendarsViewResponses, unknown, ThrowOnError>({
     responseType: 'json',
     url: '/api/special-dates/calendars/',
     ...options
@@ -117,7 +117,7 @@ export const listSpecialDateCalendarsView = <ThrowOnError extends boolean = fals
 /**
  * Post
  */
-export const createSpecialDateCalendarView = <ThrowOnError extends boolean = false>(options: Options<CreateSpecialDateCalendarViewData, ThrowOnError>) => (options.client ?? client).post<CreateSpecialDateCalendarViewResponses, unknown, ThrowOnError>({
+export const createCalendarView = <ThrowOnError extends boolean = false>(options: Options<CreateCalendarViewData, ThrowOnError>) => (options.client ?? client).post<CreateCalendarViewResponses, unknown, ThrowOnError>({
     responseType: 'json',
     url: '/api/special-dates/calendars/',
     ...options,
@@ -130,7 +130,7 @@ export const createSpecialDateCalendarView = <ThrowOnError extends boolean = fal
 /**
  * Post
  */
-export const joinSpecialDateCalendarView = <ThrowOnError extends boolean = false>(options: Options<JoinSpecialDateCalendarViewData, ThrowOnError>) => (options.client ?? client).post<JoinSpecialDateCalendarViewResponses, unknown, ThrowOnError>({
+export const joinCalendarView = <ThrowOnError extends boolean = false>(options: Options<JoinCalendarViewData, ThrowOnError>) => (options.client ?? client).post<JoinCalendarViewResponses, unknown, ThrowOnError>({
     responseType: 'json',
     url: '/api/special-dates/calendars/join/',
     ...options,
@@ -143,7 +143,7 @@ export const joinSpecialDateCalendarView = <ThrowOnError extends boolean = false
 /**
  * Delete
  */
-export const deleteSpecialDateCalendarView = <ThrowOnError extends boolean = false>(options: Options<DeleteSpecialDateCalendarViewData, ThrowOnError>) => (options.client ?? client).delete<DeleteSpecialDateCalendarViewResponses, unknown, ThrowOnError>({
+export const deleteCalendarView = <ThrowOnError extends boolean = false>(options: Options<DeleteCalendarViewData, ThrowOnError>) => (options.client ?? client).delete<DeleteCalendarViewResponses, unknown, ThrowOnError>({
     url: '/api/special-dates/calendars/{object_id}/',
     ...options,
     headers: {
@@ -155,7 +155,7 @@ export const deleteSpecialDateCalendarView = <ThrowOnError extends boolean = fal
 /**
  * Post
  */
-export const renameSpecialDateCalendarView = <ThrowOnError extends boolean = false>(options: Options<RenameSpecialDateCalendarViewData, ThrowOnError>) => (options.client ?? client).post<RenameSpecialDateCalendarViewResponses, unknown, ThrowOnError>({
+export const renameCalendarView = <ThrowOnError extends boolean = false>(options: Options<RenameCalendarViewData, ThrowOnError>) => (options.client ?? client).post<RenameCalendarViewResponses, unknown, ThrowOnError>({
     responseType: 'json',
     url: '/api/special-dates/calendars/{object_id}/rename/',
     ...options,
@@ -168,7 +168,7 @@ export const renameSpecialDateCalendarView = <ThrowOnError extends boolean = fal
 /**
  * Post
  */
-export const shareSpecialDateCalendarView = <ThrowOnError extends boolean = false>(options: Options<ShareSpecialDateCalendarViewData, ThrowOnError>) => (options.client ?? client).post<ShareSpecialDateCalendarViewResponses, unknown, ThrowOnError>({
+export const shareCalendarView = <ThrowOnError extends boolean = false>(options: Options<ShareCalendarViewData, ThrowOnError>) => (options.client ?? client).post<ShareCalendarViewResponses, unknown, ThrowOnError>({
     responseType: 'json',
     url: '/api/special-dates/calendars/{object_id}/share/',
     ...options,
@@ -181,7 +181,7 @@ export const shareSpecialDateCalendarView = <ThrowOnError extends boolean = fals
 /**
  * Post
  */
-export const removeSpecialDateCalendarMemberView = <ThrowOnError extends boolean = false>(options: Options<RemoveSpecialDateCalendarMemberViewData, ThrowOnError>) => (options.client ?? client).post<RemoveSpecialDateCalendarMemberViewResponses, unknown, ThrowOnError>({
+export const removeCalendarMemberView = <ThrowOnError extends boolean = false>(options: Options<RemoveCalendarMemberViewData, ThrowOnError>) => (options.client ?? client).post<RemoveCalendarMemberViewResponses, unknown, ThrowOnError>({
     responseType: 'json',
     url: '/api/special-dates/calendars/{object_id}/remove-member/',
     ...options,
@@ -194,7 +194,7 @@ export const removeSpecialDateCalendarMemberView = <ThrowOnError extends boolean
 /**
  * Post
  */
-export const leaveSpecialDateCalendarView = <ThrowOnError extends boolean = false>(options: Options<LeaveSpecialDateCalendarViewData, ThrowOnError>) => (options.client ?? client).post<LeaveSpecialDateCalendarViewResponses, unknown, ThrowOnError>({
+export const leaveCalendarView = <ThrowOnError extends boolean = false>(options: Options<LeaveCalendarViewData, ThrowOnError>) => (options.client ?? client).post<LeaveCalendarViewResponses, unknown, ThrowOnError>({
     responseType: 'json',
     url: '/api/special-dates/calendars/{object_id}/leave/',
     ...options,
@@ -207,7 +207,7 @@ export const leaveSpecialDateCalendarView = <ThrowOnError extends boolean = fals
 /**
  * Post
  */
-export const resetSpecialDateCalendarLinkView = <ThrowOnError extends boolean = false>(options: Options<ResetSpecialDateCalendarLinkViewData, ThrowOnError>) => (options.client ?? client).post<ResetSpecialDateCalendarLinkViewResponses, unknown, ThrowOnError>({
+export const resetCalendarLinkView = <ThrowOnError extends boolean = false>(options: Options<ResetCalendarLinkViewData, ThrowOnError>) => (options.client ?? client).post<ResetCalendarLinkViewResponses, unknown, ThrowOnError>({
     responseType: 'json',
     url: '/api/special-dates/calendars/{object_id}/reset-link/',
     ...options,
@@ -220,7 +220,7 @@ export const resetSpecialDateCalendarLinkView = <ThrowOnError extends boolean = 
 /**
  * Post
  */
-export const updateSpecialDateCalendarPreferencesView = <ThrowOnError extends boolean = false>(options: Options<UpdateSpecialDateCalendarPreferencesViewData, ThrowOnError>) => (options.client ?? client).post<UpdateSpecialDateCalendarPreferencesViewResponses, unknown, ThrowOnError>({
+export const updateCalendarPreferencesView = <ThrowOnError extends boolean = false>(options: Options<UpdateCalendarPreferencesViewData, ThrowOnError>) => (options.client ?? client).post<UpdateCalendarPreferencesViewResponses, unknown, ThrowOnError>({
     responseType: 'json',
     url: '/api/special-dates/calendars/{object_id}/preferences/',
     ...options,
@@ -233,7 +233,7 @@ export const updateSpecialDateCalendarPreferencesView = <ThrowOnError extends bo
 /**
  * Get
  */
-export const listSpecialDateCalendarMembersView = <ThrowOnError extends boolean = false>(options: Options<ListSpecialDateCalendarMembersViewData, ThrowOnError>) => (options.client ?? client).get<ListSpecialDateCalendarMembersViewResponses, unknown, ThrowOnError>({
+export const listCalendarMembersView = <ThrowOnError extends boolean = false>(options: Options<ListCalendarMembersViewData, ThrowOnError>) => (options.client ?? client).get<ListCalendarMembersViewResponses, unknown, ThrowOnError>({
     responseType: 'json',
     url: '/api/special-dates/calendars/{object_id}/members/',
     ...options

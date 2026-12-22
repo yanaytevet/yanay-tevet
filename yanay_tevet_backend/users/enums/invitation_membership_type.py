@@ -8,8 +8,9 @@ class InvitationMembershipType(BaseEnum):
     CRM both use the same ``apartment_hunt.ProjectMembership``.
     """
 
-    RENTAL_PROJECT = 'rental_project'
+    # The values are saved with each invitation, so two keep their first names.
+    HOUSING_PROJECT = 'rental_project'
     TASK_PROJECT = 'task_project'
     SHOPPING_LIST = 'shopping_list'
-    SPECIAL_DATE_CALENDAR = 'special_date_calendar'
+    CALENDAR = 'special_date_calendar'
     WORKOUT_PLAN = 'workout_plan'

@@ -1,8 +1,2 @@
-from common.base_enum import BaseEnum
-
-
-class SpecialDateCategory(BaseEnum):
-    BIRTHDAY = 'birthday'
-    ANNIVERSARY = 'anniversary'
-    MEMORIAL = 'memorial'
-    OTHER = 'other'
+"""The first name of EventCategory, kept because migration 0001 imports it."""
+from special_dates.enums.event_category import EventCategory as SpecialDateCategory  # noqa: F401

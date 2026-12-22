@@ -2,7 +2,7 @@ import {Component, computed, inject, signal} from '@angular/core';
 import {RouterLink} from '@angular/router';
 import {NgIcon} from '@ng-icons/core';
 import {featherPlus} from '@ng-icons/feather-icons';
-import {paginateRentalProjectsView, RentalProjectSchema} from '../../../generated-files/api/apartment-hunt';
+import {paginateHousingProjectsView, HousingProjectSchema} from '../../../generated-files/api/apartment-hunt';
 import {RoutingService} from '../../shared/services/routing.service';
 import {PageHeaderComponent} from '../../common/components/page/page-header/page-header.component';
 import {EmptyStateComponent} from '../../common/components/page/empty-state/empty-state.component';
@@ -22,7 +22,7 @@ export class ProjectsListComponent {
   private readonly languageService = inject(LanguageService);
   protected readonly t = injectStrings(APARTMENT_HUNT_STRINGS);
 
-  readonly projects = signal<RentalProjectSchema[]>([]);
+  readonly projects = signal<HousingProjectSchema[]>([]);
   readonly isLoading = signal<boolean>(true);
 
 
@@ -49,7 +49,7 @@ export class ProjectsListComponent {
   private async loadProjects(): Promise<void> {
     this.isLoading.set(true);
     try {
-      const res = await paginateRentalProjectsView({query: {page: 0, page_size: 100}});
+      const res = await paginateHousingProjectsView({query: {page: 0, page_size: 100}});
       this.projects.set(res.data.data);
     } finally {
       this.isLoading.set(false);

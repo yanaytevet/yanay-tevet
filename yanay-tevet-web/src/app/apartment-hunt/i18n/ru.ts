@@ -11,7 +11,7 @@ export const ru: ApartmentHuntStrings = {
     active: 'Активный',
     finished: 'Завершён',
   },
-  prospectStatuses: {
+  apartmentStatuses: {
     saw: 'Посмотрели',
     contacted: 'Связались',
     waiting_for_invitation: 'Ждём приглашения',
@@ -130,7 +130,7 @@ export const ru: ApartmentHuntStrings = {
     listing: 'Объявление',
     contactMethod: '{method}:',
   },
-  prospectForm: {
+  apartmentForm: {
     newTitle: 'Новая квартира',
     editTitle: 'Изменить квартиру',
     subtitle: 'Записывайте детали и на каком этапе эта квартира.',

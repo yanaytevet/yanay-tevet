@@ -30,7 +30,7 @@ import {
   reorderPlanDaysView,
   reorderPlanExercisesView,
   shareWorkoutPlanView,
-  startWorkoutSessionView,
+  startWorkoutView,
   unshareWorkoutPlanView,
   updatePlanDayView,
   updatePlanExerciseView,
@@ -165,8 +165,8 @@ export class PlanDetailComponent {
       return;
     }
     try {
-      const res = await startWorkoutSessionView({body: day ? {day_id: day.id} : {plan_id: plan.id}});
-      await this.routingService.navigateToWorkoutSession(res.data.id);
+      const res = await startWorkoutView({body: day ? {day_id: day.id} : {plan_id: plan.id}});
+      await this.routingService.navigateToWorkout(res.data.id);
     } catch (err) {
       await this.dialogService.showNotificationDialog({title: this.i18n.t().error, text: `${err}`});
     }

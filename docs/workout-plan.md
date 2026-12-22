@@ -14,11 +14,11 @@ permission; sharing a plan grants it.
 - **Tracking type is fixed per exercise** (`reps`, `weight_reps`, `time`, `distance`, `laps`) plus `per_side`
   (left/right logged separately). It decides the inputs, the progress metric and the graph, and cannot change
   once the exercise has logged sets.
-- **Logs are personal.** A `WorkoutSession` belongs to one user even on a shared plan; it snapshots plan/day
+- **Logs are personal.** A `Workout` (one time somebody trained) belongs to one user even on a shared plan; it snapshots plan/day
   names and the pool length so history survives plan edits. `SetLog` is one done set; logging the same
   (exercise, entry, set number, side) again updates it. Starting a day again within 6 hours resumes the
-  unfinished session.
-- **Progress** (`WorkoutProgressManager`): per session, the heaviest set (per side too) and volume for weights,
+  unfinished workout.
+- **Progress** (`WorkoutProgressManager`): per workout, the heaviest set (per side too) and volume for weights,
   best/total reps, longest/total time, distance and pace. The frontend draws it with its own SVG chart
   (`progress/progress-chart/`), no chart library.
 - **Language.** The app's strings are in `workout-plan/i18n/`, in every site

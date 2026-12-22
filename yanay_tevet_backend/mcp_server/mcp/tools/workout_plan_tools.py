@@ -10,7 +10,7 @@ from mcp_server.mcp.schemas.workout_plan_schemas import (
     WorkoutPlanDayInput,
     WorkoutPlanExerciseChange,
     WorkoutPlanExerciseInput,
-    WorkoutSessionList,
+    WorkoutList,
 )
 from mcp_server.mcp.tool_errors import handle_tool_errors
 from users.models import User
@@ -23,7 +23,7 @@ from workout_plan.models.exercise import Exercise
 from workout_plan.models.plan_day import PlanDay
 from workout_plan.models.plan_exercise import PlanExercise
 from workout_plan.models.workout_plan import WorkoutPlan
-from workout_plan.models.workout_session import WorkoutSession
+from workout_plan.models.workout import Workout
 from workout_plan.permissions_checkers.exercise_progress_permission_checker import ExerciseProgressPermissionChecker
 from workout_plan.permissions_checkers.usable_exercise_permission_checker import UsableExercisePermissionChecker
 from workout_plan.permissions_checkers.workout_plan_member_permission_checker import (
@@ -53,7 +53,7 @@ from workout_plan.serializers.progress_serializers.progress_schemas import (
     ExerciseHistorySummarySchema,
     ExerciseProgressSchema,
 )
-from workout_plan.serializers.session_serializers.workout_session_serializer import WorkoutSessionSerializer
+from workout_plan.serializers.workout_serializers.workout_serializer import WorkoutSerializer
 
 READ_ONLY = ToolAnnotations(readOnlyHint=True)
 WRITE = ToolAnnotations(readOnlyHint=False, destructiveHint=False)
@@ -275,11 +275,11 @@ def register(mcp: FastMCP) -> None:
 
     @mcp.tool(annotations=READ_ONLY)
     @handle_tool_errors
-    async def list_workout_sessions(limit: int = 20) -> WorkoutSessionList:
+    async def list_workout_sessions(limit: int = 20) -> WorkoutList:
         """Your logged workouts, newest first: date, plan and day, how many sets and exercises."""
         user = await _get_user()
-        sessions = WorkoutSession.objects.filter(user_id=user.id).order_by('-started_at', '-id')[:max(1, min(limit, 100))]
-        return WorkoutSessionList(sessions=await WorkoutSessionSerializer().serialize_query(sessions))
+        workouts = Workout.objects.filter(user_id=user.id).order_by('-started_at', '-id')[:max(1, min(limit, 100))]
+        return WorkoutList(sessions=await WorkoutSerializer().serialize_query(workouts))
 
     @mcp.tool(annotations=READ_ONLY)
     @handle_tool_errors

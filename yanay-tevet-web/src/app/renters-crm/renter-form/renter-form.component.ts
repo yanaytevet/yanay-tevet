@@ -5,11 +5,11 @@ import {ActivatedRoute, RouterLink} from '@angular/router';
 import {NgIcon, provideIcons} from '@ng-icons/core';
 import {featherArrowLeft} from '@ng-icons/feather-icons';
 import {
-  createRenterProspectView,
+  createRenterView,
   FamilyStatus,
-  getRenterProspectView,
+  getRenterView,
   RenterStatus,
-  updateRenterProspectView,
+  updateRenterView,
 } from '../../../generated-files/api/renters-crm';
 import {DialogService} from '../../common/dialogs/dialogs.service';
 import {RoutingService} from '../../shared/services/routing.service';
@@ -79,7 +79,7 @@ export class RenterFormComponent {
     this.isLoading.set(true);
     this.loadError.set(false);
     try {
-      const res = await getRenterProspectView({path: {object_id: id}});
+      const res = await getRenterView({path: {object_id: id}});
       const r = res.data;
       this.form.patchValue({
         name: r.name,
@@ -135,9 +135,9 @@ export class RenterFormComponent {
       };
       const id = this.renterId();
       if (id !== null) {
-        await updateRenterProspectView({body, path: {object_id: id}});
+        await updateRenterView({body, path: {object_id: id}});
       } else {
-        await createRenterProspectView({body: {...body, project_id: this.projectId()}});
+        await createRenterView({body: {...body, project_id: this.projectId()}});
       }
       await this.routingService.navigateToRentersCrmProject(this.projectId());
     } catch (err) {

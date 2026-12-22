@@ -1,5 +1,5 @@
-// The style key: a listener's decision tree, one question at a time, ending at a style. On a miss the
-// reveal shows the question where the real style and the guessed one part ways, which is the thing to
+// The genre key: a listener's decision tree, one question at a time, ending at a genre. On a miss the
+// reveal shows the question where the real genre and the guessed one part ways, which is the thing to
 // listen for next time. The questions and answers are translated (GENRE_STRINGS.key.nodes, same order
 // as the targets here); a target is another question or a genre id.
 export type KeyNodeId =
@@ -26,7 +26,7 @@ export const GENRE_KEY: Record<KeyNodeId, string[]> = {
 
 export interface KeySplit {
   node: KeyNodeId;
-  // Indexes into the node's answers: the one that leads to the real style, and to the other one.
+  // Indexes into the node's answers: the one that leads to the real genre, and to the other one.
   actualAnswer: number;
   otherAnswer: number;
 }
@@ -39,8 +39,8 @@ function reaches(target: string, genre: string): boolean {
   return isNode(target) ? GENRE_KEY[target].some(next => reaches(next, genre)) : target === genre;
 }
 
-/** The first question whose answers send the two styles different ways, or null when the key holds
- *  one of them nowhere. A style can sit under several answers (twilight is both "bright" and
+/** The first question whose answers send the two genres different ways, or null when the key holds
+ *  one of them nowhere. A genre can sit under several answers (twilight is both "bright" and
  *  "night"); the walk follows an answer the two share for as long as there is one. `bpm` is the
  *  played track's tempo. */
 // Upper edges of the tempo question's answers, in the order of GENRE_KEY.tempo.
@@ -57,7 +57,7 @@ export function keySplit(actual: string, other: string, bpm?: number): KeySplit 
     }
     let actualAnswer = targets.findIndex(target => reaches(target, actual));
     if (node === 'tempo' && bpm !== undefined) {
-      // A style can span several tempo answers; say the one this track is actually in.
+      // A genre can span several tempo answers; say the one this track is actually in.
       const band = TEMPO_EDGES.filter(edge => bpm >= edge).length;
       if (reaches(targets[band], actual)) { actualAnswer = band; }
     }

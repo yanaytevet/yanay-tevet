@@ -23,19 +23,19 @@ from shopping_lists.models.shopping_list import ShoppingList
 from shopping_lists.models.shopping_item import ShoppingItem
 from shopping_lists.models.shopping_list_membership import ShoppingListMembership
 from shopping_lists.enums.shopping_list_role import ShoppingListRole
-from workout_plan.models import Exercise, PlanDay, PlanExercise, SetLog, WorkoutPlan, WorkoutPlanMembership, WorkoutSession
+from workout_plan.models import Exercise, PlanDay, PlanExercise, SetLog, WorkoutPlan, WorkoutPlanMembership, Workout
 from workout_plan.enums.workout_plan_role import WorkoutPlanRole
-from special_dates.models.special_date_calendar import SpecialDateCalendar
-from special_dates.models.special_date import SpecialDate
-from special_dates.models.special_date_calendar_membership import SpecialDateCalendarMembership
-from special_dates.enums.special_date_calendar_role import SpecialDateCalendarRole
-from special_dates.enums.special_date_category import SpecialDateCategory
-from apartment_hunt.models.rental_project import RentalProject
-from apartment_hunt.models.apartment_prospect import ApartmentProspect
+from special_dates.models.calendar import Calendar
+from special_dates.models.event import Event
+from special_dates.models.calendar_membership import CalendarMembership
+from special_dates.enums.calendar_role import CalendarRole
+from special_dates.enums.event_category import EventCategory
+from apartment_hunt.models.housing_project import HousingProject
+from apartment_hunt.models.apartment import Apartment
 from apartment_hunt.models.project_membership import ProjectMembership
 from apartment_hunt.enums.project_app import ProjectApp
-from apartment_hunt.enums.project_role import ProjectRole as RentalProjectRole
-from apartment_hunt.enums.prospect_status import ProspectStatus
+from apartment_hunt.enums.project_role import ProjectRole as HousingProjectRole
+from apartment_hunt.enums.apartment_status import ApartmentStatus
 from apartment_hunt.enums.currency import Currency
 
 user, _ = User.objects.get_or_create(username='${DEV_TEST_USERNAME}', defaults={'first_name': 'Design', 'last_name': 'Test'})
@@ -96,28 +96,28 @@ if not WorkoutPlan.objects.filter(owner=user).exists():
     # Four past Day A workouts, so the progress page has a line to draw.
     for weeks_ago, weight, laps in ((4, 35, 30), (3, 37.5, 34), (2, 40, 36), (1, 42.5, 40)):
         started = timezone.now() - datetime.timedelta(weeks=weeks_ago)
-        session = WorkoutSession.objects.create(user=user, plan=plan, day=day_a, plan_name=plan.name, day_name=day_a.name, pool_length_m=25, started_at=started, finished_at=started + datetime.timedelta(hours=1))
-        SetLog.objects.create(session=session, exercise=catalog['swimming'], plan_exercise=swim, set_number=1, laps=laps, duration_seconds=laps * 40)
+        workout = Workout.objects.create(user=user, plan=plan, day=day_a, plan_name=plan.name, day_name=day_a.name, pool_length_m=25, started_at=started, finished_at=started + datetime.timedelta(hours=1))
+        SetLog.objects.create(workout=workout, exercise=catalog['swimming'], plan_exercise=swim, set_number=1, laps=laps, duration_seconds=laps * 40)
         for number, reps in enumerate((12, 12, 10, 8), start=1):
-            SetLog.objects.create(session=session, exercise=catalog['lat_pulldown'], plan_exercise=pulldown, set_number=number, reps=reps, weight_kg=weight)
+            SetLog.objects.create(workout=workout, exercise=catalog['lat_pulldown'], plan_exercise=pulldown, set_number=number, reps=reps, weight_kg=weight)
 
-if not SpecialDate.objects.filter(created_by=user).exists():
+if not Event.objects.filter(created_by=user).exists():
     # The app creates a default calendar on first visit, so reuse one if it is there.
-    family = SpecialDateCalendar.objects.filter(owner=user).first()
+    family = Calendar.objects.filter(owner=user).first()
     if family is None:
-        family = SpecialDateCalendar.objects.create(owner=user, name='משפחה')
-        SpecialDateCalendarMembership.objects.create(calendar=family, user=user, role=SpecialDateCalendarRole.OWNER)
+        family = Calendar.objects.create(owner=user, name='משפחה')
+        CalendarMembership.objects.create(calendar=family, user=user, role=CalendarRole.OWNER)
     today = timezone.localdate()
-    SpecialDate.objects.create(created_by=user, calendar=family, name='יום ההולדת של סבתא', category=SpecialDateCategory.BIRTHDAY, date=today.replace(year=1948) + datetime.timedelta(days=5))
-    SpecialDate.objects.create(created_by=user, calendar=family, name='יום הנישואין של ההורים', category=SpecialDateCategory.ANNIVERSARY, date=today.replace(year=1985) + datetime.timedelta(days=40))
-    SpecialDate.objects.create(created_by=user, calendar=family, name='Dana', category=SpecialDateCategory.BIRTHDAY, date=today.replace(year=1992) - datetime.timedelta(days=20))
+    Event.objects.create(created_by=user, calendar=family, name='יום ההולדת של סבתא', category=EventCategory.BIRTHDAY, date=today.replace(year=1948) + datetime.timedelta(days=5))
+    Event.objects.create(created_by=user, calendar=family, name='יום הנישואין של ההורים', category=EventCategory.ANNIVERSARY, date=today.replace(year=1985) + datetime.timedelta(days=40))
+    Event.objects.create(created_by=user, calendar=family, name='Dana', category=EventCategory.BIRTHDAY, date=today.replace(year=1992) - datetime.timedelta(days=20))
 
-if not RentalProject.objects.filter(owner=user, app=ProjectApp.APARTMENT_HUNT).exists():
-    hunt = RentalProject.objects.create(owner=user, app=ProjectApp.APARTMENT_HUNT, name='Tel Aviv, spring', description='Two bedrooms, near a park.', currency=Currency.NIS)
-    ProjectMembership.objects.create(project=hunt, user=user, role=RentalProjectRole.OWNER)
-    ApartmentProspect.objects.create(project=hunt, created_by=user, title='Bright 3-room on Dizengoff', status=ProspectStatus.SAW, town='Tel Aviv', monthly_rent=7800, rooms=3, floor=2, size_sqm=75, liked_level=4)
-    ApartmentProspect.objects.create(project=hunt, created_by=user, title='Florentin loft', status=ProspectStatus.CONTACTED, town='Tel Aviv', monthly_rent=6900, rooms=2.5, floor=4, size_sqm=60, liked_level=3)
-    ApartmentProspect.objects.create(project=hunt, created_by=user, title='Garden flat, Ramat Gan', status=ProspectStatus.NEED_TO_DECIDE, town='Ramat Gan', monthly_rent=7200, rooms=3, floor=0, size_sqm=80, has_protected_room=True, liked_level=5)
+if not HousingProject.objects.filter(owner=user, app=ProjectApp.APARTMENT_HUNT).exists():
+    hunt = HousingProject.objects.create(owner=user, app=ProjectApp.APARTMENT_HUNT, name='Tel Aviv, spring', description='Two bedrooms, near a park.', currency=Currency.NIS)
+    ProjectMembership.objects.create(project=hunt, user=user, role=HousingProjectRole.OWNER)
+    Apartment.objects.create(project=hunt, created_by=user, title='Bright 3-room on Dizengoff', status=ApartmentStatus.SAW, town='Tel Aviv', monthly_rent=7800, rooms=3, floor=2, size_sqm=75, liked_level=4)
+    Apartment.objects.create(project=hunt, created_by=user, title='Florentin loft', status=ApartmentStatus.CONTACTED, town='Tel Aviv', monthly_rent=6900, rooms=2.5, floor=4, size_sqm=60, liked_level=3)
+    Apartment.objects.create(project=hunt, created_by=user, title='Garden flat, Ramat Gan', status=ApartmentStatus.NEED_TO_DECIDE, town='Ramat Gan', monthly_rent=7200, rooms=3, floor=0, size_sqm=80, has_protected_room=True, liked_level=5)
 
 print('Seeded', user.username)
 "

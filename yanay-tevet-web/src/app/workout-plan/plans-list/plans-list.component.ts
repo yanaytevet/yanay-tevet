@@ -5,9 +5,9 @@ import {featherBarChart2, featherGlobe, featherPlus} from '@ng-icons/feather-ico
 import {
   createWorkoutPlanView,
   paginateWorkoutPlansView,
-  paginateWorkoutSessionsView,
+  paginateWorkoutsView,
   WorkoutPlanSchema,
-  WorkoutSessionSchema,
+  WorkoutSchema,
 } from '../../../generated-files/api/workout-plan';
 import {DialogService} from '../../common/dialogs/dialogs.service';
 import {EmptyStateComponent} from '../../common/components/page/empty-state/empty-state.component';
@@ -28,7 +28,7 @@ export class PlansListComponent {
   protected readonly i18n = inject(WorkoutI18nService);
 
   readonly plans = signal<WorkoutPlanSchema[]>([]);
-  readonly sessions = signal<WorkoutSessionSchema[]>([]);
+  readonly workouts = signal<WorkoutSchema[]>([]);
   readonly isLoading = signal<boolean>(true);
 
   readonly progressUrl = this.routingService.getWorkoutProgressUrl();
@@ -43,17 +43,17 @@ export class PlansListComponent {
     const language = this.i18n.language();
     return Object.fromEntries(this.plans().map(plan => [plan.id, plural(language, plan.day_names.length, t.dayCount)]));
   });
-  readonly sessionSetCounts = computed(() => {
+  readonly workoutSetCounts = computed(() => {
     const t = this.i18n.t();
     const language = this.i18n.language();
-    return Object.fromEntries(this.sessions().map(session => [session.id, plural(language, session.set_count, t.setCount)]));
+    return Object.fromEntries(this.workouts().map(workout => [workout.id, plural(language, workout.set_count, t.setCount)]));
   });
-  readonly sessionUrls = computed(() =>
-    Object.fromEntries(this.sessions().map(session => [session.id, this.routingService.getWorkoutSessionUrl(session.id)])),
+  readonly workoutUrls = computed(() =>
+    Object.fromEntries(this.workouts().map(workout => [workout.id, this.routingService.getWorkoutUrl(workout.id)])),
   );
-  readonly sessionDates = computed(() => {
+  readonly workoutDates = computed(() => {
     const format = new Intl.DateTimeFormat(this.i18n.language(), {weekday: 'short', day: 'numeric', month: 'short'});
-    return Object.fromEntries(this.sessions().map(session => [session.id, format.format(new Date(session.started_at))]));
+    return Object.fromEntries(this.workouts().map(workout => [workout.id, format.format(new Date(workout.started_at))]));
   });
 
   protected readonly featherPlus = featherPlus;
@@ -67,12 +67,12 @@ export class PlansListComponent {
   private async load(): Promise<void> {
     this.isLoading.set(true);
     try {
-      const [plans, sessions] = await Promise.all([
+      const [plans, workouts] = await Promise.all([
         paginateWorkoutPlansView({query: {page: 0, page_size: 100}}),
-        paginateWorkoutSessionsView({query: {page: 0, page_size: 5}}),
+        paginateWorkoutsView({query: {page: 0, page_size: 5}}),
       ]);
       this.plans.set(plans.data.data);
-      this.sessions.set(sessions.data.data);
+      this.workouts.set(workouts.data.data);
     } finally {
       this.isLoading.set(false);
     }

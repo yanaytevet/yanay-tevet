@@ -55,7 +55,7 @@ export interface Explanation {
   otherNote: string;
   verdict: string;
   reason: string;
-  // The style key's question where the two genres part, with the answer that leads to each. Null when
+  // The genre key's question where the two genres part, with the answer that leads to each. Null when
   // the key does not hold one of them.
   keyQuestion: KeyQuestion | null;
   rows: TraitRow[];
@@ -75,7 +75,7 @@ const TELLING_TEMPO_GAP_BPM = 5;
 
 // v2 reworked psy_bass (now halftime bass music) and hightek (now hi-tech psytrance) and merged
 // forest_psy into dark_psy, so old records for those genres describe different music.
-// v3 followed the style key: psytrance is now the plain style beside full_on, dark_psy lost its forest
+// v3 followed the genre key: psytrance is now the plain genre beside full_on, dark_psy lost its forest
 // half to forest, hightek starts at 155 BPM, and weird_finnish_trance is gone.
 // v4: hightek is back to 170+ BPM (a crisp sound under 170 is twilight, the user's call, 10 December).
 const STATS_VERSION = 4;

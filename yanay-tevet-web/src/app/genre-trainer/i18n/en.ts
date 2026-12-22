@@ -136,8 +136,8 @@ export const en = {
     house: 'House',
   },
 
-  // The style key (genre-key.ts): the question that separates two styles, shown on a miss. Each node's
-  // answers are in the order of its targets there. Style names inside the text stay in English.
+  // The genre key (genre-key.ts): the question that separates two genres, shown on a miss. Each node's
+  // answers are in the order of its targets there. Genre names inside the text stay in English.
   key: {
     heading: 'The question that separates them',
     byEar: 'By ear:',

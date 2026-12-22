@@ -1,5 +1,5 @@
 import {Component, computed, inject, input} from '@angular/core';
-import {Currency, RenterProspectSchema} from '../../../generated-files/api/renters-crm';
+import {Currency, RenterSchema} from '../../../generated-files/api/renters-crm';
 import {moneyFormat} from '../renters-crm.constants';
 import {injectStrings} from '../../shared/i18n/strings';
 import {LanguageService} from '../../shared/i18n/language.service';
@@ -14,7 +14,7 @@ export class RenterDetailsPanelComponent {
   private readonly languageService = inject(LanguageService);
   protected readonly t = injectStrings(RENTERS_CRM_STRINGS);
 
-  readonly renter = input.required<RenterProspectSchema>();
+  readonly renter = input.required<RenterSchema>();
   readonly currency = input.required<Currency>();
 
   readonly visitTime = computed<string>(() => {

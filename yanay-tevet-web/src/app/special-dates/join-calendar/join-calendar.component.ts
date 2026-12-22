@@ -1,10 +1,10 @@
 import {Component, computed, inject, signal} from '@angular/core';
 import {ActivatedRoute, Router} from '@angular/router';
 import {NgIcon} from '@ng-icons/core';
-import {joinSpecialDateCalendarView} from '../../../generated-files/api/special-dates';
+import {joinCalendarView} from '../../../generated-files/api/special-dates';
 import {
-  getSpecialDateCalendarJoinPreviewView,
-  SpecialDateCalendarJoinPreviewSchema,
+  getCalendarJoinPreviewView,
+  CalendarJoinPreviewSchema,
 } from '../../../generated-files/api/special-dates-public';
 import {AuthenticationService} from '../../common/authentication/authentication.service';
 import {ErrorStateComponent} from '../../common/components/page/error-state/error-state.component';
@@ -33,7 +33,7 @@ export class JoinCalendarComponent {
 
   protected readonly appIcon = HUB_APPS.dates.icon;
 
-  readonly preview = signal<SpecialDateCalendarJoinPreviewSchema | null>(null);
+  readonly preview = signal<CalendarJoinPreviewSchema | null>(null);
   readonly isLoading = signal<boolean>(true);
   readonly isInvalid = signal<boolean>(false);
   readonly isJoining = signal<boolean>(false);
@@ -58,7 +58,7 @@ export class JoinCalendarComponent {
 
   private async loadPreview(): Promise<void> {
     try {
-      const res = await getSpecialDateCalendarJoinPreviewView({query: {token: this.token}});
+      const res = await getCalendarJoinPreviewView({query: {token: this.token}});
       if (res.error) {
         this.isInvalid.set(true);
         return;
@@ -80,7 +80,7 @@ export class JoinCalendarComponent {
     this.isJoining.set(true);
     this.errorMessage.set('');
     try {
-      const res = await joinSpecialDateCalendarView({body: {token: this.token}});
+      const res = await joinCalendarView({body: {token: this.token}});
       if (res.error) {
         const err = res.error as {detail?: string};
         this.errorMessage.set(err?.detail || this.t().join.joinFailed);

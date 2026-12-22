@@ -1,4 +1,4 @@
-import {CalendarType, SpecialDateCategory} from '../../../generated-files/api/special-dates';
+import {CalendarType, EventCategory} from '../../../generated-files/api/special-dates';
 import {PluralForms} from '../../shared/i18n/strings';
 
 // The Hebrew months, keyed by their ICU English names (see hebrew-dates.ts). Adar is "adar" in a regular
@@ -7,7 +7,7 @@ export type HebrewMonthKey =
   'tishri' | 'heshvan' | 'kislev' | 'tevet' | 'shevat' | 'adar' | 'adarI' | 'adarII'
   | 'nisan' | 'iyar' | 'sivan' | 'tamuz' | 'av' | 'elul';
 
-export interface SpecialDateCategoryStrings {
+export interface EventCategoryStrings {
   label: string;
   nameLabel: string;
   namePlaceholder: string;
@@ -22,7 +22,7 @@ export const en = {
     anniversary: {label: 'Anniversary', nameLabel: 'Whose anniversary?', namePlaceholder: 'Dan and Ruth', nameTemplate: '{name}’s anniversary'},
     memorial: {label: 'Memorial', nameLabel: 'In memory of?', namePlaceholder: 'Grandpa Moshe', nameTemplate: 'Memorial for {name}'},
     other: {label: 'Other', nameLabel: 'Event name', namePlaceholder: 'Family reunion day', nameTemplate: '{name}'},
-  } as Record<SpecialDateCategory, SpecialDateCategoryStrings>,
+  } as Record<EventCategory, EventCategoryStrings>,
   calendarChips: {
     hebrew: 'Hebrew date',
     gregorian: 'Gregorian date',

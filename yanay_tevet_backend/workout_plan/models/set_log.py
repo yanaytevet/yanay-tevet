@@ -5,7 +5,7 @@ from django.db import models
 from workout_plan.enums.set_side import SetSide
 from workout_plan.models.exercise import Exercise
 from workout_plan.models.plan_exercise import PlanExercise
-from workout_plan.models.workout_session import WorkoutSession
+from workout_plan.models.workout import Workout
 
 
 class SetLog(models.Model):
@@ -14,14 +14,14 @@ class SetLog(models.Model):
 
     if TYPE_CHECKING:
         id: int
-        session_id: int
+        workout_id: int
         exercise_id: int
         plan_exercise_id: int | None
 
-    list_display = ['id', 'session', 'exercise', 'set_number', 'side', 'reps', 'weight_kg']
-    raw_id_fields = ['session', 'exercise', 'plan_exercise']
+    list_display = ['id', 'workout', 'exercise', 'set_number', 'side', 'reps', 'weight_kg']
+    raw_id_fields = ['workout', 'exercise', 'plan_exercise']
 
-    session = models.ForeignKey(WorkoutSession, on_delete=models.CASCADE, related_name='set_logs')
+    workout = models.ForeignKey(Workout, on_delete=models.CASCADE, related_name='set_logs', db_column='session_id')
     exercise = models.ForeignKey(Exercise, on_delete=models.PROTECT, related_name='set_logs')
     plan_exercise = models.ForeignKey(
         PlanExercise, on_delete=models.SET_NULL, null=True, blank=True, related_name='set_logs',
@@ -42,4 +42,4 @@ class SetLog(models.Model):
         ordering = ['set_number', 'side', 'id']
 
     def __str__(self) -> str:
-        return f'SetLog({self.id}) - session {self.session_id} exercise {self.exercise_id} #{self.set_number}'
+        return f'SetLog({self.id}) - workout {self.workout_id} exercise {self.exercise_id} #{self.set_number}'

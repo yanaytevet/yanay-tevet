@@ -4,13 +4,13 @@ import {FormControl, ReactiveFormsModule} from '@angular/forms';
 import {NgIcon} from '@ng-icons/core';
 import {featherCheck, featherCopy, featherRefreshCw, featherUserMinus, featherX} from '@ng-icons/feather-icons';
 import {
-  listSpecialDateCalendarMembersView,
-  listSpecialDateCalendarsView,
-  removeSpecialDateCalendarMemberView,
-  resetSpecialDateCalendarLinkView,
-  shareSpecialDateCalendarView,
-  SpecialDateCalendarMembersSchema,
-  SpecialDateCalendarSchema,
+  listCalendarMembersView,
+  listCalendarsView,
+  removeCalendarMemberView,
+  resetCalendarLinkView,
+  shareCalendarView,
+  CalendarMembersSchema,
+  CalendarSchema,
 } from '../../../generated-files/api/special-dates';
 import {LoadingStateComponent} from '../../common/components/page/loading-state/loading-state.component';
 import {BaseDialogComponent} from '../../common/dialogs/base-dialog.component';
@@ -35,8 +35,8 @@ export class CalendarShareDialogComponent extends BaseDialogComponent<CalendarSh
   private readonly dialogService = inject(DialogService);
   protected readonly t = injectStrings(SPECIAL_DATES_STRINGS);
 
-  readonly calendar = signal<SpecialDateCalendarSchema | null>(null);
-  readonly members = signal<SpecialDateCalendarMembersSchema | null>(null);
+  readonly calendar = signal<CalendarSchema | null>(null);
+  readonly members = signal<CalendarMembersSchema | null>(null);
   readonly copied = signal<boolean>(false);
   readonly isInviting = signal<boolean>(false);
   readonly inviteMessage = signal<string>('');
@@ -83,8 +83,8 @@ export class CalendarShareDialogComponent extends BaseDialogComponent<CalendarSh
 
   private async load(): Promise<void> {
     const [calendarsRes, membersRes] = await Promise.all([
-      listSpecialDateCalendarsView(),
-      listSpecialDateCalendarMembersView({path: {object_id: this.data.calendarId}}),
+      listCalendarsView(),
+      listCalendarMembersView({path: {object_id: this.data.calendarId}}),
     ]);
     if (!calendarsRes.error) {
       this.calendar.set(calendarsRes.data.calendars.find(c => c.id === this.data.calendarId) ?? null);
@@ -123,7 +123,7 @@ export class CalendarShareDialogComponent extends BaseDialogComponent<CalendarSh
     if (!confirmed) {
       return;
     }
-    const res = await resetSpecialDateCalendarLinkView({path: {object_id: this.data.calendarId}, body: {}});
+    const res = await resetCalendarLinkView({path: {object_id: this.data.calendarId}, body: {}});
     if (!res.error) {
       this.calendar.set(res.data);
     }
@@ -138,7 +138,7 @@ export class CalendarShareDialogComponent extends BaseDialogComponent<CalendarSh
     this.inviteError.set('');
     this.inviteMessage.set('');
     try {
-      const res = await shareSpecialDateCalendarView({path: {object_id: this.data.calendarId}, body: {identifier}});
+      const res = await shareCalendarView({path: {object_id: this.data.calendarId}, body: {identifier}});
       if (res.error) {
         const err = res.error as {detail?: string};
         this.inviteError.set(err?.detail || this.t().share.inviteFailed);
@@ -166,7 +166,7 @@ export class CalendarShareDialogComponent extends BaseDialogComponent<CalendarSh
     if (!confirmed) {
       return;
     }
-    const res = await removeSpecialDateCalendarMemberView({path: {object_id: this.data.calendarId}, body: {user_id: userId}});
+    const res = await removeCalendarMemberView({path: {object_id: this.data.calendarId}, body: {user_id: userId}});
     if (!res.error) {
       this.changed = true;
       await this.load();

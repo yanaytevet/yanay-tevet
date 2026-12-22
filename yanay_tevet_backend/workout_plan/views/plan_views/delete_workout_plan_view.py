@@ -12,7 +12,7 @@ from workout_plan.permissions_checkers.workout_plan_member_permission_checker im
 
 
 class DeleteWorkoutPlanView(DeleteItemByIdAPIView):
-    """Deleting a plan keeps everyone's logged sessions; they just lose the link to the plan."""
+    """Deleting a plan keeps everyone's logged workouts; they just lose the link to the plan."""
 
     @classmethod
     def get_model_cls(cls) -> Type[Model]:

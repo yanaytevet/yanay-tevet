@@ -5,14 +5,19 @@ export type ClientOptions = {
 };
 
 /**
- * PaginateSpecialDatesFilterSchema
+ * EventCategory
  */
-export type PaginateSpecialDatesFilterSchema = {
+export type EventCategory = 'birthday' | 'anniversary' | 'memorial' | 'other';
+
+/**
+ * PaginateEventsFilterSchema
+ */
+export type PaginateEventsFilterSchema = {
     /**
      * Search
      */
     search?: string | null;
-    category?: SpecialDateCategory | null;
+    category?: EventCategory | null;
     /**
      * Calendar Id
      */
@@ -42,11 +47,6 @@ export type PaginationQueryParams = {
 };
 
 /**
- * SpecialDateCategory
- */
-export type SpecialDateCategory = 'birthday' | 'anniversary' | 'memorial' | 'other';
-
-/**
  * EmptySchema
  */
 export type EmptySchema = {
@@ -59,35 +59,9 @@ export type EmptySchema = {
 export type CalendarType = 'gregorian' | 'hebrew';
 
 /**
- * PaginationOutput[SpecialDateSchema]
+ * EventSchema
  */
-export type PaginationOutputSpecialDateSchema = {
-    /**
-     * Total Amount
-     */
-    total_amount: number;
-    /**
-     * Pages Amount
-     */
-    pages_amount: number;
-    /**
-     * Page
-     */
-    page: number;
-    /**
-     * Page Size
-     */
-    page_size: number;
-    /**
-     * Data
-     */
-    data: Array<SpecialDateSchema>;
-};
-
-/**
- * SpecialDateSchema
- */
-export type SpecialDateSchema = {
+export type EventSchema = {
     /**
      * Id
      */
@@ -104,7 +78,7 @@ export type SpecialDateSchema = {
      * Name
      */
     name: string;
-    category: SpecialDateCategory;
+    category: EventCategory;
     /**
      * Date
      */
@@ -157,9 +131,35 @@ export type SpecialDateSchema = {
 };
 
 /**
- * CreateSpecialDateSchema
+ * PaginationOutput[EventSchema]
  */
-export type CreateSpecialDateSchema = {
+export type PaginationOutputEventSchema = {
+    /**
+     * Total Amount
+     */
+    total_amount: number;
+    /**
+     * Pages Amount
+     */
+    pages_amount: number;
+    /**
+     * Page
+     */
+    page: number;
+    /**
+     * Page Size
+     */
+    page_size: number;
+    /**
+     * Data
+     */
+    data: Array<EventSchema>;
+};
+
+/**
+ * CreateEventSchema
+ */
+export type CreateEventSchema = {
     /**
      * Calendar Id
      */
@@ -168,7 +168,7 @@ export type CreateSpecialDateSchema = {
      * Name
      */
     name: string;
-    category: SpecialDateCategory;
+    category: EventCategory;
     /**
      * Date
      */
@@ -189,9 +189,9 @@ export type CreateSpecialDateSchema = {
 };
 
 /**
- * MoveSpecialDatesSchema
+ * MoveEventsSchema
  */
-export type MoveSpecialDatesSchema = {
+export type MoveEventsSchema = {
     /**
      * Special Date Ids
      */
@@ -213,9 +213,9 @@ export type ItemByIdPath = {
 };
 
 /**
- * UpdateSpecialDateSchema
+ * UpdateEventSchema
  */
-export type UpdateSpecialDateSchema = {
+export type UpdateEventSchema = {
     /**
      * Calendar Id
      */
@@ -224,7 +224,7 @@ export type UpdateSpecialDateSchema = {
      * Name
      */
     name?: string | null;
-    category?: SpecialDateCategory | null;
+    category?: EventCategory | null;
     /**
      * Date
      */
@@ -245,10 +245,10 @@ export type UpdateSpecialDateSchema = {
 };
 
 /**
- * SpecialDateOccurrenceSchema
+ * EventOccurrenceSchema
  */
-export type SpecialDateOccurrenceSchema = {
-    special_date: SpecialDateSchema;
+export type EventOccurrenceSchema = {
+    special_date: EventSchema;
     /**
      * Date
      */
@@ -272,9 +272,9 @@ export type SpecialDateOccurrenceSchema = {
 };
 
 /**
- * UpcomingSpecialDatesSchema
+ * UpcomingEventsSchema
  */
-export type UpcomingSpecialDatesSchema = {
+export type UpcomingEventsSchema = {
     /**
      * Today
      */
@@ -290,13 +290,13 @@ export type UpcomingSpecialDatesSchema = {
     /**
      * Occurrences
      */
-    occurrences: Array<SpecialDateOccurrenceSchema>;
+    occurrences: Array<EventOccurrenceSchema>;
 };
 
 /**
- * ConvertSpecialDateQuerySchema
+ * ConvertDateQuerySchema
  */
-export type ConvertSpecialDateQuerySchema = {
+export type ConvertDateQuerySchema = {
     calendar: CalendarType;
     /**
      * After Sunset
@@ -419,9 +419,9 @@ export type HebrewYearSchema = {
 };
 
 /**
- * SpecialDateCalendarSchema
+ * CalendarSchema
  */
-export type SpecialDateCalendarSchema = {
+export type CalendarSchema = {
     /**
      * Id
      */
@@ -461,19 +461,19 @@ export type SpecialDateCalendarSchema = {
 };
 
 /**
- * SpecialDateCalendarsSchema
+ * CalendarsSchema
  */
-export type SpecialDateCalendarsSchema = {
+export type CalendarsSchema = {
     /**
      * Calendars
      */
-    calendars: Array<SpecialDateCalendarSchema>;
+    calendars: Array<CalendarSchema>;
 };
 
 /**
- * CreateSpecialDateCalendarSchema
+ * CreateCalendarSchema
  */
-export type CreateSpecialDateCalendarSchema = {
+export type CreateCalendarSchema = {
     /**
      * Name
      */
@@ -481,9 +481,9 @@ export type CreateSpecialDateCalendarSchema = {
 };
 
 /**
- * JoinSpecialDateCalendarSchema
+ * JoinCalendarSchema
  */
-export type JoinSpecialDateCalendarSchema = {
+export type JoinCalendarSchema = {
     /**
      * Token
      */
@@ -491,9 +491,9 @@ export type JoinSpecialDateCalendarSchema = {
 };
 
 /**
- * RenameSpecialDateCalendarSchema
+ * RenameCalendarSchema
  */
-export type RenameSpecialDateCalendarSchema = {
+export type RenameCalendarSchema = {
     /**
      * Name
      */
@@ -501,9 +501,9 @@ export type RenameSpecialDateCalendarSchema = {
 };
 
 /**
- * ShareSpecialDateCalendarSchema
+ * ShareCalendarSchema
  */
-export type ShareSpecialDateCalendarSchema = {
+export type ShareCalendarSchema = {
     /**
      * Identifier
      */
@@ -511,9 +511,9 @@ export type ShareSpecialDateCalendarSchema = {
 };
 
 /**
- * RemoveSpecialDateCalendarMemberSchema
+ * RemoveCalendarMemberSchema
  */
-export type RemoveSpecialDateCalendarMemberSchema = {
+export type RemoveCalendarMemberSchema = {
     /**
      * User Id
      */
@@ -521,14 +521,56 @@ export type RemoveSpecialDateCalendarMemberSchema = {
 };
 
 /**
- * SpecialDateCalendarPreferencesSchema
+ * CalendarPreferencesSchema
  */
-export type SpecialDateCalendarPreferencesSchema = {
+export type CalendarPreferencesSchema = {
     /**
      * Hide From Upcoming
      */
     hide_from_upcoming: boolean;
 };
+
+/**
+ * CalendarMemberSchema
+ */
+export type CalendarMemberSchema = {
+    /**
+     * User Id
+     */
+    user_id: number;
+    /**
+     * Name
+     */
+    name: string;
+    /**
+     * Email
+     */
+    email: string;
+    role: CalendarRole;
+    /**
+     * Is Me
+     */
+    is_me: boolean;
+};
+
+/**
+ * CalendarMembersSchema
+ */
+export type CalendarMembersSchema = {
+    /**
+     * Members
+     */
+    members: Array<CalendarMemberSchema>;
+    /**
+     * Pending Invitations
+     */
+    pending_invitations: Array<PendingInvitationSchema>;
+};
+
+/**
+ * CalendarRole
+ */
+export type CalendarRole = 'owner' | 'editor';
 
 /**
  * PendingInvitationSchema
@@ -548,49 +590,7 @@ export type PendingInvitationSchema = {
     created_at: string;
 };
 
-/**
- * SpecialDateCalendarMemberSchema
- */
-export type SpecialDateCalendarMemberSchema = {
-    /**
-     * User Id
-     */
-    user_id: number;
-    /**
-     * Name
-     */
-    name: string;
-    /**
-     * Email
-     */
-    email: string;
-    role: SpecialDateCalendarRole;
-    /**
-     * Is Me
-     */
-    is_me: boolean;
-};
-
-/**
- * SpecialDateCalendarMembersSchema
- */
-export type SpecialDateCalendarMembersSchema = {
-    /**
-     * Members
-     */
-    members: Array<SpecialDateCalendarMemberSchema>;
-    /**
-     * Pending Invitations
-     */
-    pending_invitations: Array<PendingInvitationSchema>;
-};
-
-/**
- * SpecialDateCalendarRole
- */
-export type SpecialDateCalendarRole = 'owner' | 'editor';
-
-export type PaginateSpecialDatesViewData = {
+export type PaginateEventsViewData = {
     body?: never;
     path?: never;
     query?: {
@@ -614,7 +614,7 @@ export type PaginateSpecialDatesViewData = {
          * Search
          */
         search?: string | null;
-        category?: SpecialDateCategory | null;
+        category?: EventCategory | null;
         /**
          * Calendar Id
          */
@@ -623,48 +623,48 @@ export type PaginateSpecialDatesViewData = {
     url: '/api/special-dates/dates/';
 };
 
-export type PaginateSpecialDatesViewResponses = {
+export type PaginateEventsViewResponses = {
     /**
      * OK
      */
-    200: PaginationOutputSpecialDateSchema;
+    200: PaginationOutputEventSchema;
 };
 
-export type PaginateSpecialDatesViewResponse = PaginateSpecialDatesViewResponses[keyof PaginateSpecialDatesViewResponses];
+export type PaginateEventsViewResponse = PaginateEventsViewResponses[keyof PaginateEventsViewResponses];
 
-export type CreateSpecialDateViewData = {
-    body: CreateSpecialDateSchema;
+export type CreateEventViewData = {
+    body: CreateEventSchema;
     path?: never;
     query?: never;
     url: '/api/special-dates/dates/';
 };
 
-export type CreateSpecialDateViewResponses = {
+export type CreateEventViewResponses = {
     /**
      * OK
      */
-    200: SpecialDateSchema;
+    200: EventSchema;
 };
 
-export type CreateSpecialDateViewResponse = CreateSpecialDateViewResponses[keyof CreateSpecialDateViewResponses];
+export type CreateEventViewResponse = CreateEventViewResponses[keyof CreateEventViewResponses];
 
-export type MoveSpecialDatesViewData = {
-    body: MoveSpecialDatesSchema;
+export type MoveEventsViewData = {
+    body: MoveEventsSchema;
     path?: never;
     query?: never;
     url: '/api/special-dates/dates/move/';
 };
 
-export type MoveSpecialDatesViewResponses = {
+export type MoveEventsViewResponses = {
     /**
      * OK
      */
     200: EmptySchema;
 };
 
-export type MoveSpecialDatesViewResponse = MoveSpecialDatesViewResponses[keyof MoveSpecialDatesViewResponses];
+export type MoveEventsViewResponse = MoveEventsViewResponses[keyof MoveEventsViewResponses];
 
-export type DeleteSpecialDateViewData = {
+export type DeleteEventViewData = {
     body?: EmptySchema | null;
     path: {
         /**
@@ -676,15 +676,15 @@ export type DeleteSpecialDateViewData = {
     url: '/api/special-dates/dates/{object_id}/';
 };
 
-export type DeleteSpecialDateViewResponses = {
+export type DeleteEventViewResponses = {
     /**
      * OK
      */
     200: unknown;
 };
 
-export type UpdateSpecialDateViewData = {
-    body: UpdateSpecialDateSchema;
+export type UpdateEventViewData = {
+    body: UpdateEventSchema;
     path: {
         /**
          * Object Id
@@ -695,32 +695,32 @@ export type UpdateSpecialDateViewData = {
     url: '/api/special-dates/dates/{object_id}/';
 };
 
-export type UpdateSpecialDateViewResponses = {
+export type UpdateEventViewResponses = {
     /**
      * OK
      */
-    200: SpecialDateSchema;
+    200: EventSchema;
 };
 
-export type UpdateSpecialDateViewResponse = UpdateSpecialDateViewResponses[keyof UpdateSpecialDateViewResponses];
+export type UpdateEventViewResponse = UpdateEventViewResponses[keyof UpdateEventViewResponses];
 
-export type GetUpcomingSpecialDatesViewData = {
+export type GetUpcomingEventsViewData = {
     body?: never;
     path?: never;
     query?: never;
     url: '/api/special-dates/upcoming/';
 };
 
-export type GetUpcomingSpecialDatesViewResponses = {
+export type GetUpcomingEventsViewResponses = {
     /**
      * OK
      */
-    200: UpcomingSpecialDatesSchema;
+    200: UpcomingEventsSchema;
 };
 
-export type GetUpcomingSpecialDatesViewResponse = GetUpcomingSpecialDatesViewResponses[keyof GetUpcomingSpecialDatesViewResponses];
+export type GetUpcomingEventsViewResponse = GetUpcomingEventsViewResponses[keyof GetUpcomingEventsViewResponses];
 
-export type ConvertSpecialDateViewData = {
+export type ConvertDateViewData = {
     body?: never;
     path?: never;
     query: {
@@ -752,14 +752,14 @@ export type ConvertSpecialDateViewData = {
     url: '/api/special-dates/convert/';
 };
 
-export type ConvertSpecialDateViewResponses = {
+export type ConvertDateViewResponses = {
     /**
      * OK
      */
     200: ConvertedDateSchema;
 };
 
-export type ConvertSpecialDateViewResponse = ConvertSpecialDateViewResponses[keyof ConvertSpecialDateViewResponses];
+export type ConvertDateViewResponse = ConvertDateViewResponses[keyof ConvertDateViewResponses];
 
 export type GetHebrewYearViewData = {
     body?: never;
@@ -782,55 +782,55 @@ export type GetHebrewYearViewResponses = {
 
 export type GetHebrewYearViewResponse = GetHebrewYearViewResponses[keyof GetHebrewYearViewResponses];
 
-export type ListSpecialDateCalendarsViewData = {
+export type ListCalendarsViewData = {
     body?: never;
     path?: never;
     query?: never;
     url: '/api/special-dates/calendars/';
 };
 
-export type ListSpecialDateCalendarsViewResponses = {
+export type ListCalendarsViewResponses = {
     /**
      * OK
      */
-    200: SpecialDateCalendarsSchema;
+    200: CalendarsSchema;
 };
 
-export type ListSpecialDateCalendarsViewResponse = ListSpecialDateCalendarsViewResponses[keyof ListSpecialDateCalendarsViewResponses];
+export type ListCalendarsViewResponse = ListCalendarsViewResponses[keyof ListCalendarsViewResponses];
 
-export type CreateSpecialDateCalendarViewData = {
-    body: CreateSpecialDateCalendarSchema;
+export type CreateCalendarViewData = {
+    body: CreateCalendarSchema;
     path?: never;
     query?: never;
     url: '/api/special-dates/calendars/';
 };
 
-export type CreateSpecialDateCalendarViewResponses = {
+export type CreateCalendarViewResponses = {
     /**
      * OK
      */
-    200: SpecialDateCalendarSchema;
+    200: CalendarSchema;
 };
 
-export type CreateSpecialDateCalendarViewResponse = CreateSpecialDateCalendarViewResponses[keyof CreateSpecialDateCalendarViewResponses];
+export type CreateCalendarViewResponse = CreateCalendarViewResponses[keyof CreateCalendarViewResponses];
 
-export type JoinSpecialDateCalendarViewData = {
-    body: JoinSpecialDateCalendarSchema;
+export type JoinCalendarViewData = {
+    body: JoinCalendarSchema;
     path?: never;
     query?: never;
     url: '/api/special-dates/calendars/join/';
 };
 
-export type JoinSpecialDateCalendarViewResponses = {
+export type JoinCalendarViewResponses = {
     /**
      * OK
      */
-    200: SpecialDateCalendarSchema;
+    200: CalendarSchema;
 };
 
-export type JoinSpecialDateCalendarViewResponse = JoinSpecialDateCalendarViewResponses[keyof JoinSpecialDateCalendarViewResponses];
+export type JoinCalendarViewResponse = JoinCalendarViewResponses[keyof JoinCalendarViewResponses];
 
-export type DeleteSpecialDateCalendarViewData = {
+export type DeleteCalendarViewData = {
     body?: EmptySchema | null;
     path: {
         /**
@@ -842,15 +842,15 @@ export type DeleteSpecialDateCalendarViewData = {
     url: '/api/special-dates/calendars/{object_id}/';
 };
 
-export type DeleteSpecialDateCalendarViewResponses = {
+export type DeleteCalendarViewResponses = {
     /**
      * OK
      */
     200: unknown;
 };
 
-export type RenameSpecialDateCalendarViewData = {
-    body: RenameSpecialDateCalendarSchema;
+export type RenameCalendarViewData = {
+    body: RenameCalendarSchema;
     path: {
         /**
          * Object Id
@@ -861,17 +861,17 @@ export type RenameSpecialDateCalendarViewData = {
     url: '/api/special-dates/calendars/{object_id}/rename/';
 };
 
-export type RenameSpecialDateCalendarViewResponses = {
+export type RenameCalendarViewResponses = {
     /**
      * OK
      */
-    200: SpecialDateCalendarSchema;
+    200: CalendarSchema;
 };
 
-export type RenameSpecialDateCalendarViewResponse = RenameSpecialDateCalendarViewResponses[keyof RenameSpecialDateCalendarViewResponses];
+export type RenameCalendarViewResponse = RenameCalendarViewResponses[keyof RenameCalendarViewResponses];
 
-export type ShareSpecialDateCalendarViewData = {
-    body: ShareSpecialDateCalendarSchema;
+export type ShareCalendarViewData = {
+    body: ShareCalendarSchema;
     path: {
         /**
          * Object Id
@@ -882,17 +882,17 @@ export type ShareSpecialDateCalendarViewData = {
     url: '/api/special-dates/calendars/{object_id}/share/';
 };
 
-export type ShareSpecialDateCalendarViewResponses = {
+export type ShareCalendarViewResponses = {
     /**
      * OK
      */
-    200: SpecialDateCalendarSchema;
+    200: CalendarSchema;
 };
 
-export type ShareSpecialDateCalendarViewResponse = ShareSpecialDateCalendarViewResponses[keyof ShareSpecialDateCalendarViewResponses];
+export type ShareCalendarViewResponse = ShareCalendarViewResponses[keyof ShareCalendarViewResponses];
 
-export type RemoveSpecialDateCalendarMemberViewData = {
-    body: RemoveSpecialDateCalendarMemberSchema;
+export type RemoveCalendarMemberViewData = {
+    body: RemoveCalendarMemberSchema;
     path: {
         /**
          * Object Id
@@ -903,16 +903,16 @@ export type RemoveSpecialDateCalendarMemberViewData = {
     url: '/api/special-dates/calendars/{object_id}/remove-member/';
 };
 
-export type RemoveSpecialDateCalendarMemberViewResponses = {
+export type RemoveCalendarMemberViewResponses = {
     /**
      * OK
      */
-    200: SpecialDateCalendarSchema;
+    200: CalendarSchema;
 };
 
-export type RemoveSpecialDateCalendarMemberViewResponse = RemoveSpecialDateCalendarMemberViewResponses[keyof RemoveSpecialDateCalendarMemberViewResponses];
+export type RemoveCalendarMemberViewResponse = RemoveCalendarMemberViewResponses[keyof RemoveCalendarMemberViewResponses];
 
-export type LeaveSpecialDateCalendarViewData = {
+export type LeaveCalendarViewData = {
     body: EmptySchema;
     path: {
         /**
@@ -924,16 +924,16 @@ export type LeaveSpecialDateCalendarViewData = {
     url: '/api/special-dates/calendars/{object_id}/leave/';
 };
 
-export type LeaveSpecialDateCalendarViewResponses = {
+export type LeaveCalendarViewResponses = {
     /**
      * OK
      */
-    200: SpecialDateCalendarSchema;
+    200: CalendarSchema;
 };
 
-export type LeaveSpecialDateCalendarViewResponse = LeaveSpecialDateCalendarViewResponses[keyof LeaveSpecialDateCalendarViewResponses];
+export type LeaveCalendarViewResponse = LeaveCalendarViewResponses[keyof LeaveCalendarViewResponses];
 
-export type ResetSpecialDateCalendarLinkViewData = {
+export type ResetCalendarLinkViewData = {
     body: EmptySchema;
     path: {
         /**
@@ -945,17 +945,17 @@ export type ResetSpecialDateCalendarLinkViewData = {
     url: '/api/special-dates/calendars/{object_id}/reset-link/';
 };
 
-export type ResetSpecialDateCalendarLinkViewResponses = {
+export type ResetCalendarLinkViewResponses = {
     /**
      * OK
      */
-    200: SpecialDateCalendarSchema;
+    200: CalendarSchema;
 };
 
-export type ResetSpecialDateCalendarLinkViewResponse = ResetSpecialDateCalendarLinkViewResponses[keyof ResetSpecialDateCalendarLinkViewResponses];
+export type ResetCalendarLinkViewResponse = ResetCalendarLinkViewResponses[keyof ResetCalendarLinkViewResponses];
 
-export type UpdateSpecialDateCalendarPreferencesViewData = {
-    body: SpecialDateCalendarPreferencesSchema;
+export type UpdateCalendarPreferencesViewData = {
+    body: CalendarPreferencesSchema;
     path: {
         /**
          * Object Id
@@ -966,16 +966,16 @@ export type UpdateSpecialDateCalendarPreferencesViewData = {
     url: '/api/special-dates/calendars/{object_id}/preferences/';
 };
 
-export type UpdateSpecialDateCalendarPreferencesViewResponses = {
+export type UpdateCalendarPreferencesViewResponses = {
     /**
      * OK
      */
-    200: SpecialDateCalendarSchema;
+    200: CalendarSchema;
 };
 
-export type UpdateSpecialDateCalendarPreferencesViewResponse = UpdateSpecialDateCalendarPreferencesViewResponses[keyof UpdateSpecialDateCalendarPreferencesViewResponses];
+export type UpdateCalendarPreferencesViewResponse = UpdateCalendarPreferencesViewResponses[keyof UpdateCalendarPreferencesViewResponses];
 
-export type ListSpecialDateCalendarMembersViewData = {
+export type ListCalendarMembersViewData = {
     body?: never;
     path: {
         /**
@@ -987,11 +987,11 @@ export type ListSpecialDateCalendarMembersViewData = {
     url: '/api/special-dates/calendars/{object_id}/members/';
 };
 
-export type ListSpecialDateCalendarMembersViewResponses = {
+export type ListCalendarMembersViewResponses = {
     /**
      * OK
      */
-    200: SpecialDateCalendarMembersSchema;
+    200: CalendarMembersSchema;
 };
 
-export type ListSpecialDateCalendarMembersViewResponse = ListSpecialDateCalendarMembersViewResponses[keyof ListSpecialDateCalendarMembersViewResponses];
+export type ListCalendarMembersViewResponse = ListCalendarMembersViewResponses[keyof ListCalendarMembersViewResponses];

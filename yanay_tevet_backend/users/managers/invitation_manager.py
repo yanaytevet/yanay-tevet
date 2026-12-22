@@ -1,13 +1,13 @@
 from asgiref.sync import sync_to_async
 
 from apartment_hunt.models.project_membership import ProjectMembership
-from apartment_hunt.models.rental_project import RentalProject
+from apartment_hunt.models.housing_project import HousingProject
 from common.time_utils import TimeUtils
 from emails.email_templates.invitation_email import InvitationEmail, InvitationEmailContext
 from shopping_lists.models.shopping_list import ShoppingList
 from shopping_lists.models.shopping_list_membership import ShoppingListMembership
-from special_dates.models.special_date_calendar import SpecialDateCalendar
-from special_dates.models.special_date_calendar_membership import SpecialDateCalendarMembership
+from special_dates.models.calendar import Calendar
+from special_dates.models.calendar_membership import CalendarMembership
 from task_management.models.task_project import TaskProject
 from task_management.models.task_project_membership import TaskProjectMembership
 from users.enums.invitation_membership_type import InvitationMembershipType
@@ -126,14 +126,14 @@ class InvitationManager:
         if membership is None:
             return True
         match membership.type:
-            case InvitationMembershipType.RENTAL_PROJECT:
-                targets = RentalProject.objects
+            case InvitationMembershipType.HOUSING_PROJECT:
+                targets = HousingProject.objects
             case InvitationMembershipType.TASK_PROJECT:
                 targets = TaskProject.objects
             case InvitationMembershipType.SHOPPING_LIST:
                 targets = ShoppingList.objects
-            case InvitationMembershipType.SPECIAL_DATE_CALENDAR:
-                targets = SpecialDateCalendar.objects
+            case InvitationMembershipType.CALENDAR:
+                targets = Calendar.objects
             case InvitationMembershipType.WORKOUT_PLAN:
                 targets = WorkoutPlan.objects
         return await targets.filter(id=membership.object_id).aexists()
@@ -191,7 +191,7 @@ class InvitationManager:
         create_defaults = {'role': membership.role}
         update_defaults = create_defaults if overwrite_role else {}
         match membership.type:
-            case InvitationMembershipType.RENTAL_PROJECT:
+            case InvitationMembershipType.HOUSING_PROJECT:
                 await ProjectMembership.objects.aupdate_or_create(
                     project_id=membership.object_id,
                     user_id=user.id,
@@ -212,9 +212,9 @@ class InvitationManager:
                     defaults=update_defaults,
                     create_defaults=create_defaults,
                 )
-            case InvitationMembershipType.SPECIAL_DATE_CALENDAR:
+            case InvitationMembershipType.CALENDAR:
                 # get_or_create, not update_or_create: never demote someone who is already a member (e.g. the owner).
-                await SpecialDateCalendarMembership.objects.aget_or_create(
+                await CalendarMembership.objects.aget_or_create(
                     calendar_id=membership.object_id,
                     user_id=user.id,
                     defaults={'role': membership.role},

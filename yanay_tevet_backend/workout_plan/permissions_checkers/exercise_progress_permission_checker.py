@@ -13,6 +13,6 @@ class ExerciseProgressPermissionChecker(PermissionsChecker):
         self.exercise = exercise
 
     async def async_raise_exception_if_not_valid(self, user: User | None) -> None:
-        if await SetLog.objects.filter(exercise_id=self.exercise.id, session__user_id=user.id).aexists():
+        if await SetLog.objects.filter(exercise_id=self.exercise.id, workout__user_id=user.id).aexists():
             return
         await UsableExercisePermissionChecker(self.exercise).async_raise_exception_if_not_valid(user)

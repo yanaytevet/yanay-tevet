@@ -5,7 +5,7 @@ from workout_plan.enums.set_side import SetSide
 from workout_plan.enums.tracking_type import TrackingType
 from workout_plan.models.exercise import Exercise
 from workout_plan.models.set_log import SetLog
-from workout_plan.models.workout_session import WorkoutSession
+from workout_plan.models.workout import Workout
 from workout_plan.serializers.exercise_serializers.exercise_serializer import ExerciseSerializer
 from workout_plan.serializers.progress_serializers.progress_schemas import (
     ExerciseHistorySummarySchema,
@@ -22,9 +22,9 @@ class WorkoutProgressManager:
 
     async def history_summary(self) -> list[ExerciseHistorySummarySchema]:
         rows = [
-            row async for row in SetLog.objects.filter(session__user_id=self.user.id)
+            row async for row in SetLog.objects.filter(workout__user_id=self.user.id)
             .values('exercise_id')
-            .annotate(session_count=Count('session_id', distinct=True), last_started=Max('session__started_at'))
+            .annotate(session_count=Count('workout_id', distinct=True), last_started=Max('workout__started_at'))
             .order_by('-last_started')
         ]
         exercises = {
@@ -42,17 +42,17 @@ class WorkoutProgressManager:
         ]
 
     async def exercise_progress(self, exercise: Exercise) -> ExerciseProgressSchema:
-        logs_by_session: dict[int, list[SetLog]] = {}
-        async for log in SetLog.objects.filter(exercise_id=exercise.id, session__user_id=self.user.id):
-            logs_by_session.setdefault(log.session_id, []).append(log)
-        sessions = [
-            session async for session in WorkoutSession.objects.filter(id__in=list(logs_by_session.keys()))
+        logs_by_workout: dict[int, list[SetLog]] = {}
+        async for log in SetLog.objects.filter(exercise_id=exercise.id, workout__user_id=self.user.id):
+            logs_by_workout.setdefault(log.workout_id, []).append(log)
+        workouts = [
+            workout async for workout in Workout.objects.filter(id__in=list(logs_by_workout.keys()))
             .order_by('started_at', 'id')
         ]
         tracking_type = TrackingType(exercise.tracking_type)
         points = [
-            self._point(session, logs_by_session[session.id], tracking_type)
-            for session in sessions
+            self._point(workout, logs_by_workout[workout.id], tracking_type)
+            for workout in workouts
         ]
         return ExerciseProgressSchema(
             exercise=await ExerciseSerializer().serialize(exercise),
@@ -60,8 +60,8 @@ class WorkoutProgressManager:
         )
 
     @staticmethod
-    def _point(session: WorkoutSession, logs: list[SetLog], tracking_type: TrackingType) -> ProgressPointSchema | None:
-        point = ProgressPointSchema(session_id=session.id, date=session.started_at.date())
+    def _point(workout: Workout, logs: list[SetLog], tracking_type: TrackingType) -> ProgressPointSchema | None:
+        point = ProgressPointSchema(session_id=workout.id, date=workout.started_at.date())
         match tracking_type:
             case TrackingType.WEIGHT_REPS:
                 weighted = [log for log in logs if log.weight_kg is not None]
@@ -100,11 +100,11 @@ class WorkoutProgressManager:
                 if laps <= 0:
                     return None
                 point.laps = laps
-                meters = laps * session.pool_length_m
+                meters = laps * workout.pool_length_m
                 point.distance_km = round(meters / 1000, 3)
                 timed = [log for log in logs if log.laps and log.duration_seconds]
                 if timed:
                     point.total_seconds = sum(log.duration_seconds for log in timed)
-                    timed_meters = sum(log.laps for log in timed) * session.pool_length_m
+                    timed_meters = sum(log.laps for log in timed) * workout.pool_length_m
                     point.pace_seconds_per_100m = round(point.total_seconds / timed_meters * 100, 1)
         return point

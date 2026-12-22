@@ -81,7 +81,7 @@ export const en = {
   restSeconds: 'Rest (seconds)',
   notes: 'Notes',
 
-  // Workout session
+  // One workout
   setLabel: 'Set {label}',
   left: 'L',
   right: 'R',

@@ -1,4 +1,4 @@
-export enum SpecialDateCategoryEnum {
+export enum EventCategoryEnum {
   BIRTHDAY = 'birthday',
   ANNIVERSARY = 'anniversary',
   MEMORIAL = 'memorial',
@@ -10,7 +10,7 @@ export enum CalendarTypeEnum {
   HEBREW = 'hebrew',
 }
 
-export enum SpecialDateCalendarRoleEnum {
+export enum CalendarRoleEnum {
   OWNER = 'owner',
   EDITOR = 'editor',
 }

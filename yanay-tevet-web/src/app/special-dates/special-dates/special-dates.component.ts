@@ -3,14 +3,14 @@ import {ActivatedRoute, Router} from '@angular/router';
 import {NgIcon} from '@ng-icons/core';
 import {featherBellOff, featherEdit, featherPlus, featherSettings, featherSearch, featherTrash2, featherUsers} from '@ng-icons/feather-icons';
 import {
-  deleteSpecialDateView,
-  getUpcomingSpecialDatesView,
-  listSpecialDateCalendarsView,
-  paginateSpecialDatesView,
-  SpecialDateCalendarSchema,
-  SpecialDateCategory,
-  SpecialDateSchema,
-  UpcomingSpecialDatesSchema,
+  deleteEventView,
+  getUpcomingEventsView,
+  listCalendarsView,
+  paginateEventsView,
+  CalendarSchema,
+  EventCategory,
+  EventSchema,
+  UpcomingEventsSchema,
 } from '../../../generated-files/api/special-dates';
 import {DialogService} from '../../common/dialogs/dialogs.service';
 import {EmptyStateComponent} from '../../common/components/page/empty-state/empty-state.component';
@@ -23,10 +23,10 @@ import {LanguageService} from '../../shared/i18n/language.service';
 import {fill, injectStrings, plural} from '../../shared/i18n/strings';
 import {CalendarShareDialogComponent, CalendarShareDialogData} from '../calendar-share-dialog/calendar-share-dialog.component';
 import {CalendarsDialogComponent} from '../calendars-dialog/calendars-dialog.component';
-import {MoveDatesDialogComponent, MoveDatesDialogData} from '../move-dates-dialog/move-dates-dialog.component';
-import {SpecialDateCalendarsService} from '../special-date-calendars.service';
+import {MoveEventsDialogComponent, MoveEventsDialogData} from '../move-events-dialog/move-events-dialog.component';
+import {CalendarsService} from '../calendars.service';
 import {SPECIAL_DATES_STRINGS} from '../i18n';
-import {SpecialDateDialogComponent, SpecialDateDialogData} from '../special-date-dialog/special-date-dialog.component';
+import {EventDialogComponent, EventDialogData} from '../event-dialog/event-dialog.component';
 import {
   CALENDAR_CHIP_CLASSES,
   calendarColorClass,
@@ -36,8 +36,8 @@ import {
   formatLongDate,
   formatYears,
   readLastCalendarId,
-  SPECIAL_DATE_CATEGORIES,
-  SPECIAL_DATE_CATEGORY_BY_VALUE,
+  EVENT_CATEGORIES,
+  EVENT_CATEGORY_BY_VALUE,
 } from '../special-dates.constants';
 
 const SEARCH_DEBOUNCE_MS = 250;
@@ -51,18 +51,18 @@ const MAX_PAGE_SIZE = 1000;
 })
 export class SpecialDatesComponent {
   private readonly dialogService = inject(DialogService);
-  private readonly calendarsService = inject(SpecialDateCalendarsService);
+  private readonly calendarsService = inject(CalendarsService);
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
   private readonly language = inject(LanguageService).language;
   protected readonly t = injectStrings(SPECIAL_DATES_STRINGS);
 
-  readonly calendars = signal<SpecialDateCalendarSchema[]>([]);
+  readonly calendars = signal<CalendarSchema[]>([]);
   readonly selectedCalendarId = signal<number | null>(null);
-  readonly upcoming = signal<UpcomingSpecialDatesSchema | null>(null);
-  readonly allDates = signal<SpecialDateSchema[]>([]);
+  readonly upcoming = signal<UpcomingEventsSchema | null>(null);
+  readonly allDates = signal<EventSchema[]>([]);
   readonly searchText = signal<string>('');
-  readonly categoryFilter = signal<SpecialDateCategory | null>(null);
+  readonly categoryFilter = signal<EventCategory | null>(null);
   readonly isLoadingUpcoming = signal<boolean>(true);
   readonly isLoadingAll = signal<boolean>(false);
   readonly hasLoadedAll = signal<boolean>(false);
@@ -70,7 +70,7 @@ export class SpecialDatesComponent {
 
   readonly categories = computed(() => {
     const t = this.t();
-    return SPECIAL_DATE_CATEGORIES.map(c => ({value: c.value, emoji: c.emoji, label: t.categories[c.value].label}));
+    return EVENT_CATEGORIES.map(c => ({value: c.value, emoji: c.emoji, label: t.categories[c.value].label}));
   });
 
   readonly hasMultipleCalendars = computed(() => this.calendars().length > 1);
@@ -117,11 +117,11 @@ export class SpecialDatesComponent {
     const showCalendar = this.hasMultipleCalendars();
     return (this.upcoming()?.occurrences ?? [])
       .map(o => {
-        const category = SPECIAL_DATE_CATEGORY_BY_VALUE[o.special_date.category];
+        const category = EVENT_CATEGORY_BY_VALUE[o.special_date.category];
         const calendarId = o.special_date.calendar_id ?? 0;
         return {
           key: `${o.special_date.id}-${o.date}`,
-          specialDate: o.special_date,
+          event: o.special_date,
           emoji: category.emoji,
           categoryLabel: t.categories[o.special_date.category].label,
           name: o.special_date.name,
@@ -145,7 +145,7 @@ export class SpecialDatesComponent {
     const calendarsById = this.calendarsById();
     const showCalendar = this.hasMultipleCalendars();
     return this.allDates().map(d => {
-      const category = SPECIAL_DATE_CATEGORY_BY_VALUE[d.category];
+      const category = EVENT_CATEGORY_BY_VALUE[d.category];
       const calendar = calendarsById.get(d.calendar_id ?? -1);
       const gregorianDate = formatFullDate(d.date, language);
       const hebrewDate = formatHebrewDate(d.date, d.after_sunset, d.hebrew_date, language, t);
@@ -158,7 +158,7 @@ export class SpecialDatesComponent {
       }
       const isHebrewInput = d.input_calendar === 'hebrew';
       return {
-        specialDate: d,
+        event: d,
         emoji: category.emoji,
         categoryLabel: t.categories[d.category].label,
         name: d.name,
@@ -177,7 +177,7 @@ export class SpecialDatesComponent {
 
   readonly categoryFilterSelected = computed(() => {
     const selected = this.categoryFilter();
-    return Object.fromEntries(SPECIAL_DATE_CATEGORIES.map(c => [c.value, c.value === selected]));
+    return Object.fromEntries(EVENT_CATEGORIES.map(c => [c.value, c.value === selected]));
   });
   readonly hiddenFromUpcomingText = computed(() => fill(this.t().page.hiddenHere, {names: this.hiddenFromUpcomingLabel()}));
   readonly isFiltering = computed(() => !!this.searchText().trim() || this.categoryFilter() !== null);
@@ -229,7 +229,7 @@ export class SpecialDatesComponent {
     this.searchTimeout = setTimeout(() => void this.loadAll(), SEARCH_DEBOUNCE_MS);
   }
 
-  toggleCategoryFilter(category: SpecialDateCategory): void {
+  toggleCategoryFilter(category: EventCategory): void {
     this.categoryFilter.update(current => current === category ? null : category);
     void this.loadAll();
   }
@@ -262,21 +262,21 @@ export class SpecialDatesComponent {
     }
   }
 
-  async addSpecialDate(): Promise<void> {
+  async addEvent(): Promise<void> {
     await this.openDialog(null);
   }
 
-  async editSpecialDate(specialDate: SpecialDateSchema): Promise<void> {
-    await this.openDialog(specialDate);
+  async editEvent(event: EventSchema): Promise<void> {
+    await this.openDialog(event);
   }
 
-  async deleteSpecialDate(specialDate: SpecialDateSchema): Promise<void> {
-    const calendar = this.calendarsById().get(specialDate.calendar_id ?? -1);
+  async deleteEvent(event: EventSchema): Promise<void> {
+    const calendar = this.calendarsById().get(event.calendar_id ?? -1);
     const t = this.t();
     const shared = !!calendar && calendar.member_count > 1;
     const confirmed = await this.dialogService.getBooleanFromConfirmationDialog({
       title: t.page.deleteTitle,
-      text: fill(shared ? t.page.deleteTextShared : t.page.deleteText, {name: specialDate.name}),
+      text: fill(shared ? t.page.deleteTextShared : t.page.deleteText, {name: event.name}),
       confirmActionName: t.delete,
       danger: true,
       cancelActionName: t.cancel,
@@ -284,7 +284,7 @@ export class SpecialDatesComponent {
     if (!confirmed) {
       return;
     }
-    const res = await deleteSpecialDateView({path: {object_id: specialDate.id}});
+    const res = await deleteEventView({path: {object_id: event.id}});
     if (res.error) {
       await this.dialogService.showNotificationDialog({title: t.error, text: t.page.deleteFailed});
       return;
@@ -306,13 +306,13 @@ export class SpecialDatesComponent {
     return (calendars.find(c => c.is_owner) ?? calendars[0]).id;
   }
 
-  private async openDialog(specialDate: SpecialDateSchema | null): Promise<void> {
+  private async openDialog(event: EventSchema | null): Promise<void> {
     if (this.calendars().length === 0) {
       return;
     }
-    const saved = await this.dialogService.open<SpecialDateDialogData, SpecialDateSchema>(
-      SpecialDateDialogComponent,
-      {specialDate, calendars: this.calendars(), defaultCalendarId: this.defaultCalendarId()},
+    const saved = await this.dialogService.open<EventDialogData, EventSchema>(
+      EventDialogComponent,
+      {event, calendars: this.calendars(), defaultCalendarId: this.defaultCalendarId()},
       40,
     );
     if (saved) {
@@ -321,8 +321,8 @@ export class SpecialDatesComponent {
   }
 
   private async openMoveDialog(targetCalendarId: number, isAfterJoin: boolean): Promise<void> {
-    const moved = await this.dialogService.open<MoveDatesDialogData, boolean>(
-      MoveDatesDialogComponent, {targetCalendarId, isAfterJoin}, 40);
+    const moved = await this.dialogService.open<MoveEventsDialogData, boolean>(
+      MoveEventsDialogComponent, {targetCalendarId, isAfterJoin}, 40);
     if (moved) {
       await this.reload();
     }
@@ -337,7 +337,7 @@ export class SpecialDatesComponent {
   }
 
   private async loadCalendars(): Promise<boolean> {
-    const res = await listSpecialDateCalendarsView();
+    const res = await listCalendarsView();
     if (res.error) {
       return false;
     }
@@ -351,7 +351,7 @@ export class SpecialDatesComponent {
 
   private async loadUpcoming(): Promise<boolean> {
     try {
-      const res = await getUpcomingSpecialDatesView();
+      const res = await getUpcomingEventsView();
       if (res.error) {
         return false;
       }
@@ -368,7 +368,7 @@ export class SpecialDatesComponent {
     this.isLoadingAll.set(true);
     try {
       const search = this.searchText().trim();
-      const res = await paginateSpecialDatesView({
+      const res = await paginateEventsView({
         query: {
           page: 0,
           page_size: MAX_PAGE_SIZE,

@@ -5,9 +5,9 @@ export type ClientOptions = {
 };
 
 /**
- * PaginateRentalProjectsFilterSchema
+ * PaginateHousingProjectsFilterSchema
  */
-export type PaginateRentalProjectsFilterSchema = {
+export type PaginateHousingProjectsFilterSchema = {
     [key: string]: unknown;
 };
 
@@ -46,45 +46,9 @@ export type EmptySchema = {
 export type Currency = 'nis' | 'usd' | 'eur' | 'gbp';
 
 /**
- * PaginationOutput[RentalProjectSchema]
+ * HousingProjectSchema
  */
-export type PaginationOutputRentalProjectSchema = {
-    /**
-     * Total Amount
-     */
-    total_amount: number;
-    /**
-     * Pages Amount
-     */
-    pages_amount: number;
-    /**
-     * Page
-     */
-    page: number;
-    /**
-     * Page Size
-     */
-    page_size: number;
-    /**
-     * Data
-     */
-    data: Array<RentalProjectSchema>;
-};
-
-/**
- * ProjectApp
- */
-export type ProjectApp = 'apartment_hunt' | 'renters_crm';
-
-/**
- * ProjectStatus
- */
-export type ProjectStatus = 'active' | 'finished';
-
-/**
- * RentalProjectSchema
- */
-export type RentalProjectSchema = {
+export type HousingProjectSchema = {
     /**
      * Id
      */
@@ -127,9 +91,45 @@ export type RentalProjectSchema = {
 };
 
 /**
- * CreateRentalProjectSchema
+ * PaginationOutput[HousingProjectSchema]
  */
-export type CreateRentalProjectSchema = {
+export type PaginationOutputHousingProjectSchema = {
+    /**
+     * Total Amount
+     */
+    total_amount: number;
+    /**
+     * Pages Amount
+     */
+    pages_amount: number;
+    /**
+     * Page
+     */
+    page: number;
+    /**
+     * Page Size
+     */
+    page_size: number;
+    /**
+     * Data
+     */
+    data: Array<HousingProjectSchema>;
+};
+
+/**
+ * ProjectApp
+ */
+export type ProjectApp = 'apartment_hunt' | 'renters_crm';
+
+/**
+ * ProjectStatus
+ */
+export type ProjectStatus = 'active' | 'finished';
+
+/**
+ * CreateHousingProjectSchema
+ */
+export type CreateHousingProjectSchema = {
     /**
      * Name
      */
@@ -156,9 +156,9 @@ export type ItemByIdPath = {
 };
 
 /**
- * UpdateRentalProjectSchema
+ * UpdateHousingProjectSchema
  */
-export type UpdateRentalProjectSchema = {
+export type UpdateHousingProjectSchema = {
     /**
      * Name
      */
@@ -180,9 +180,9 @@ export type UpdateRentalProjectSchema = {
 export type ProjectRole = 'owner' | 'collaborator';
 
 /**
- * ShareRentalProjectSchema
+ * ShareHousingProjectSchema
  */
-export type ShareRentalProjectSchema = {
+export type ShareHousingProjectSchema = {
     /**
      * Identifier
      */
@@ -191,9 +191,9 @@ export type ShareRentalProjectSchema = {
 };
 
 /**
- * UnshareRentalProjectSchema
+ * UnshareHousingProjectSchema
  */
-export type UnshareRentalProjectSchema = {
+export type UnshareHousingProjectSchema = {
     /**
      * Identifier
      */
@@ -256,9 +256,9 @@ export type ProjectMembershipSchema = {
 };
 
 /**
- * PaginateApartmentProspectsFilterSchema
+ * PaginateApartmentsFilterSchema
  */
-export type PaginateApartmentProspectsFilterSchema = {
+export type PaginateApartmentsFilterSchema = {
     /**
      * Status
      */
@@ -266,13 +266,36 @@ export type PaginateApartmentProspectsFilterSchema = {
 };
 
 /**
- * ProspectsByProjectPath
+ * ApartmentsByProjectPath
  */
-export type ProspectsByProjectPath = {
+export type ApartmentsByProjectPath = {
     /**
      * Project Id
      */
     project_id: number;
+};
+
+/**
+ * ApartmentContactSchema
+ */
+export type ApartmentContactSchema = {
+    /**
+     * Id
+     */
+    id: number;
+    method: ContactMethod;
+    /**
+     * Value
+     */
+    value: string;
+    /**
+     * Label
+     */
+    label: string;
+    /**
+     * Order
+     */
+    order: number;
 };
 
 /**
@@ -298,9 +321,9 @@ export type ApartmentImageSchema = {
 };
 
 /**
- * ApartmentProspectSchema
+ * ApartmentSchema
  */
-export type ApartmentProspectSchema = {
+export type ApartmentSchema = {
     /**
      * Id
      */
@@ -313,7 +336,7 @@ export type ApartmentProspectSchema = {
      * Title
      */
     title: string;
-    status: ProspectStatus;
+    status: ApartmentStatus;
     /**
      * Town
      */
@@ -385,8 +408,13 @@ export type ApartmentProspectSchema = {
     /**
      * Contacts
      */
-    contacts: Array<ProspectContactSchema>;
+    contacts: Array<ApartmentContactSchema>;
 };
+
+/**
+ * ApartmentStatus
+ */
+export type ApartmentStatus = 'saw' | 'contacted' | 'waiting_for_invitation' | 'saw_waiting_for_them' | 'need_to_decide' | 'declined' | 'accepted' | 'signed';
 
 /**
  * ContactMethod
@@ -394,9 +422,9 @@ export type ApartmentProspectSchema = {
 export type ContactMethod = 'facebook' | 'whatsapp' | 'phone' | 'email' | 'agency' | 'other';
 
 /**
- * PaginationOutput[ApartmentProspectSchema]
+ * PaginationOutput[ApartmentSchema]
  */
-export type PaginationOutputApartmentProspectSchema = {
+export type PaginationOutputApartmentSchema = {
     /**
      * Total Amount
      */
@@ -416,46 +444,37 @@ export type PaginationOutputApartmentProspectSchema = {
     /**
      * Data
      */
-    data: Array<ApartmentProspectSchema>;
+    data: Array<ApartmentSchema>;
 };
 
 /**
- * ProspectContactSchema
+ * ApartmentContactInputSchema
  */
-export type ProspectContactSchema = {
-    /**
-     * Id
-     */
-    id: number;
-    method: ContactMethod;
+export type ApartmentContactInputSchema = {
+    method?: ContactMethod;
     /**
      * Value
      */
-    value: string;
+    value?: string;
     /**
      * Label
      */
-    label: string;
+    label?: string;
     /**
      * Order
      */
-    order: number;
+    order?: number;
 };
 
 /**
- * ProspectStatus
+ * CreateApartmentSchema
  */
-export type ProspectStatus = 'saw' | 'contacted' | 'waiting_for_invitation' | 'saw_waiting_for_them' | 'need_to_decide' | 'declined' | 'accepted' | 'signed';
-
-/**
- * CreateApartmentProspectSchema
- */
-export type CreateApartmentProspectSchema = {
+export type CreateApartmentSchema = {
     /**
      * Title
      */
     title?: string | null;
-    status?: ProspectStatus | null;
+    status?: ApartmentStatus | null;
     /**
      * Town
      */
@@ -519,37 +538,18 @@ export type CreateApartmentProspectSchema = {
     /**
      * Contacts
      */
-    contacts?: Array<ProspectContactInputSchema>;
+    contacts?: Array<ApartmentContactInputSchema>;
 };
 
 /**
- * ProspectContactInputSchema
+ * UpdateApartmentSchema
  */
-export type ProspectContactInputSchema = {
-    method?: ContactMethod;
-    /**
-     * Value
-     */
-    value?: string;
-    /**
-     * Label
-     */
-    label?: string;
-    /**
-     * Order
-     */
-    order?: number;
-};
-
-/**
- * UpdateApartmentProspectSchema
- */
-export type UpdateApartmentProspectSchema = {
+export type UpdateApartmentSchema = {
     /**
      * Title
      */
     title?: string | null;
-    status?: ProspectStatus | null;
+    status?: ApartmentStatus | null;
     /**
      * Town
      */
@@ -609,10 +609,10 @@ export type UpdateApartmentProspectSchema = {
     /**
      * Contacts
      */
-    contacts?: Array<ProspectContactInputSchema> | null;
+    contacts?: Array<ApartmentContactInputSchema> | null;
 };
 
-export type PaginateRentalProjectsViewData = {
+export type PaginateHousingProjectsViewData = {
     body?: never;
     path?: never;
     query?: {
@@ -636,32 +636,32 @@ export type PaginateRentalProjectsViewData = {
     url: '/api/apartment-hunt/projects/';
 };
 
-export type PaginateRentalProjectsViewResponses = {
+export type PaginateHousingProjectsViewResponses = {
     /**
      * OK
      */
-    200: PaginationOutputRentalProjectSchema;
+    200: PaginationOutputHousingProjectSchema;
 };
 
-export type PaginateRentalProjectsViewResponse = PaginateRentalProjectsViewResponses[keyof PaginateRentalProjectsViewResponses];
+export type PaginateHousingProjectsViewResponse = PaginateHousingProjectsViewResponses[keyof PaginateHousingProjectsViewResponses];
 
-export type CreateRentalProjectViewData = {
-    body: CreateRentalProjectSchema;
+export type CreateHousingProjectViewData = {
+    body: CreateHousingProjectSchema;
     path?: never;
     query?: never;
     url: '/api/apartment-hunt/projects/';
 };
 
-export type CreateRentalProjectViewResponses = {
+export type CreateHousingProjectViewResponses = {
     /**
      * OK
      */
-    200: RentalProjectSchema;
+    200: HousingProjectSchema;
 };
 
-export type CreateRentalProjectViewResponse = CreateRentalProjectViewResponses[keyof CreateRentalProjectViewResponses];
+export type CreateHousingProjectViewResponse = CreateHousingProjectViewResponses[keyof CreateHousingProjectViewResponses];
 
-export type DeleteRentalProjectViewData = {
+export type DeleteHousingProjectViewData = {
     body?: EmptySchema | null;
     path: {
         /**
@@ -673,14 +673,14 @@ export type DeleteRentalProjectViewData = {
     url: '/api/apartment-hunt/projects/{object_id}/';
 };
 
-export type DeleteRentalProjectViewResponses = {
+export type DeleteHousingProjectViewResponses = {
     /**
      * OK
      */
     200: unknown;
 };
 
-export type GetRentalProjectViewData = {
+export type GetHousingProjectViewData = {
     body?: never;
     path: {
         /**
@@ -692,17 +692,17 @@ export type GetRentalProjectViewData = {
     url: '/api/apartment-hunt/projects/{object_id}/';
 };
 
-export type GetRentalProjectViewResponses = {
+export type GetHousingProjectViewResponses = {
     /**
      * OK
      */
-    200: RentalProjectSchema;
+    200: HousingProjectSchema;
 };
 
-export type GetRentalProjectViewResponse = GetRentalProjectViewResponses[keyof GetRentalProjectViewResponses];
+export type GetHousingProjectViewResponse = GetHousingProjectViewResponses[keyof GetHousingProjectViewResponses];
 
-export type UpdateRentalProjectViewData = {
-    body: UpdateRentalProjectSchema;
+export type UpdateHousingProjectViewData = {
+    body: UpdateHousingProjectSchema;
     path: {
         /**
          * Object Id
@@ -713,17 +713,17 @@ export type UpdateRentalProjectViewData = {
     url: '/api/apartment-hunt/projects/{object_id}/';
 };
 
-export type UpdateRentalProjectViewResponses = {
+export type UpdateHousingProjectViewResponses = {
     /**
      * OK
      */
-    200: RentalProjectSchema;
+    200: HousingProjectSchema;
 };
 
-export type UpdateRentalProjectViewResponse = UpdateRentalProjectViewResponses[keyof UpdateRentalProjectViewResponses];
+export type UpdateHousingProjectViewResponse = UpdateHousingProjectViewResponses[keyof UpdateHousingProjectViewResponses];
 
-export type ShareRentalProjectViewData = {
-    body: ShareRentalProjectSchema;
+export type ShareHousingProjectViewData = {
+    body: ShareHousingProjectSchema;
     path: {
         /**
          * Object Id
@@ -734,17 +734,17 @@ export type ShareRentalProjectViewData = {
     url: '/api/apartment-hunt/projects/{object_id}/share/';
 };
 
-export type ShareRentalProjectViewResponses = {
+export type ShareHousingProjectViewResponses = {
     /**
      * OK
      */
-    200: RentalProjectSchema;
+    200: HousingProjectSchema;
 };
 
-export type ShareRentalProjectViewResponse = ShareRentalProjectViewResponses[keyof ShareRentalProjectViewResponses];
+export type ShareHousingProjectViewResponse = ShareHousingProjectViewResponses[keyof ShareHousingProjectViewResponses];
 
-export type UnshareRentalProjectViewData = {
-    body: UnshareRentalProjectSchema;
+export type UnshareHousingProjectViewData = {
+    body: UnshareHousingProjectSchema;
     path: {
         /**
          * Object Id
@@ -755,14 +755,14 @@ export type UnshareRentalProjectViewData = {
     url: '/api/apartment-hunt/projects/{object_id}/unshare/';
 };
 
-export type UnshareRentalProjectViewResponses = {
+export type UnshareHousingProjectViewResponses = {
     /**
      * OK
      */
-    200: RentalProjectSchema;
+    200: HousingProjectSchema;
 };
 
-export type UnshareRentalProjectViewResponse = UnshareRentalProjectViewResponses[keyof UnshareRentalProjectViewResponses];
+export type UnshareHousingProjectViewResponse = UnshareHousingProjectViewResponses[keyof UnshareHousingProjectViewResponses];
 
 export type ListProjectMembersViewData = {
     body?: never;
@@ -785,7 +785,7 @@ export type ListProjectMembersViewResponses = {
 
 export type ListProjectMembersViewResponse = ListProjectMembersViewResponses[keyof ListProjectMembersViewResponses];
 
-export type FinishRentalProjectViewData = {
+export type FinishHousingProjectViewData = {
     body: EmptySchema;
     path: {
         /**
@@ -797,16 +797,16 @@ export type FinishRentalProjectViewData = {
     url: '/api/apartment-hunt/projects/{object_id}/finish/';
 };
 
-export type FinishRentalProjectViewResponses = {
+export type FinishHousingProjectViewResponses = {
     /**
      * OK
      */
-    200: RentalProjectSchema;
+    200: HousingProjectSchema;
 };
 
-export type FinishRentalProjectViewResponse = FinishRentalProjectViewResponses[keyof FinishRentalProjectViewResponses];
+export type FinishHousingProjectViewResponse = FinishHousingProjectViewResponses[keyof FinishHousingProjectViewResponses];
 
-export type ReopenRentalProjectViewData = {
+export type ReopenHousingProjectViewData = {
     body: EmptySchema;
     path: {
         /**
@@ -818,16 +818,16 @@ export type ReopenRentalProjectViewData = {
     url: '/api/apartment-hunt/projects/{object_id}/reopen/';
 };
 
-export type ReopenRentalProjectViewResponses = {
+export type ReopenHousingProjectViewResponses = {
     /**
      * OK
      */
-    200: RentalProjectSchema;
+    200: HousingProjectSchema;
 };
 
-export type ReopenRentalProjectViewResponse = ReopenRentalProjectViewResponses[keyof ReopenRentalProjectViewResponses];
+export type ReopenHousingProjectViewResponse = ReopenHousingProjectViewResponses[keyof ReopenHousingProjectViewResponses];
 
-export type PaginateApartmentProspectsViewData = {
+export type PaginateApartmentsViewData = {
     body?: never;
     path: {
         /**
@@ -860,32 +860,32 @@ export type PaginateApartmentProspectsViewData = {
     url: '/api/apartment-hunt/projects/{project_id}/prospects/';
 };
 
-export type PaginateApartmentProspectsViewResponses = {
+export type PaginateApartmentsViewResponses = {
     /**
      * OK
      */
-    200: PaginationOutputApartmentProspectSchema;
+    200: PaginationOutputApartmentSchema;
 };
 
-export type PaginateApartmentProspectsViewResponse = PaginateApartmentProspectsViewResponses[keyof PaginateApartmentProspectsViewResponses];
+export type PaginateApartmentsViewResponse = PaginateApartmentsViewResponses[keyof PaginateApartmentsViewResponses];
 
-export type CreateApartmentProspectViewData = {
-    body: CreateApartmentProspectSchema;
+export type CreateApartmentViewData = {
+    body: CreateApartmentSchema;
     path?: never;
     query?: never;
     url: '/api/apartment-hunt/prospects/';
 };
 
-export type CreateApartmentProspectViewResponses = {
+export type CreateApartmentViewResponses = {
     /**
      * OK
      */
-    200: ApartmentProspectSchema;
+    200: ApartmentSchema;
 };
 
-export type CreateApartmentProspectViewResponse = CreateApartmentProspectViewResponses[keyof CreateApartmentProspectViewResponses];
+export type CreateApartmentViewResponse = CreateApartmentViewResponses[keyof CreateApartmentViewResponses];
 
-export type DeleteApartmentProspectViewData = {
+export type DeleteApartmentViewData = {
     body?: EmptySchema | null;
     path: {
         /**
@@ -897,14 +897,14 @@ export type DeleteApartmentProspectViewData = {
     url: '/api/apartment-hunt/prospects/{object_id}/';
 };
 
-export type DeleteApartmentProspectViewResponses = {
+export type DeleteApartmentViewResponses = {
     /**
      * OK
      */
     200: unknown;
 };
 
-export type GetApartmentProspectViewData = {
+export type GetApartmentViewData = {
     body?: never;
     path: {
         /**
@@ -916,17 +916,17 @@ export type GetApartmentProspectViewData = {
     url: '/api/apartment-hunt/prospects/{object_id}/';
 };
 
-export type GetApartmentProspectViewResponses = {
+export type GetApartmentViewResponses = {
     /**
      * OK
      */
-    200: ApartmentProspectSchema;
+    200: ApartmentSchema;
 };
 
-export type GetApartmentProspectViewResponse = GetApartmentProspectViewResponses[keyof GetApartmentProspectViewResponses];
+export type GetApartmentViewResponse = GetApartmentViewResponses[keyof GetApartmentViewResponses];
 
-export type UpdateApartmentProspectViewData = {
-    body: UpdateApartmentProspectSchema;
+export type UpdateApartmentViewData = {
+    body: UpdateApartmentSchema;
     path: {
         /**
          * Object Id
@@ -937,16 +937,16 @@ export type UpdateApartmentProspectViewData = {
     url: '/api/apartment-hunt/prospects/{object_id}/';
 };
 
-export type UpdateApartmentProspectViewResponses = {
+export type UpdateApartmentViewResponses = {
     /**
      * OK
      */
-    200: ApartmentProspectSchema;
+    200: ApartmentSchema;
 };
 
-export type UpdateApartmentProspectViewResponse = UpdateApartmentProspectViewResponses[keyof UpdateApartmentProspectViewResponses];
+export type UpdateApartmentViewResponse = UpdateApartmentViewResponses[keyof UpdateApartmentViewResponses];
 
-export type UploadApartmentProspectImageViewData = {
+export type UploadApartmentImageViewData = {
     /**
      * FileParams
      */
@@ -966,14 +966,14 @@ export type UploadApartmentProspectImageViewData = {
     url: '/api/apartment-hunt/prospects/{object_id}/upload-image/';
 };
 
-export type UploadApartmentProspectImageViewResponses = {
+export type UploadApartmentImageViewResponses = {
     /**
      * OK
      */
-    200: ApartmentProspectSchema;
+    200: ApartmentSchema;
 };
 
-export type UploadApartmentProspectImageViewResponse = UploadApartmentProspectImageViewResponses[keyof UploadApartmentProspectImageViewResponses];
+export type UploadApartmentImageViewResponse = UploadApartmentImageViewResponses[keyof UploadApartmentImageViewResponses];
 
 export type DeleteApartmentImageViewData = {
     body?: EmptySchema | null;

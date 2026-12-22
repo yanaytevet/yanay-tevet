@@ -7,8 +7,8 @@ import {featherArrowLeft} from '@ng-icons/feather-icons';
 import {
   createRentersProjectView,
   Currency,
-  getRentalProjectView,
-  updateRentalProjectView,
+  getHousingProjectView,
+  updateHousingProjectView,
 } from '../../../generated-files/api/renters-crm';
 import {DialogService} from '../../common/dialogs/dialogs.service';
 import {RoutingService} from '../../shared/services/routing.service';
@@ -71,7 +71,7 @@ export class RentersProjectFormComponent {
     this.isLoading.set(true);
     this.loadError.set(false);
     try {
-      const res = await getRentalProjectView({path: {object_id: id}});
+      const res = await getHousingProjectView({path: {object_id: id}});
       this.nameCtrl.setValue(res.data.name);
       this.descriptionCtrl.setValue(res.data.description);
       this.currencyCtrl.setValue(res.data.currency);
@@ -98,7 +98,7 @@ export class RentersProjectFormComponent {
       };
       const id = this.projectId();
       if (id !== null) {
-        await updateRentalProjectView({body, path: {object_id: id}});
+        await updateHousingProjectView({body, path: {object_id: id}});
         await this.routingService.navigateToRentersCrmProject(id);
       } else {
         const res = await createRentersProjectView({body});

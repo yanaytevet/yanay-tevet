@@ -22,9 +22,9 @@ export type EmptySchema = {
 };
 
 /**
- * SpecialDateCalendarJoinPreviewSchema
+ * CalendarJoinPreviewSchema
  */
-export type SpecialDateCalendarJoinPreviewSchema = {
+export type CalendarJoinPreviewSchema = {
     /**
      * Calendar Name
      */
@@ -43,7 +43,7 @@ export type SpecialDateCalendarJoinPreviewSchema = {
     event_count: number;
 };
 
-export type GetSpecialDateCalendarJoinPreviewViewData = {
+export type GetCalendarJoinPreviewViewData = {
     body?: never;
     path?: never;
     query: {
@@ -55,11 +55,11 @@ export type GetSpecialDateCalendarJoinPreviewViewData = {
     url: '/api/special-dates-public/join-preview/';
 };
 
-export type GetSpecialDateCalendarJoinPreviewViewResponses = {
+export type GetCalendarJoinPreviewViewResponses = {
     /**
      * OK
      */
-    200: SpecialDateCalendarJoinPreviewSchema;
+    200: CalendarJoinPreviewSchema;
 };
 
-export type GetSpecialDateCalendarJoinPreviewViewResponse = GetSpecialDateCalendarJoinPreviewViewResponses[keyof GetSpecialDateCalendarJoinPreviewViewResponses];
+export type GetCalendarJoinPreviewViewResponse = GetCalendarJoinPreviewViewResponses[keyof GetCalendarJoinPreviewViewResponses];

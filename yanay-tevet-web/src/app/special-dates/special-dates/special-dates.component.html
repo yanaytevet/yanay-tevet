@@ -6,7 +6,7 @@
             <ng-icon [svg]="featherUsers"/>
             <span class="hidden sm:inline">{{ shareButtonLabel() }}</span>
         </button>
-        <button type="button" class="btn btn-primary" [disabled]="calendars().length === 0" (click)="addSpecialDate()">
+        <button type="button" class="btn btn-primary" [disabled]="calendars().length === 0" (click)="addEvent()">
             <ng-icon [svg]="featherPlus"/>
             {{ t().page.newEvent }}
         </button>
@@ -52,7 +52,7 @@
                 } @else if (upcomingRows().length === 0) {
                     @if (totalEventCount() === 0) {
                         <app-empty-state [title]="t().page.noEventsYet" [text]="t().page.emptyIntro">
-                            <button type="button" class="btn btn-primary" (click)="addSpecialDate()">
+                            <button type="button" class="btn btn-primary" (click)="addEvent()">
                                 <ng-icon [svg]="featherPlus"/>
                                 {{ t().page.addFirstEvent }}
                             </button>
@@ -84,7 +84,7 @@
                                             </div>
                                         </div>
                                         <button type="button" class="icon-btn" [attr.aria-label]="t().edit" [title]="t().edit"
-                                                (click)="editSpecialDate(row.specialDate)">
+                                                (click)="editEvent(row.event)">
                                             <ng-icon [svg]="featherEdit"/>
                                         </button>
                                     </div>
@@ -122,7 +122,7 @@
                                         </div>
                                     </div>
                                     <button type="button" class="icon-btn" [attr.aria-label]="t().edit" [title]="t().edit"
-                                            (click)="editSpecialDate(row.specialDate)">
+                                            (click)="editEvent(row.event)">
                                         <ng-icon [svg]="featherEdit"/>
                                     </button>
                                 </div>
@@ -176,7 +176,7 @@
                         <app-empty-state [title]="t().page.noMatches" [text]="t().page.noMatchesText"/>
                     } @else {
                         <app-empty-state [title]="t().page.noEventsYet" [text]="t().page.emptyIntro">
-                            <button type="button" class="btn btn-primary" (click)="addSpecialDate()">
+                            <button type="button" class="btn btn-primary" (click)="addEvent()">
                                 <ng-icon [svg]="featherPlus"/>
                                 {{ t().page.addFirstEvent }}
                             </button>
@@ -184,7 +184,7 @@
                     }
                 } @else {
                     <div class="card divide-y divide-line-subtle {{ isLoadingAll() ? 'opacity-60' : '' }}">
-                        @for (row of allRows(); track row.specialDate.id) {
+                        @for (row of allRows(); track row.event.id) {
                             <div class="p-3 sm:p-4 flex items-center gap-3">
                                 <div class="text-title shrink-0 {{ row.hasReminders ? '' : 'opacity-50' }}">{{ row.emoji }}</div>
                                 <div class="flex-1 min-w-0">
@@ -217,11 +217,11 @@
                                 </div>
                                 <div class="flex items-center gap-1 shrink-0">
                                     <button type="button" class="icon-btn" [attr.aria-label]="t().edit" [title]="t().edit"
-                                            (click)="editSpecialDate(row.specialDate)">
+                                            (click)="editEvent(row.event)">
                                         <ng-icon [svg]="featherEdit"/>
                                     </button>
                                     <button type="button" class="icon-btn icon-btn-danger" [attr.aria-label]="t().delete" [title]="t().delete"
-                                            (click)="deleteSpecialDate(row.specialDate)">
+                                            (click)="deleteEvent(row.event)">
                                         <ng-icon [svg]="featherTrash2"/>
                                     </button>
                                 </div>

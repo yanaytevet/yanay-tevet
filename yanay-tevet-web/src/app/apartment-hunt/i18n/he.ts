@@ -11,7 +11,7 @@ export const he: ApartmentHuntStrings = {
     active: 'פעיל',
     finished: 'הסתיים',
   },
-  prospectStatuses: {
+  apartmentStatuses: {
     saw: 'ראינו',
     contacted: 'יצרנו קשר',
     waiting_for_invitation: 'מחכים לתיאום',
@@ -125,7 +125,7 @@ export const he: ApartmentHuntStrings = {
     listing: 'מודעה',
     contactMethod: '{method}:',
   },
-  prospectForm: {
+  apartmentForm: {
     newTitle: 'דירה חדשה',
     editTitle: 'עריכת דירה',
     subtitle: 'רשמו את הפרטים ואיפה הדירה הזו עומדת.',

@@ -1,6 +1,6 @@
 from apartment_hunt.enums.project_role import ProjectRole
 from apartment_hunt.models.project_membership import ProjectMembership
-from apartment_hunt.models.rental_project import RentalProject
+from apartment_hunt.models.housing_project import HousingProject
 from common.simple_api.enums.status_code import StatusCode
 from common.simple_api.exceptions.rest_api_exception import RestAPIException
 from common.simple_api.permissions_checkers.permissions_checker import PermissionsChecker
@@ -8,7 +8,7 @@ from users.models import User
 
 
 class ProjectMemberPermissionChecker(PermissionsChecker):
-    def __init__(self, project: RentalProject, require_owner: bool = False) -> None:
+    def __init__(self, project: HousingProject, require_owner: bool = False) -> None:
         self.project = project
         self.require_owner = require_owner
 

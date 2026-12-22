@@ -1,4 +1,4 @@
-import {ContactMethod, Currency, ProjectStatus, ProspectStatus} from '../../../generated-files/api/apartment-hunt';
+import {ContactMethod, Currency, ProjectStatus, ApartmentStatus} from '../../../generated-files/api/apartment-hunt';
 import {PluralForms} from '../../shared/i18n/strings';
 
 // Strings for Apartment Hunt. This file is the contract: every other language's file is typed against it.
@@ -14,7 +14,7 @@ const projectStatuses: Record<ProjectStatus, string> = {
   finished: 'Finished',
 };
 
-const prospectStatuses: Record<ProspectStatus, string> = {
+const apartmentStatuses: Record<ApartmentStatus, string> = {
   saw: 'Saw',
   contacted: 'Contacted',
   waiting_for_invitation: 'Waiting for invitation',
@@ -39,7 +39,7 @@ const members: PluralForms = {one: '{count} member', other: '{count} members'};
 export const en = {
   currencies,
   projectStatuses,
-  prospectStatuses,
+  apartmentStatuses,
   contactMethods,
   common: {
     back: 'Back',
@@ -137,7 +137,7 @@ export const en = {
     listing: 'Listing',
     contactMethod: '{method}:',
   },
-  prospectForm: {
+  apartmentForm: {
     newTitle: 'New apartment',
     editTitle: 'Edit apartment',
     subtitle: 'Track the details and where this apartment stands.',

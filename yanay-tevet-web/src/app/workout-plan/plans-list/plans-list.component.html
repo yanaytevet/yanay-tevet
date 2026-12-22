@@ -40,15 +40,15 @@
             }
         </div>
 
-        @if (sessions().length > 0) {
+        @if (workouts().length > 0) {
             <div class="eyebrow mb-2">{{ i18n.t().history }}</div>
             <div class="card divide-y divide-line-subtle">
-                @for (session of sessions(); track session.id) {
-                    <a [routerLink]="sessionUrls()[session.id]"
+                @for (workout of workouts(); track workout.id) {
+                    <a [routerLink]="workoutUrls()[workout.id]"
                        class="flex items-center gap-3 p-4 hover:bg-layer-overlay first:rounded-t-xl last:rounded-b-xl">
-                        <span class="text-meta text-writing-minor tabular-nums w-24 shrink-0">{{ sessionDates()[session.id] }}</span>
-                        <span class="text-ui text-writing truncate flex-1"><bdi>{{ session.day_name || session.plan_name || i18n.t().freeWorkout }}</bdi></span>
-                        <span class="text-caption text-writing-minor shrink-0">{{ sessionSetCounts()[session.id] }}</span>
+                        <span class="text-meta text-writing-minor tabular-nums w-24 shrink-0">{{ workoutDates()[workout.id] }}</span>
+                        <span class="text-ui text-writing truncate flex-1"><bdi>{{ workout.day_name || workout.plan_name || i18n.t().freeWorkout }}</bdi></span>
+                        <span class="text-caption text-writing-minor shrink-0">{{ workoutSetCounts()[workout.id] }}</span>
                     </a>
                 }
             </div>

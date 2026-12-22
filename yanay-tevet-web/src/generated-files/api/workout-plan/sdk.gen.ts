@@ -2,7 +2,7 @@
 
 import type { Client, Options as Options2, TDataShape } from './client';
 import { client } from './client.gen';
-import type { CreateExerciseViewData, CreateExerciseViewResponses, CreatePlanDayViewData, CreatePlanDayViewResponses, CreatePlanExerciseViewData, CreatePlanExerciseViewResponses, CreateWorkoutPlanViewData, CreateWorkoutPlanViewResponses, DeleteExerciseViewData, DeleteExerciseViewResponses, DeletePlanDayViewData, DeletePlanDayViewResponses, DeletePlanExerciseViewData, DeletePlanExerciseViewResponses, DeleteSetLogViewData, DeleteSetLogViewResponses, DeleteWorkoutPlanViewData, DeleteWorkoutPlanViewResponses, DeleteWorkoutSessionViewData, DeleteWorkoutSessionViewResponses, GetExerciseProgressViewData, GetExerciseProgressViewResponses, GetProgressSummaryViewData, GetProgressSummaryViewResponses, GetWorkoutPlanViewData, GetWorkoutPlanViewResponses, GetWorkoutSessionViewData, GetWorkoutSessionViewResponses, ListExercisesViewData, ListExercisesViewResponses, ListWorkoutPlanMembersViewData, ListWorkoutPlanMembersViewResponses, LogSetViewData, LogSetViewResponses, PaginateWorkoutPlansViewData, PaginateWorkoutPlansViewResponses, PaginateWorkoutSessionsViewData, PaginateWorkoutSessionsViewResponses, ReorderPlanDaysViewData, ReorderPlanDaysViewResponses, ReorderPlanExercisesViewData, ReorderPlanExercisesViewResponses, ShareWorkoutPlanViewData, ShareWorkoutPlanViewResponses, StartWorkoutSessionViewData, StartWorkoutSessionViewResponses, UnshareWorkoutPlanViewData, UnshareWorkoutPlanViewResponses, UpdateExerciseViewData, UpdateExerciseViewResponses, UpdatePlanDayViewData, UpdatePlanDayViewResponses, UpdatePlanExerciseViewData, UpdatePlanExerciseViewResponses, UpdateSetLogViewData, UpdateSetLogViewResponses, UpdateWorkoutPlanViewData, UpdateWorkoutPlanViewResponses, UpdateWorkoutSessionViewData, UpdateWorkoutSessionViewResponses } from './types.gen';
+import type { CreateExerciseViewData, CreateExerciseViewResponses, CreatePlanDayViewData, CreatePlanDayViewResponses, CreatePlanExerciseViewData, CreatePlanExerciseViewResponses, CreateWorkoutPlanViewData, CreateWorkoutPlanViewResponses, DeleteExerciseViewData, DeleteExerciseViewResponses, DeletePlanDayViewData, DeletePlanDayViewResponses, DeletePlanExerciseViewData, DeletePlanExerciseViewResponses, DeleteSetLogViewData, DeleteSetLogViewResponses, DeleteWorkoutPlanViewData, DeleteWorkoutPlanViewResponses, DeleteWorkoutViewData, DeleteWorkoutViewResponses, GetExerciseProgressViewData, GetExerciseProgressViewResponses, GetProgressSummaryViewData, GetProgressSummaryViewResponses, GetWorkoutPlanViewData, GetWorkoutPlanViewResponses, GetWorkoutViewData, GetWorkoutViewResponses, ListExercisesViewData, ListExercisesViewResponses, ListWorkoutPlanMembersViewData, ListWorkoutPlanMembersViewResponses, LogSetViewData, LogSetViewResponses, PaginateWorkoutPlansViewData, PaginateWorkoutPlansViewResponses, PaginateWorkoutsViewData, PaginateWorkoutsViewResponses, ReorderPlanDaysViewData, ReorderPlanDaysViewResponses, ReorderPlanExercisesViewData, ReorderPlanExercisesViewResponses, ShareWorkoutPlanViewData, ShareWorkoutPlanViewResponses, StartWorkoutViewData, StartWorkoutViewResponses, UnshareWorkoutPlanViewData, UnshareWorkoutPlanViewResponses, UpdateExerciseViewData, UpdateExerciseViewResponses, UpdatePlanDayViewData, UpdatePlanDayViewResponses, UpdatePlanExerciseViewData, UpdatePlanExerciseViewResponses, UpdateSetLogViewData, UpdateSetLogViewResponses, UpdateWorkoutPlanViewData, UpdateWorkoutPlanViewResponses, UpdateWorkoutViewData, UpdateWorkoutViewResponses } from './types.gen';
 
 export type Options<TData extends TDataShape = TDataShape, ThrowOnError extends boolean = boolean> = Options2<TData, ThrowOnError> & {
     /**
@@ -261,7 +261,7 @@ export const updatePlanExerciseView = <ThrowOnError extends boolean = false>(opt
 /**
  * Pagination
  */
-export const paginateWorkoutSessionsView = <ThrowOnError extends boolean = false>(options?: Options<PaginateWorkoutSessionsViewData, ThrowOnError>) => (options?.client ?? client).get<PaginateWorkoutSessionsViewResponses, unknown, ThrowOnError>({
+export const paginateWorkoutsView = <ThrowOnError extends boolean = false>(options?: Options<PaginateWorkoutsViewData, ThrowOnError>) => (options?.client ?? client).get<PaginateWorkoutsViewResponses, unknown, ThrowOnError>({
     responseType: 'json',
     url: '/api/workout-plan/sessions/',
     ...options
@@ -270,7 +270,7 @@ export const paginateWorkoutSessionsView = <ThrowOnError extends boolean = false
 /**
  * Post
  */
-export const startWorkoutSessionView = <ThrowOnError extends boolean = false>(options: Options<StartWorkoutSessionViewData, ThrowOnError>) => (options.client ?? client).post<StartWorkoutSessionViewResponses, unknown, ThrowOnError>({
+export const startWorkoutView = <ThrowOnError extends boolean = false>(options: Options<StartWorkoutViewData, ThrowOnError>) => (options.client ?? client).post<StartWorkoutViewResponses, unknown, ThrowOnError>({
     responseType: 'json',
     url: '/api/workout-plan/sessions/',
     ...options,
@@ -283,7 +283,7 @@ export const startWorkoutSessionView = <ThrowOnError extends boolean = false>(op
 /**
  * Delete
  */
-export const deleteWorkoutSessionView = <ThrowOnError extends boolean = false>(options: Options<DeleteWorkoutSessionViewData, ThrowOnError>) => (options.client ?? client).delete<DeleteWorkoutSessionViewResponses, unknown, ThrowOnError>({
+export const deleteWorkoutView = <ThrowOnError extends boolean = false>(options: Options<DeleteWorkoutViewData, ThrowOnError>) => (options.client ?? client).delete<DeleteWorkoutViewResponses, unknown, ThrowOnError>({
     url: '/api/workout-plan/sessions/{object_id}/',
     ...options,
     headers: {
@@ -295,7 +295,7 @@ export const deleteWorkoutSessionView = <ThrowOnError extends boolean = false>(o
 /**
  * Get
  */
-export const getWorkoutSessionView = <ThrowOnError extends boolean = false>(options: Options<GetWorkoutSessionViewData, ThrowOnError>) => (options.client ?? client).get<GetWorkoutSessionViewResponses, unknown, ThrowOnError>({
+export const getWorkoutView = <ThrowOnError extends boolean = false>(options: Options<GetWorkoutViewData, ThrowOnError>) => (options.client ?? client).get<GetWorkoutViewResponses, unknown, ThrowOnError>({
     responseType: 'json',
     url: '/api/workout-plan/sessions/{object_id}/',
     ...options
@@ -304,7 +304,7 @@ export const getWorkoutSessionView = <ThrowOnError extends boolean = false>(opti
 /**
  * Patch
  */
-export const updateWorkoutSessionView = <ThrowOnError extends boolean = false>(options: Options<UpdateWorkoutSessionViewData, ThrowOnError>) => (options.client ?? client).patch<UpdateWorkoutSessionViewResponses, unknown, ThrowOnError>({
+export const updateWorkoutView = <ThrowOnError extends boolean = false>(options: Options<UpdateWorkoutViewData, ThrowOnError>) => (options.client ?? client).patch<UpdateWorkoutViewResponses, unknown, ThrowOnError>({
     responseType: 'json',
     url: '/api/workout-plan/sessions/{object_id}/',
     ...options,

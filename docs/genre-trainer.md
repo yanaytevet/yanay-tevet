@@ -30,10 +30,10 @@ Tone.js, and the user guesses the genre (Hard) or the family (Easy). Nothing is 
   and jungle keep the snare on 2 and 4, and so on. A pattern that breaks one of these teaches the ear the
   wrong cue, so a new pool entry has to pass them.
 - Genre ids outlive their meaning: `hightek` is hi-tech psytrance, `psy_bass` is halftime psybass bass
-  music, and `psytrance` is the plain style beside `full_on` (squelches and zaps, no big tune). The
+  music, and `psytrance` is the plain genre beside `full_on` (squelches and zaps, no big tune). The
   frontend's labels (`shared/string-display/genre-type-display.ts`) say what they are now, along with
   the families.
-- The style list, the tempo ranges and what each style should sound like follow the user's Psy Style
+- The genre list, the tempo ranges and what each genre should sound like follow the user's Psy Style
   Key (a Claude artifact) and the `what-am-i-hearing` skill. Several generators share pools on purpose:
   forest uses the forest pools in `dark_psy_generator.py`, full-on and twilight use psytrance's kicks
   and hats, Zenonesque uses progressive's drums, psytech uses techno's hats and stabs, psycore uses
@@ -75,7 +75,7 @@ enough to steer by, and it is the only ear in the loop, so measure before and af
   comparison. `genre_trainer_stats_version` resets stats for genres whose meaning changed.
 - On a miss the reveal explains it (in easy mode, against the guessed family's genre closest in
   tempo): a verdict (same family and overlapping tempo = Very close, one of them = Close), the style
-  key's question where the two styles part with the answer that leads to each, and the traits side by
+  key's question where the two genres part with the answer that leads to each, and the traits side by
   side. The key is `genre-key.ts`: a tree of questions whose answers lead to another question or a
   genre; its text is `GENRE_STRINGS.key.nodes`, answers in the same order as the targets. A new genre
   has to be added to the tree, or its misses fall back to the old computed line (the trait that tells

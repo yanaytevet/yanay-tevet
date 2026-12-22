@@ -2,7 +2,7 @@
 
 import type { Client, Options as Options2, TDataShape } from './client';
 import { client } from './client.gen';
-import type { CreateRenterProspectViewData, CreateRenterProspectViewResponses, CreateRentersProjectViewData, CreateRentersProjectViewResponses, DeleteRentalProjectViewData, DeleteRentalProjectViewResponses, DeleteRenterProspectViewData, DeleteRenterProspectViewResponses, FinishRentalProjectViewData, FinishRentalProjectViewResponses, GetRentalProjectViewData, GetRentalProjectViewResponses, GetRenterProspectViewData, GetRenterProspectViewResponses, ListProjectMembersViewData, ListProjectMembersViewResponses, PaginateRenterProspectsViewData, PaginateRenterProspectsViewResponses, PaginateRentersProjectsViewData, PaginateRentersProjectsViewResponses, ReopenRentalProjectViewData, ReopenRentalProjectViewResponses, ShareRentalProjectViewData, ShareRentalProjectViewResponses, UnshareRentalProjectViewData, UnshareRentalProjectViewResponses, UpdateRentalProjectViewData, UpdateRentalProjectViewResponses, UpdateRenterProspectViewData, UpdateRenterProspectViewResponses } from './types.gen';
+import type { CreateRentersProjectViewData, CreateRentersProjectViewResponses, CreateRenterViewData, CreateRenterViewResponses, DeleteHousingProjectViewData, DeleteHousingProjectViewResponses, DeleteRenterViewData, DeleteRenterViewResponses, FinishHousingProjectViewData, FinishHousingProjectViewResponses, GetHousingProjectViewData, GetHousingProjectViewResponses, GetRenterViewData, GetRenterViewResponses, ListProjectMembersViewData, ListProjectMembersViewResponses, PaginateRentersProjectsViewData, PaginateRentersProjectsViewResponses, PaginateRentersViewData, PaginateRentersViewResponses, ReopenHousingProjectViewData, ReopenHousingProjectViewResponses, ShareHousingProjectViewData, ShareHousingProjectViewResponses, UnshareHousingProjectViewData, UnshareHousingProjectViewResponses, UpdateHousingProjectViewData, UpdateHousingProjectViewResponses, UpdateRenterViewData, UpdateRenterViewResponses } from './types.gen';
 
 export type Options<TData extends TDataShape = TDataShape, ThrowOnError extends boolean = boolean> = Options2<TData, ThrowOnError> & {
     /**
@@ -43,7 +43,7 @@ export const createRentersProjectView = <ThrowOnError extends boolean = false>(o
 /**
  * Delete
  */
-export const deleteRentalProjectView = <ThrowOnError extends boolean = false>(options: Options<DeleteRentalProjectViewData, ThrowOnError>) => (options.client ?? client).delete<DeleteRentalProjectViewResponses, unknown, ThrowOnError>({
+export const deleteHousingProjectView = <ThrowOnError extends boolean = false>(options: Options<DeleteHousingProjectViewData, ThrowOnError>) => (options.client ?? client).delete<DeleteHousingProjectViewResponses, unknown, ThrowOnError>({
     url: '/api/renters-crm/projects/{object_id}/',
     ...options,
     headers: {
@@ -55,7 +55,7 @@ export const deleteRentalProjectView = <ThrowOnError extends boolean = false>(op
 /**
  * Get
  */
-export const getRentalProjectView = <ThrowOnError extends boolean = false>(options: Options<GetRentalProjectViewData, ThrowOnError>) => (options.client ?? client).get<GetRentalProjectViewResponses, unknown, ThrowOnError>({
+export const getHousingProjectView = <ThrowOnError extends boolean = false>(options: Options<GetHousingProjectViewData, ThrowOnError>) => (options.client ?? client).get<GetHousingProjectViewResponses, unknown, ThrowOnError>({
     responseType: 'json',
     url: '/api/renters-crm/projects/{object_id}/',
     ...options
@@ -64,7 +64,7 @@ export const getRentalProjectView = <ThrowOnError extends boolean = false>(optio
 /**
  * Patch
  */
-export const updateRentalProjectView = <ThrowOnError extends boolean = false>(options: Options<UpdateRentalProjectViewData, ThrowOnError>) => (options.client ?? client).patch<UpdateRentalProjectViewResponses, unknown, ThrowOnError>({
+export const updateHousingProjectView = <ThrowOnError extends boolean = false>(options: Options<UpdateHousingProjectViewData, ThrowOnError>) => (options.client ?? client).patch<UpdateHousingProjectViewResponses, unknown, ThrowOnError>({
     responseType: 'json',
     url: '/api/renters-crm/projects/{object_id}/',
     ...options,
@@ -77,7 +77,7 @@ export const updateRentalProjectView = <ThrowOnError extends boolean = false>(op
 /**
  * Post
  */
-export const shareRentalProjectView = <ThrowOnError extends boolean = false>(options: Options<ShareRentalProjectViewData, ThrowOnError>) => (options.client ?? client).post<ShareRentalProjectViewResponses, unknown, ThrowOnError>({
+export const shareHousingProjectView = <ThrowOnError extends boolean = false>(options: Options<ShareHousingProjectViewData, ThrowOnError>) => (options.client ?? client).post<ShareHousingProjectViewResponses, unknown, ThrowOnError>({
     responseType: 'json',
     url: '/api/renters-crm/projects/{object_id}/share/',
     ...options,
@@ -90,7 +90,7 @@ export const shareRentalProjectView = <ThrowOnError extends boolean = false>(opt
 /**
  * Post
  */
-export const unshareRentalProjectView = <ThrowOnError extends boolean = false>(options: Options<UnshareRentalProjectViewData, ThrowOnError>) => (options.client ?? client).post<UnshareRentalProjectViewResponses, unknown, ThrowOnError>({
+export const unshareHousingProjectView = <ThrowOnError extends boolean = false>(options: Options<UnshareHousingProjectViewData, ThrowOnError>) => (options.client ?? client).post<UnshareHousingProjectViewResponses, unknown, ThrowOnError>({
     responseType: 'json',
     url: '/api/renters-crm/projects/{object_id}/unshare/',
     ...options,
@@ -112,7 +112,7 @@ export const listProjectMembersView = <ThrowOnError extends boolean = false>(opt
 /**
  * Post
  */
-export const finishRentalProjectView = <ThrowOnError extends boolean = false>(options: Options<FinishRentalProjectViewData, ThrowOnError>) => (options.client ?? client).post<FinishRentalProjectViewResponses, unknown, ThrowOnError>({
+export const finishHousingProjectView = <ThrowOnError extends boolean = false>(options: Options<FinishHousingProjectViewData, ThrowOnError>) => (options.client ?? client).post<FinishHousingProjectViewResponses, unknown, ThrowOnError>({
     responseType: 'json',
     url: '/api/renters-crm/projects/{object_id}/finish/',
     ...options,
@@ -125,7 +125,7 @@ export const finishRentalProjectView = <ThrowOnError extends boolean = false>(op
 /**
  * Post
  */
-export const reopenRentalProjectView = <ThrowOnError extends boolean = false>(options: Options<ReopenRentalProjectViewData, ThrowOnError>) => (options.client ?? client).post<ReopenRentalProjectViewResponses, unknown, ThrowOnError>({
+export const reopenHousingProjectView = <ThrowOnError extends boolean = false>(options: Options<ReopenHousingProjectViewData, ThrowOnError>) => (options.client ?? client).post<ReopenHousingProjectViewResponses, unknown, ThrowOnError>({
     responseType: 'json',
     url: '/api/renters-crm/projects/{object_id}/reopen/',
     ...options,
@@ -138,7 +138,7 @@ export const reopenRentalProjectView = <ThrowOnError extends boolean = false>(op
 /**
  * Pagination
  */
-export const paginateRenterProspectsView = <ThrowOnError extends boolean = false>(options: Options<PaginateRenterProspectsViewData, ThrowOnError>) => (options.client ?? client).get<PaginateRenterProspectsViewResponses, unknown, ThrowOnError>({
+export const paginateRentersView = <ThrowOnError extends boolean = false>(options: Options<PaginateRentersViewData, ThrowOnError>) => (options.client ?? client).get<PaginateRentersViewResponses, unknown, ThrowOnError>({
     responseType: 'json',
     url: '/api/renters-crm/projects/{project_id}/renters/',
     ...options
@@ -147,7 +147,7 @@ export const paginateRenterProspectsView = <ThrowOnError extends boolean = false
 /**
  * Post
  */
-export const createRenterProspectView = <ThrowOnError extends boolean = false>(options: Options<CreateRenterProspectViewData, ThrowOnError>) => (options.client ?? client).post<CreateRenterProspectViewResponses, unknown, ThrowOnError>({
+export const createRenterView = <ThrowOnError extends boolean = false>(options: Options<CreateRenterViewData, ThrowOnError>) => (options.client ?? client).post<CreateRenterViewResponses, unknown, ThrowOnError>({
     responseType: 'json',
     url: '/api/renters-crm/renters/',
     ...options,
@@ -160,7 +160,7 @@ export const createRenterProspectView = <ThrowOnError extends boolean = false>(o
 /**
  * Delete
  */
-export const deleteRenterProspectView = <ThrowOnError extends boolean = false>(options: Options<DeleteRenterProspectViewData, ThrowOnError>) => (options.client ?? client).delete<DeleteRenterProspectViewResponses, unknown, ThrowOnError>({
+export const deleteRenterView = <ThrowOnError extends boolean = false>(options: Options<DeleteRenterViewData, ThrowOnError>) => (options.client ?? client).delete<DeleteRenterViewResponses, unknown, ThrowOnError>({
     url: '/api/renters-crm/renters/{object_id}/',
     ...options,
     headers: {
@@ -172,7 +172,7 @@ export const deleteRenterProspectView = <ThrowOnError extends boolean = false>(o
 /**
  * Get
  */
-export const getRenterProspectView = <ThrowOnError extends boolean = false>(options: Options<GetRenterProspectViewData, ThrowOnError>) => (options.client ?? client).get<GetRenterProspectViewResponses, unknown, ThrowOnError>({
+export const getRenterView = <ThrowOnError extends boolean = false>(options: Options<GetRenterViewData, ThrowOnError>) => (options.client ?? client).get<GetRenterViewResponses, unknown, ThrowOnError>({
     responseType: 'json',
     url: '/api/renters-crm/renters/{object_id}/',
     ...options
@@ -181,7 +181,7 @@ export const getRenterProspectView = <ThrowOnError extends boolean = false>(opti
 /**
  * Patch
  */
-export const updateRenterProspectView = <ThrowOnError extends boolean = false>(options: Options<UpdateRenterProspectViewData, ThrowOnError>) => (options.client ?? client).patch<UpdateRenterProspectViewResponses, unknown, ThrowOnError>({
+export const updateRenterView = <ThrowOnError extends boolean = false>(options: Options<UpdateRenterViewData, ThrowOnError>) => (options.client ?? client).patch<UpdateRenterViewResponses, unknown, ThrowOnError>({
     responseType: 'json',
     url: '/api/renters-crm/renters/{object_id}/',
     ...options,

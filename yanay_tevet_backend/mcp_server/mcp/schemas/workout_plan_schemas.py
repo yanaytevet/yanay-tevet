@@ -1,7 +1,7 @@
 from ninja import Schema
 
 from workout_plan.serializers.plan_serializers.plan_exercise_serializer import PlanExerciseTargetsSchema
-from workout_plan.serializers.session_serializers.workout_session_serializer import WorkoutSessionSchema
+from workout_plan.serializers.workout_serializers.workout_serializer import WorkoutSchema
 
 
 class WorkoutPlanExerciseInput(PlanExerciseTargetsSchema):
@@ -25,8 +25,8 @@ class WorkoutPlanExerciseChange(PlanExerciseTargetsSchema):
     plan_exercise_id: int
 
 
-class WorkoutSessionList(Schema):
-    sessions: list[WorkoutSessionSchema]
+class WorkoutList(Schema):
+    sessions: list[WorkoutSchema]
 
 
 class RemovedWorkoutPlanExercisesResult(Schema):

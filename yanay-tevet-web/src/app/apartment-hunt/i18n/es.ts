@@ -11,7 +11,7 @@ export const es: ApartmentHuntStrings = {
     active: 'Activo',
     finished: 'Terminado',
   },
-  prospectStatuses: {
+  apartmentStatuses: {
     saw: 'Visitada',
     contacted: 'Contactada',
     waiting_for_invitation: 'Esperando cita',
@@ -125,7 +125,7 @@ export const es: ApartmentHuntStrings = {
     listing: 'Anuncio',
     contactMethod: '{method}:',
   },
-  prospectForm: {
+  apartmentForm: {
     newTitle: 'Nueva vivienda',
     editTitle: 'Editar vivienda',
     subtitle: 'Anota los detalles y en qué punto está esta vivienda.',

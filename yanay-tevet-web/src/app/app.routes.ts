@@ -196,7 +196,7 @@ export const routes: Routes = [
             {
                 path: 'workout-plan/sessions/:id',
                 loadComponent: () =>
-                    import('./workout-plan/workout-session/workout-session.component').then(m => m.WorkoutSessionComponent),
+                    import('./workout-plan/workout/workout.component').then(m => m.WorkoutComponent),
                 canActivate: [hasPermissionGuard('workout_plan')],
             },
             {

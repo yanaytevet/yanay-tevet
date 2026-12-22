@@ -2,7 +2,7 @@
 
 import type { Client, Options as Options2, TDataShape } from './client';
 import { client } from './client.gen';
-import type { GetSpecialDateCalendarJoinPreviewViewData, GetSpecialDateCalendarJoinPreviewViewResponses } from './types.gen';
+import type { GetCalendarJoinPreviewViewData, GetCalendarJoinPreviewViewResponses } from './types.gen';
 
 export type Options<TData extends TDataShape = TDataShape, ThrowOnError extends boolean = boolean> = Options2<TData, ThrowOnError> & {
     /**
@@ -21,7 +21,7 @@ export type Options<TData extends TDataShape = TDataShape, ThrowOnError extends 
 /**
  * Get
  */
-export const getSpecialDateCalendarJoinPreviewView = <ThrowOnError extends boolean = false>(options: Options<GetSpecialDateCalendarJoinPreviewViewData, ThrowOnError>) => (options.client ?? client).get<GetSpecialDateCalendarJoinPreviewViewResponses, unknown, ThrowOnError>({
+export const getCalendarJoinPreviewView = <ThrowOnError extends boolean = false>(options: Options<GetCalendarJoinPreviewViewData, ThrowOnError>) => (options.client ?? client).get<GetCalendarJoinPreviewViewResponses, unknown, ThrowOnError>({
     responseType: 'json',
     url: '/api/special-dates-public/join-preview/',
     ...options

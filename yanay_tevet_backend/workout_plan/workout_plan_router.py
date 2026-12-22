@@ -22,11 +22,11 @@ from workout_plan.views.plan_views.unshare_workout_plan_view import UnshareWorko
 from workout_plan.views.plan_views.update_workout_plan_view import UpdateWorkoutPlanView
 from workout_plan.views.progress_views.get_exercise_progress_view import GetExerciseProgressView
 from workout_plan.views.progress_views.get_progress_summary_view import GetProgressSummaryView
-from workout_plan.views.session_views.delete_workout_session_view import DeleteWorkoutSessionView
-from workout_plan.views.session_views.get_workout_session_view import GetWorkoutSessionView
-from workout_plan.views.session_views.paginate_workout_sessions_view import PaginateWorkoutSessionsView
-from workout_plan.views.session_views.start_workout_session_view import StartWorkoutSessionView
-from workout_plan.views.session_views.update_workout_session_view import UpdateWorkoutSessionView
+from workout_plan.views.workout_views.delete_workout_view import DeleteWorkoutView
+from workout_plan.views.workout_views.get_workout_view import GetWorkoutView
+from workout_plan.views.workout_views.paginate_workouts_view import PaginateWorkoutsView
+from workout_plan.views.workout_views.start_workout_view import StartWorkoutView
+from workout_plan.views.workout_views.update_workout_view import UpdateWorkoutView
 from workout_plan.views.set_log_views.delete_set_log_view import DeleteSetLogView
 from workout_plan.views.set_log_views.log_set_view import LogSetView
 from workout_plan.views.set_log_views.update_set_log_view import UpdateSetLogView
@@ -61,12 +61,12 @@ CreatePlanExerciseView.register_post(router, 'plan-exercises/')
 UpdatePlanExerciseView.register_patch_by_id(router, prefix='plan-exercises')
 DeletePlanExerciseView.register_delete_by_id(router, prefix='plan-exercises')
 
-# --- Sessions and logged sets ---
-PaginateWorkoutSessionsView.register_get(router, 'sessions/')
-StartWorkoutSessionView.register_post(router, 'sessions/')
-GetWorkoutSessionView.register_get(router, 'sessions/{int:object_id}/')
-UpdateWorkoutSessionView.register_patch_by_id(router, prefix='sessions')
-DeleteWorkoutSessionView.register_delete_by_id(router, prefix='sessions')
+# --- Workouts and logged sets ---
+PaginateWorkoutsView.register_get(router, 'sessions/')
+StartWorkoutView.register_post(router, 'sessions/')
+GetWorkoutView.register_get(router, 'sessions/{int:object_id}/')
+UpdateWorkoutView.register_patch_by_id(router, prefix='sessions')
+DeleteWorkoutView.register_delete_by_id(router, prefix='sessions')
 LogSetView.register_post(router, 'set-logs/')
 UpdateSetLogView.register_patch_by_id(router, prefix='set-logs')
 DeleteSetLogView.register_delete_by_id(router, prefix='set-logs')

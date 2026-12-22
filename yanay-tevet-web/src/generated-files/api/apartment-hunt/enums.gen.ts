@@ -20,16 +20,7 @@ export enum ProjectRoleEnum {
   COLLABORATOR = 'collaborator',
 }
 
-export enum ContactMethodEnum {
-  FACEBOOK = 'facebook',
-  WHATSAPP = 'whatsapp',
-  PHONE = 'phone',
-  EMAIL = 'email',
-  AGENCY = 'agency',
-  OTHER = 'other',
-}
-
-export enum ProspectStatusEnum {
+export enum ApartmentStatusEnum {
   SAW = 'saw',
   CONTACTED = 'contacted',
   WAITING_FOR_INVITATION = 'waiting_for_invitation',
@@ -38,4 +29,13 @@ export enum ProspectStatusEnum {
   DECLINED = 'declined',
   ACCEPTED = 'accepted',
   SIGNED = 'signed',
+}
+
+export enum ContactMethodEnum {
+  FACEBOOK = 'facebook',
+  WHATSAPP = 'whatsapp',
+  PHONE = 'phone',
+  EMAIL = 'email',
+  AGENCY = 'agency',
+  OTHER = 'other',
 }

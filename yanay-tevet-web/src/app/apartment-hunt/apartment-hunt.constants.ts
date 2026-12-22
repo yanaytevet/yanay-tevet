@@ -1,4 +1,4 @@
-import {ContactMethod, Currency, ProspectStatus} from '../../generated-files/api/apartment-hunt';
+import {ContactMethod, Currency, ApartmentStatus} from '../../generated-files/api/apartment-hunt';
 import {Language} from '../../generated-files/api/users';
 
 // Labels for these live in `i18n/`; this file keeps the order and the ISO codes.
@@ -9,7 +9,7 @@ export const CURRENCY_CODES: Record<Currency, string> = {
   gbp: 'GBP',
 };
 
-export const PROSPECT_STATUS_ORDER: ProspectStatus[] = [
+export const APARTMENT_STATUS_ORDER: ApartmentStatus[] = [
   'saw',
   'contacted',
   'waiting_for_invitation',

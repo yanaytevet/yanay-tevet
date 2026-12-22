@@ -2,7 +2,7 @@
 
 import { type Client, formDataBodySerializer, type Options as Options2, type TDataShape } from './client';
 import { client } from './client.gen';
-import type { CreateApartmentProspectViewData, CreateApartmentProspectViewResponses, CreateRentalProjectViewData, CreateRentalProjectViewResponses, DeleteApartmentImageViewData, DeleteApartmentImageViewResponses, DeleteApartmentProspectViewData, DeleteApartmentProspectViewResponses, DeleteRentalProjectViewData, DeleteRentalProjectViewResponses, FinishRentalProjectViewData, FinishRentalProjectViewResponses, GetApartmentProspectViewData, GetApartmentProspectViewResponses, GetRentalProjectViewData, GetRentalProjectViewResponses, ListProjectMembersViewData, ListProjectMembersViewResponses, PaginateApartmentProspectsViewData, PaginateApartmentProspectsViewResponses, PaginateRentalProjectsViewData, PaginateRentalProjectsViewResponses, ReopenRentalProjectViewData, ReopenRentalProjectViewResponses, ShareRentalProjectViewData, ShareRentalProjectViewResponses, UnshareRentalProjectViewData, UnshareRentalProjectViewResponses, UpdateApartmentProspectViewData, UpdateApartmentProspectViewResponses, UpdateRentalProjectViewData, UpdateRentalProjectViewResponses, UploadApartmentProspectImageViewData, UploadApartmentProspectImageViewResponses } from './types.gen';
+import type { CreateApartmentViewData, CreateApartmentViewResponses, CreateHousingProjectViewData, CreateHousingProjectViewResponses, DeleteApartmentImageViewData, DeleteApartmentImageViewResponses, DeleteApartmentViewData, DeleteApartmentViewResponses, DeleteHousingProjectViewData, DeleteHousingProjectViewResponses, FinishHousingProjectViewData, FinishHousingProjectViewResponses, GetApartmentViewData, GetApartmentViewResponses, GetHousingProjectViewData, GetHousingProjectViewResponses, ListProjectMembersViewData, ListProjectMembersViewResponses, PaginateApartmentsViewData, PaginateApartmentsViewResponses, PaginateHousingProjectsViewData, PaginateHousingProjectsViewResponses, ReopenHousingProjectViewData, ReopenHousingProjectViewResponses, ShareHousingProjectViewData, ShareHousingProjectViewResponses, UnshareHousingProjectViewData, UnshareHousingProjectViewResponses, UpdateApartmentViewData, UpdateApartmentViewResponses, UpdateHousingProjectViewData, UpdateHousingProjectViewResponses, UploadApartmentImageViewData, UploadApartmentImageViewResponses } from './types.gen';
 
 export type Options<TData extends TDataShape = TDataShape, ThrowOnError extends boolean = boolean> = Options2<TData, ThrowOnError> & {
     /**
@@ -21,7 +21,7 @@ export type Options<TData extends TDataShape = TDataShape, ThrowOnError extends 
 /**
  * Pagination
  */
-export const paginateRentalProjectsView = <ThrowOnError extends boolean = false>(options?: Options<PaginateRentalProjectsViewData, ThrowOnError>) => (options?.client ?? client).get<PaginateRentalProjectsViewResponses, unknown, ThrowOnError>({
+export const paginateHousingProjectsView = <ThrowOnError extends boolean = false>(options?: Options<PaginateHousingProjectsViewData, ThrowOnError>) => (options?.client ?? client).get<PaginateHousingProjectsViewResponses, unknown, ThrowOnError>({
     responseType: 'json',
     url: '/api/apartment-hunt/projects/',
     ...options
@@ -30,7 +30,7 @@ export const paginateRentalProjectsView = <ThrowOnError extends boolean = false>
 /**
  * Post
  */
-export const createRentalProjectView = <ThrowOnError extends boolean = false>(options: Options<CreateRentalProjectViewData, ThrowOnError>) => (options.client ?? client).post<CreateRentalProjectViewResponses, unknown, ThrowOnError>({
+export const createHousingProjectView = <ThrowOnError extends boolean = false>(options: Options<CreateHousingProjectViewData, ThrowOnError>) => (options.client ?? client).post<CreateHousingProjectViewResponses, unknown, ThrowOnError>({
     responseType: 'json',
     url: '/api/apartment-hunt/projects/',
     ...options,
@@ -43,7 +43,7 @@ export const createRentalProjectView = <ThrowOnError extends boolean = false>(op
 /**
  * Delete
  */
-export const deleteRentalProjectView = <ThrowOnError extends boolean = false>(options: Options<DeleteRentalProjectViewData, ThrowOnError>) => (options.client ?? client).delete<DeleteRentalProjectViewResponses, unknown, ThrowOnError>({
+export const deleteHousingProjectView = <ThrowOnError extends boolean = false>(options: Options<DeleteHousingProjectViewData, ThrowOnError>) => (options.client ?? client).delete<DeleteHousingProjectViewResponses, unknown, ThrowOnError>({
     url: '/api/apartment-hunt/projects/{object_id}/',
     ...options,
     headers: {
@@ -55,7 +55,7 @@ export const deleteRentalProjectView = <ThrowOnError extends boolean = false>(op
 /**
  * Get
  */
-export const getRentalProjectView = <ThrowOnError extends boolean = false>(options: Options<GetRentalProjectViewData, ThrowOnError>) => (options.client ?? client).get<GetRentalProjectViewResponses, unknown, ThrowOnError>({
+export const getHousingProjectView = <ThrowOnError extends boolean = false>(options: Options<GetHousingProjectViewData, ThrowOnError>) => (options.client ?? client).get<GetHousingProjectViewResponses, unknown, ThrowOnError>({
     responseType: 'json',
     url: '/api/apartment-hunt/projects/{object_id}/',
     ...options
@@ -64,7 +64,7 @@ export const getRentalProjectView = <ThrowOnError extends boolean = false>(optio
 /**
  * Patch
  */
-export const updateRentalProjectView = <ThrowOnError extends boolean = false>(options: Options<UpdateRentalProjectViewData, ThrowOnError>) => (options.client ?? client).patch<UpdateRentalProjectViewResponses, unknown, ThrowOnError>({
+export const updateHousingProjectView = <ThrowOnError extends boolean = false>(options: Options<UpdateHousingProjectViewData, ThrowOnError>) => (options.client ?? client).patch<UpdateHousingProjectViewResponses, unknown, ThrowOnError>({
     responseType: 'json',
     url: '/api/apartment-hunt/projects/{object_id}/',
     ...options,
@@ -77,7 +77,7 @@ export const updateRentalProjectView = <ThrowOnError extends boolean = false>(op
 /**
  * Post
  */
-export const shareRentalProjectView = <ThrowOnError extends boolean = false>(options: Options<ShareRentalProjectViewData, ThrowOnError>) => (options.client ?? client).post<ShareRentalProjectViewResponses, unknown, ThrowOnError>({
+export const shareHousingProjectView = <ThrowOnError extends boolean = false>(options: Options<ShareHousingProjectViewData, ThrowOnError>) => (options.client ?? client).post<ShareHousingProjectViewResponses, unknown, ThrowOnError>({
     responseType: 'json',
     url: '/api/apartment-hunt/projects/{object_id}/share/',
     ...options,
@@ -90,7 +90,7 @@ export const shareRentalProjectView = <ThrowOnError extends boolean = false>(opt
 /**
  * Post
  */
-export const unshareRentalProjectView = <ThrowOnError extends boolean = false>(options: Options<UnshareRentalProjectViewData, ThrowOnError>) => (options.client ?? client).post<UnshareRentalProjectViewResponses, unknown, ThrowOnError>({
+export const unshareHousingProjectView = <ThrowOnError extends boolean = false>(options: Options<UnshareHousingProjectViewData, ThrowOnError>) => (options.client ?? client).post<UnshareHousingProjectViewResponses, unknown, ThrowOnError>({
     responseType: 'json',
     url: '/api/apartment-hunt/projects/{object_id}/unshare/',
     ...options,
@@ -112,7 +112,7 @@ export const listProjectMembersView = <ThrowOnError extends boolean = false>(opt
 /**
  * Post
  */
-export const finishRentalProjectView = <ThrowOnError extends boolean = false>(options: Options<FinishRentalProjectViewData, ThrowOnError>) => (options.client ?? client).post<FinishRentalProjectViewResponses, unknown, ThrowOnError>({
+export const finishHousingProjectView = <ThrowOnError extends boolean = false>(options: Options<FinishHousingProjectViewData, ThrowOnError>) => (options.client ?? client).post<FinishHousingProjectViewResponses, unknown, ThrowOnError>({
     responseType: 'json',
     url: '/api/apartment-hunt/projects/{object_id}/finish/',
     ...options,
@@ -125,7 +125,7 @@ export const finishRentalProjectView = <ThrowOnError extends boolean = false>(op
 /**
  * Post
  */
-export const reopenRentalProjectView = <ThrowOnError extends boolean = false>(options: Options<ReopenRentalProjectViewData, ThrowOnError>) => (options.client ?? client).post<ReopenRentalProjectViewResponses, unknown, ThrowOnError>({
+export const reopenHousingProjectView = <ThrowOnError extends boolean = false>(options: Options<ReopenHousingProjectViewData, ThrowOnError>) => (options.client ?? client).post<ReopenHousingProjectViewResponses, unknown, ThrowOnError>({
     responseType: 'json',
     url: '/api/apartment-hunt/projects/{object_id}/reopen/',
     ...options,
@@ -138,7 +138,7 @@ export const reopenRentalProjectView = <ThrowOnError extends boolean = false>(op
 /**
  * Pagination
  */
-export const paginateApartmentProspectsView = <ThrowOnError extends boolean = false>(options: Options<PaginateApartmentProspectsViewData, ThrowOnError>) => (options.client ?? client).get<PaginateApartmentProspectsViewResponses, unknown, ThrowOnError>({
+export const paginateApartmentsView = <ThrowOnError extends boolean = false>(options: Options<PaginateApartmentsViewData, ThrowOnError>) => (options.client ?? client).get<PaginateApartmentsViewResponses, unknown, ThrowOnError>({
     responseType: 'json',
     url: '/api/apartment-hunt/projects/{project_id}/prospects/',
     ...options
@@ -147,7 +147,7 @@ export const paginateApartmentProspectsView = <ThrowOnError extends boolean = fa
 /**
  * Post
  */
-export const createApartmentProspectView = <ThrowOnError extends boolean = false>(options: Options<CreateApartmentProspectViewData, ThrowOnError>) => (options.client ?? client).post<CreateApartmentProspectViewResponses, unknown, ThrowOnError>({
+export const createApartmentView = <ThrowOnError extends boolean = false>(options: Options<CreateApartmentViewData, ThrowOnError>) => (options.client ?? client).post<CreateApartmentViewResponses, unknown, ThrowOnError>({
     responseType: 'json',
     url: '/api/apartment-hunt/prospects/',
     ...options,
@@ -160,7 +160,7 @@ export const createApartmentProspectView = <ThrowOnError extends boolean = false
 /**
  * Delete
  */
-export const deleteApartmentProspectView = <ThrowOnError extends boolean = false>(options: Options<DeleteApartmentProspectViewData, ThrowOnError>) => (options.client ?? client).delete<DeleteApartmentProspectViewResponses, unknown, ThrowOnError>({
+export const deleteApartmentView = <ThrowOnError extends boolean = false>(options: Options<DeleteApartmentViewData, ThrowOnError>) => (options.client ?? client).delete<DeleteApartmentViewResponses, unknown, ThrowOnError>({
     url: '/api/apartment-hunt/prospects/{object_id}/',
     ...options,
     headers: {
@@ -172,7 +172,7 @@ export const deleteApartmentProspectView = <ThrowOnError extends boolean = false
 /**
  * Get
  */
-export const getApartmentProspectView = <ThrowOnError extends boolean = false>(options: Options<GetApartmentProspectViewData, ThrowOnError>) => (options.client ?? client).get<GetApartmentProspectViewResponses, unknown, ThrowOnError>({
+export const getApartmentView = <ThrowOnError extends boolean = false>(options: Options<GetApartmentViewData, ThrowOnError>) => (options.client ?? client).get<GetApartmentViewResponses, unknown, ThrowOnError>({
     responseType: 'json',
     url: '/api/apartment-hunt/prospects/{object_id}/',
     ...options
@@ -181,7 +181,7 @@ export const getApartmentProspectView = <ThrowOnError extends boolean = false>(o
 /**
  * Patch
  */
-export const updateApartmentProspectView = <ThrowOnError extends boolean = false>(options: Options<UpdateApartmentProspectViewData, ThrowOnError>) => (options.client ?? client).patch<UpdateApartmentProspectViewResponses, unknown, ThrowOnError>({
+export const updateApartmentView = <ThrowOnError extends boolean = false>(options: Options<UpdateApartmentViewData, ThrowOnError>) => (options.client ?? client).patch<UpdateApartmentViewResponses, unknown, ThrowOnError>({
     responseType: 'json',
     url: '/api/apartment-hunt/prospects/{object_id}/',
     ...options,
@@ -194,7 +194,7 @@ export const updateApartmentProspectView = <ThrowOnError extends boolean = false
 /**
  * Get
  */
-export const uploadApartmentProspectImageView = <ThrowOnError extends boolean = false>(options: Options<UploadApartmentProspectImageViewData, ThrowOnError>) => (options.client ?? client).post<UploadApartmentProspectImageViewResponses, unknown, ThrowOnError>({
+export const uploadApartmentImageView = <ThrowOnError extends boolean = false>(options: Options<UploadApartmentImageViewData, ThrowOnError>) => (options.client ?? client).post<UploadApartmentImageViewResponses, unknown, ThrowOnError>({
     ...formDataBodySerializer,
     responseType: 'json',
     url: '/api/apartment-hunt/prospects/{object_id}/upload-image/',

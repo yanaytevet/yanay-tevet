@@ -53,30 +53,30 @@ class WorkoutPlanApiTest(TestCase):
         owner = AuthenticatedClient(self.owner)
         plan, day, entry = await self._plan_with_day(owner)
         await owner.post_json(f'{API}/plans/{plan["id"]}/share/', {'identifier': 'partner@example.com'})
-        session = await self._json(await owner.post_json(f'{API}/sessions/', {'day_id': day['id']}))
+        workout = await self._json(await owner.post_json(f'{API}/sessions/', {'day_id': day['id']}))
 
         partner = AuthenticatedClient(self.partner)
-        self.assertEqual((await partner.get(f'{API}/sessions/{session["id"]}/')).status_code, 403)
+        self.assertEqual((await partner.get(f'{API}/sessions/{workout["id"]}/')).status_code, 403)
         response = await partner.post_json(f'{API}/set-logs/', {
-            'session_id': session['id'], 'exercise_id': self.lat_pulldown.id, 'set_number': 1, 'reps': 12,
+            'session_id': workout['id'], 'exercise_id': self.lat_pulldown.id, 'set_number': 1, 'reps': 12,
         })
         self.assertEqual(response.status_code, 403)
 
     async def test_logging_the_same_set_twice_updates_it(self) -> None:
         owner = AuthenticatedClient(self.owner)
         _, day, entry = await self._plan_with_day(owner)
-        session = await self._json(await owner.post_json(f'{API}/sessions/', {'day_id': day['id']}))
+        workout = await self._json(await owner.post_json(f'{API}/sessions/', {'day_id': day['id']}))
         payload = {
-            'session_id': session['id'], 'exercise_id': self.lat_pulldown.id, 'plan_exercise_id': entry['id'],
+            'session_id': workout['id'], 'exercise_id': self.lat_pulldown.id, 'plan_exercise_id': entry['id'],
             'set_number': 1, 'reps': 12, 'weight_kg': 40,
         }
         await self._json(await owner.post_json(f'{API}/set-logs/', payload))
         await self._json(await owner.post_json(f'{API}/set-logs/', {**payload, 'reps': 10}))
-        logs = [log async for log in SetLog.objects.filter(session_id=session['id'])]
+        logs = [log async for log in SetLog.objects.filter(workout_id=workout['id'])]
         self.assertEqual(len(logs), 1)
         self.assertEqual(logs[0].reps, 10)
 
-    async def test_reopening_a_day_resumes_the_unfinished_session(self) -> None:
+    async def test_reopening_a_day_resumes_the_unfinished_workout(self) -> None:
         owner = AuthenticatedClient(self.owner)
         _, day, _ = await self._plan_with_day(owner)
         first = await self._json(await owner.post_json(f'{API}/sessions/', {'day_id': day['id']}))
@@ -108,9 +108,9 @@ class WorkoutPlanApiTest(TestCase):
     async def test_swimming_laps_turn_into_distance_with_the_pool_length(self) -> None:
         owner = AuthenticatedClient(self.owner)
         plan, _, _ = await self._plan_with_day(owner)
-        session = await self._json(await owner.post_json(f'{API}/sessions/', {'plan_id': plan['id']}))
+        workout = await self._json(await owner.post_json(f'{API}/sessions/', {'plan_id': plan['id']}))
         await self._json(await owner.post_json(f'{API}/set-logs/', {
-            'session_id': session['id'], 'exercise_id': self.swimming.id, 'set_number': 1,
+            'session_id': workout['id'], 'exercise_id': self.swimming.id, 'set_number': 1,
             'laps': 40, 'duration_seconds': 1200,
         }))
         progress = await self._json(await owner.get(f'{API}/progress/exercises/{self.swimming.id}/'))

@@ -573,9 +573,9 @@ export type PlanExerciseTargetsSchema = {
 };
 
 /**
- * PaginateWorkoutSessionsFilterSchema
+ * PaginateWorkoutsFilterSchema
  */
-export type PaginateWorkoutSessionsFilterSchema = {
+export type PaginateWorkoutsFilterSchema = {
     /**
      * Plan Id
      */
@@ -583,9 +583,9 @@ export type PaginateWorkoutSessionsFilterSchema = {
 };
 
 /**
- * PaginationOutput[WorkoutSessionSchema]
+ * PaginationOutput[WorkoutSchema]
  */
-export type PaginationOutputWorkoutSessionSchema = {
+export type PaginationOutputWorkoutSchema = {
     /**
      * Total Amount
      */
@@ -605,13 +605,13 @@ export type PaginationOutputWorkoutSessionSchema = {
     /**
      * Data
      */
-    data: Array<WorkoutSessionSchema>;
+    data: Array<WorkoutSchema>;
 };
 
 /**
- * WorkoutSessionSchema
+ * WorkoutSchema
  */
-export type WorkoutSessionSchema = {
+export type WorkoutSchema = {
     /**
      * Id
      */
@@ -711,9 +711,9 @@ export type SetLogSchema = {
 export type SetSide = 'both' | 'left' | 'right';
 
 /**
- * WorkoutSessionDetailSchema
+ * WorkoutDetailSchema
  */
-export type WorkoutSessionDetailSchema = {
+export type WorkoutDetailSchema = {
     /**
      * Id
      */
@@ -765,11 +765,11 @@ export type WorkoutSessionDetailSchema = {
 };
 
 /**
- * StartWorkoutSessionSchema
+ * StartWorkoutSchema
  *
  * A day of a plan, or only a plan (just the every-day section), or neither (a free workout).
  */
-export type StartWorkoutSessionSchema = {
+export type StartWorkoutSchema = {
     /**
      * Plan Id
      */
@@ -781,9 +781,9 @@ export type StartWorkoutSessionSchema = {
 };
 
 /**
- * UpdateWorkoutSessionSchema
+ * UpdateWorkoutSchema
  */
-export type UpdateWorkoutSessionSchema = {
+export type UpdateWorkoutSchema = {
     /**
      * Finished
      */
@@ -910,7 +910,7 @@ export type ExerciseProgressSchema = {
 /**
  * ProgressPointSchema
  *
- * One session's numbers for an exercise. Only the ones that fit its tracking type are filled.
+ * One workout's numbers for an exercise. Only the ones that fit its tracking type are filled.
  */
 export type ProgressPointSchema = {
     /**
@@ -1370,7 +1370,7 @@ export type UpdatePlanExerciseViewResponses = {
 
 export type UpdatePlanExerciseViewResponse = UpdatePlanExerciseViewResponses[keyof UpdatePlanExerciseViewResponses];
 
-export type PaginateWorkoutSessionsViewData = {
+export type PaginateWorkoutsViewData = {
     body?: never;
     path?: never;
     query?: {
@@ -1398,32 +1398,32 @@ export type PaginateWorkoutSessionsViewData = {
     url: '/api/workout-plan/sessions/';
 };
 
-export type PaginateWorkoutSessionsViewResponses = {
+export type PaginateWorkoutsViewResponses = {
     /**
      * OK
      */
-    200: PaginationOutputWorkoutSessionSchema;
+    200: PaginationOutputWorkoutSchema;
 };
 
-export type PaginateWorkoutSessionsViewResponse = PaginateWorkoutSessionsViewResponses[keyof PaginateWorkoutSessionsViewResponses];
+export type PaginateWorkoutsViewResponse = PaginateWorkoutsViewResponses[keyof PaginateWorkoutsViewResponses];
 
-export type StartWorkoutSessionViewData = {
-    body: StartWorkoutSessionSchema;
+export type StartWorkoutViewData = {
+    body: StartWorkoutSchema;
     path?: never;
     query?: never;
     url: '/api/workout-plan/sessions/';
 };
 
-export type StartWorkoutSessionViewResponses = {
+export type StartWorkoutViewResponses = {
     /**
      * OK
      */
-    200: WorkoutSessionDetailSchema;
+    200: WorkoutDetailSchema;
 };
 
-export type StartWorkoutSessionViewResponse = StartWorkoutSessionViewResponses[keyof StartWorkoutSessionViewResponses];
+export type StartWorkoutViewResponse = StartWorkoutViewResponses[keyof StartWorkoutViewResponses];
 
-export type DeleteWorkoutSessionViewData = {
+export type DeleteWorkoutViewData = {
     body?: EmptySchema | null;
     path: {
         /**
@@ -1435,14 +1435,14 @@ export type DeleteWorkoutSessionViewData = {
     url: '/api/workout-plan/sessions/{object_id}/';
 };
 
-export type DeleteWorkoutSessionViewResponses = {
+export type DeleteWorkoutViewResponses = {
     /**
      * OK
      */
     200: unknown;
 };
 
-export type GetWorkoutSessionViewData = {
+export type GetWorkoutViewData = {
     body?: never;
     path: {
         /**
@@ -1454,17 +1454,17 @@ export type GetWorkoutSessionViewData = {
     url: '/api/workout-plan/sessions/{object_id}/';
 };
 
-export type GetWorkoutSessionViewResponses = {
+export type GetWorkoutViewResponses = {
     /**
      * OK
      */
-    200: WorkoutSessionDetailSchema;
+    200: WorkoutDetailSchema;
 };
 
-export type GetWorkoutSessionViewResponse = GetWorkoutSessionViewResponses[keyof GetWorkoutSessionViewResponses];
+export type GetWorkoutViewResponse = GetWorkoutViewResponses[keyof GetWorkoutViewResponses];
 
-export type UpdateWorkoutSessionViewData = {
-    body: UpdateWorkoutSessionSchema;
+export type UpdateWorkoutViewData = {
+    body: UpdateWorkoutSchema;
     path: {
         /**
          * Object Id
@@ -1475,14 +1475,14 @@ export type UpdateWorkoutSessionViewData = {
     url: '/api/workout-plan/sessions/{object_id}/';
 };
 
-export type UpdateWorkoutSessionViewResponses = {
+export type UpdateWorkoutViewResponses = {
     /**
      * OK
      */
-    200: WorkoutSessionDetailSchema;
+    200: WorkoutDetailSchema;
 };
 
-export type UpdateWorkoutSessionViewResponse = UpdateWorkoutSessionViewResponses[keyof UpdateWorkoutSessionViewResponses];
+export type UpdateWorkoutViewResponse = UpdateWorkoutViewResponses[keyof UpdateWorkoutViewResponses];
 
 export type LogSetViewData = {
     body: LogSetSchema;

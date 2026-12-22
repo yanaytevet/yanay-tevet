@@ -11,7 +11,7 @@ export const ar: ApartmentHuntStrings = {
     active: 'نشط',
     finished: 'منتهٍ',
   },
-  prospectStatuses: {
+  apartmentStatuses: {
     saw: 'شاهدناها',
     contacted: 'تواصلنا',
     waiting_for_invitation: 'بانتظار موعد',
@@ -132,7 +132,7 @@ export const ar: ApartmentHuntStrings = {
     listing: 'الإعلان',
     contactMethod: '{method}:',
   },
-  prospectForm: {
+  apartmentForm: {
     newTitle: 'شقة جديدة',
     editTitle: 'تعديل الشقة',
     subtitle: 'سجّل التفاصيل وأين وصلت هذه الشقة.',

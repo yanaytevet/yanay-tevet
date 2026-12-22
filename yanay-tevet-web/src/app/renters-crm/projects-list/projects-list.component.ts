@@ -2,7 +2,7 @@ import {Component, computed, inject, signal} from '@angular/core';
 import {RouterLink} from '@angular/router';
 import {NgIcon} from '@ng-icons/core';
 import {featherPlus} from '@ng-icons/feather-icons';
-import {paginateRentersProjectsView, RentalProjectSchema} from '../../../generated-files/api/renters-crm';
+import {paginateRentersProjectsView, HousingProjectSchema} from '../../../generated-files/api/renters-crm';
 import {RoutingService} from '../../shared/services/routing.service';
 import {PageHeaderComponent} from '../../common/components/page/page-header/page-header.component';
 import {EmptyStateComponent} from '../../common/components/page/empty-state/empty-state.component';
@@ -23,7 +23,7 @@ export class RentersProjectsListComponent {
   private readonly languageService = inject(LanguageService);
   protected readonly t = injectStrings(RENTERS_CRM_STRINGS);
 
-  readonly projects = signal<RentalProjectSchema[]>([]);
+  readonly projects = signal<HousingProjectSchema[]>([]);
   readonly isLoading = signal<boolean>(true);
 
 

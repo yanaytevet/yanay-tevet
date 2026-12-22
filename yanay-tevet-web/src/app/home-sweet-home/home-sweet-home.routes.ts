@@ -32,12 +32,12 @@ export const HOME_SWEET_HOME_ROUTES: Routes = [
       {
         path: 'apartment-hunt/projects/:projectId/prospects/new',
         loadComponent: () =>
-          import('../apartment-hunt/prospect-form/prospect-form.component').then(m => m.ProspectFormComponent),
+          import('../apartment-hunt/apartment-form/apartment-form.component').then(m => m.ApartmentFormComponent),
       },
       {
         path: 'apartment-hunt/projects/:projectId/prospects/:id/edit',
         loadComponent: () =>
-          import('../apartment-hunt/prospect-form/prospect-form.component').then(m => m.ProspectFormComponent),
+          import('../apartment-hunt/apartment-form/apartment-form.component').then(m => m.ApartmentFormComponent),
       },
       {
         path: 'apartment-hunt/projects/:id',

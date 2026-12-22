@@ -13,19 +13,19 @@ import {
   featherTrash2,
 } from '@ng-icons/feather-icons';
 import {
-  deleteRenterProspectView,
-  deleteRentalProjectView,
-  finishRentalProjectView,
-  getRentalProjectView,
+  deleteRenterView,
+  deleteHousingProjectView,
+  finishHousingProjectView,
+  getHousingProjectView,
   listProjectMembersView,
-  paginateRenterProspectsView,
-  RenterProspectSchema,
+  paginateRentersView,
+  RenterSchema,
   RenterStatus,
-  RentalProjectSchema,
-  reopenRentalProjectView,
-  shareRentalProjectView,
-  unshareRentalProjectView,
-  updateRenterProspectView,
+  HousingProjectSchema,
+  reopenHousingProjectView,
+  shareHousingProjectView,
+  unshareHousingProjectView,
+  updateRenterView,
 } from '../../../generated-files/api/renters-crm';
 import {AuthenticationService} from '../../common/authentication/authentication.service';
 import {DialogService} from '../../common/dialogs/dialogs.service';
@@ -66,8 +66,8 @@ export class RentersProjectDetailComponent {
   protected readonly t = injectStrings(RENTERS_CRM_STRINGS);
 
   readonly projectId = signal<number | null>(null);
-  readonly project = signal<RentalProjectSchema | null>(null);
-  readonly renters = signal<RenterProspectSchema[]>([]);
+  readonly project = signal<HousingProjectSchema | null>(null);
+  readonly renters = signal<RenterSchema[]>([]);
   readonly isLoading = signal<boolean>(true);
   readonly loadError = signal<boolean>(false);
   readonly isUpdatingStatus = signal<boolean>(false);
@@ -162,8 +162,8 @@ export class RentersProjectDetailComponent {
     this.loadError.set(false);
     try {
       const [projectRes, rentersRes] = await Promise.all([
-        getRentalProjectView({path: {object_id: id}}),
-        paginateRenterProspectsView({path: {project_id: id}, query: {page: 0, page_size: 200}}),
+        getHousingProjectView({path: {object_id: id}}),
+        paginateRentersView({path: {project_id: id}, query: {page: 0, page_size: 200}}),
       ]);
       this.project.set(projectRes.data);
       this.renters.set(rentersRes.data.data);
@@ -174,7 +174,7 @@ export class RentersProjectDetailComponent {
     }
   }
 
-  toggleExpand(renter: RenterProspectSchema): void {
+  toggleExpand(renter: RenterSchema): void {
     this.expandedIds.update(prev => {
       const next = new Set(prev);
       if (next.has(renter.id)) {
@@ -186,10 +186,10 @@ export class RentersProjectDetailComponent {
     });
   }
 
-  async onStatusChange(renter: RenterProspectSchema, value: string): Promise<void> {
+  async onStatusChange(renter: RenterSchema, value: string): Promise<void> {
     this.savingFieldId.set(renter.id);
     try {
-      const res = await updateRenterProspectView({body: {status: value as RenterStatus}, path: {object_id: renter.id}});
+      const res = await updateRenterView({body: {status: value as RenterStatus}, path: {object_id: renter.id}});
       this.renters.update(prev => prev.map(r => (r.id === renter.id ? res.data : r)));
     } catch (err) {
       await this.dialogService.showNotificationDialog({title: this.t().common.error, text: `${err}`});
@@ -224,8 +224,8 @@ export class RentersProjectDetailComponent {
     this.isUpdatingStatus.set(true);
     try {
       const res = finished
-        ? await reopenRentalProjectView({body: {}, path: {object_id: id}})
-        : await finishRentalProjectView({body: {}, path: {object_id: id}});
+        ? await reopenHousingProjectView({body: {}, path: {object_id: id}})
+        : await finishHousingProjectView({body: {}, path: {object_id: id}});
       this.project.set(res.data);
     } catch (err) {
       await this.dialogService.showNotificationDialog({title: t.common.error, text: `${err}`});
@@ -250,13 +250,13 @@ export class RentersProjectDetailComponent {
         return {members: data.members, pendingInvitations: data.pending_invitations};
       },
       share: async (objectId: number, identifier: string) => {
-        await shareRentalProjectView({body: {identifier, role: 'collaborator'}, path: {object_id: objectId}});
+        await shareHousingProjectView({body: {identifier, role: 'collaborator'}, path: {object_id: objectId}});
       },
       unshare: async (objectId: number, identifier: string) => {
-        await unshareRentalProjectView({body: {identifier}, path: {object_id: objectId}});
+        await unshareHousingProjectView({body: {identifier}, path: {object_id: objectId}});
       },
     }, 45);
-    const res = await getRentalProjectView({path: {object_id: id}});
+    const res = await getHousingProjectView({path: {object_id: id}});
     this.project.set(res.data);
   }
 
@@ -278,7 +278,7 @@ export class RentersProjectDetailComponent {
       return;
     }
     try {
-      await deleteRentalProjectView({path: {object_id: project.id}});
+      await deleteHousingProjectView({path: {object_id: project.id}});
       await this.routingService.navigateToRentersCrm();
     } catch (err) {
       await this.dialogService.showNotificationDialog({title: t.common.error, text: `${err}`});
@@ -292,14 +292,14 @@ export class RentersProjectDetailComponent {
     }
   }
 
-  async editRenter(renter: RenterProspectSchema): Promise<void> {
+  async editRenter(renter: RenterSchema): Promise<void> {
     const id = this.projectId();
     if (id !== null) {
       await this.routingService.navigateToRentersCrmEditRenter(id, renter.id);
     }
   }
 
-  async deleteRenter(renter: RenterProspectSchema): Promise<void> {
+  async deleteRenter(renter: RenterSchema): Promise<void> {
     const t = this.t();
     const confirmed = await this.dialogService.getBooleanFromConfirmationDialog({
       title: t.detail.deleteRenter,
@@ -312,7 +312,7 @@ export class RentersProjectDetailComponent {
       return;
     }
     try {
-      await deleteRenterProspectView({path: {object_id: renter.id}});
+      await deleteRenterView({path: {object_id: renter.id}});
       this.renters.update(prev => prev.filter(r => r.id !== renter.id));
     } catch (err) {
       await this.dialogService.showNotificationDialog({title: t.common.error, text: `${err}`});

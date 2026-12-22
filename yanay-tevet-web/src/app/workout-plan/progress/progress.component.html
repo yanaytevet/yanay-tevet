@@ -64,8 +64,8 @@
 
             <div class="eyebrow mb-2">{{ i18n.t().history }}</div>
             <div class="card divide-y divide-line-subtle">
-                @for (row of rows(); track row.sessionId) {
-                    <a [routerLink]="sessionUrls()[row.sessionId]"
+                @for (row of rows(); track row.workoutId) {
+                    <a [routerLink]="workoutUrls()[row.workoutId]"
                        class="flex items-center gap-3 p-4 hover:bg-layer-overlay first:rounded-t-xl last:rounded-b-xl">
                         <span class="flex-1 text-meta text-writing-minor">{{ row.date }}</span>
                         <span class="text-body text-writing tabular-nums">{{ row.value }}</span>

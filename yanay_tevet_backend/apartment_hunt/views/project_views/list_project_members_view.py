@@ -2,8 +2,8 @@ from typing import Type
 
 from ninja import Path, Query, Schema
 
-from apartment_hunt.managers.rental_project_manager import RentalProjectManager
-from apartment_hunt.models.rental_project import RentalProject
+from apartment_hunt.managers.housing_project_manager import HousingProjectManager
+from apartment_hunt.models.housing_project import HousingProject
 from apartment_hunt.permissions_checkers.project_member_permission_checker import ProjectMemberPermissionChecker
 from apartment_hunt.serializers.project_membership_serializers.project_membership_serializer import (
     ProjectMembershipSchema,
@@ -41,16 +41,16 @@ class ListProjectMembersView(SimpleGetAPIView):
 
     @classmethod
     async def get_data(cls, api_request: APIRequest, query: Query = None, path: Path = None) -> ProjectMembersSchema:
-        project = await RentalProject.objects.filter(id=path.object_id).afirst()
+        project = await HousingProject.objects.filter(id=path.object_id).afirst()
         if project is None:
-            raise ObjectDoesntExistAPIException(RentalProject, path.object_id)
+            raise ObjectDoesntExistAPIException(HousingProject, path.object_id)
         user = await api_request.future_user
         await ProjectMemberPermissionChecker(project).async_raise_exception_if_not_valid(user)
-        memberships = await RentalProjectManager(user).list_members(project)
+        memberships = await HousingProjectManager(user).list_members(project)
         serializer = ProjectMembershipSerializer()
         members = [await serializer.serialize(m) for m in memberships]
         pending = await InvitationManager().list_pending_for_membership(
-            InvitationMembershipType.RENTAL_PROJECT, project.id
+            InvitationMembershipType.HOUSING_PROJECT, project.id
         )
         pending_serializer = PendingInvitationSerializer()
         pending_invitations = [await pending_serializer.serialize(p) for p in pending]

@@ -262,20 +262,20 @@ export class RoutingService {
     return this.router.navigateByUrl(this.getApartmentHuntEditProjectUrl(projectId));
   }
 
-  getApartmentHuntNewProspectUrl(projectId: number): UrlTree {
+  getApartmentHuntNewApartmentUrl(projectId: number): UrlTree {
     return this.router.createUrlTree(['/home-sweet-home/apartment-hunt/projects', projectId, 'prospects', 'new']);
   }
 
-  navigateToApartmentHuntNewProspect(projectId: number): Promise<boolean> {
-    return this.router.navigateByUrl(this.getApartmentHuntNewProspectUrl(projectId));
+  navigateToApartmentHuntNewApartment(projectId: number): Promise<boolean> {
+    return this.router.navigateByUrl(this.getApartmentHuntNewApartmentUrl(projectId));
   }
 
-  getApartmentHuntEditProspectUrl(projectId: number, prospectId: number): UrlTree {
-    return this.router.createUrlTree(['/home-sweet-home/apartment-hunt/projects', projectId, 'prospects', prospectId, 'edit']);
+  getApartmentHuntEditApartmentUrl(projectId: number, apartmentId: number): UrlTree {
+    return this.router.createUrlTree(['/home-sweet-home/apartment-hunt/projects', projectId, 'prospects', apartmentId, 'edit']);
   }
 
-  navigateToApartmentHuntEditProspect(projectId: number, prospectId: number): Promise<boolean> {
-    return this.router.navigateByUrl(this.getApartmentHuntEditProspectUrl(projectId, prospectId));
+  navigateToApartmentHuntEditApartment(projectId: number, apartmentId: number): Promise<boolean> {
+    return this.router.navigateByUrl(this.getApartmentHuntEditApartmentUrl(projectId, apartmentId));
   }
 
   // Special Dates
@@ -355,12 +355,12 @@ export class RoutingService {
     return this.router.navigateByUrl(this.getWorkoutPlanDetailUrl(planId));
   }
 
-  getWorkoutSessionUrl(sessionId: number): UrlTree {
-    return this.router.createUrlTree(['/workout-plan/sessions', sessionId]);
+  getWorkoutUrl(workoutId: number): UrlTree {
+    return this.router.createUrlTree(['/workout-plan/sessions', workoutId]);
   }
 
-  navigateToWorkoutSession(sessionId: number): Promise<boolean> {
-    return this.router.navigateByUrl(this.getWorkoutSessionUrl(sessionId));
+  navigateToWorkout(workoutId: number): Promise<boolean> {
+    return this.router.navigateByUrl(this.getWorkoutUrl(workoutId));
   }
 
   getWorkoutProgressUrl(exerciseId?: number): UrlTree {

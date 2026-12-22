@@ -11,7 +11,7 @@ export const ja: ApartmentHuntStrings = {
     active: '進行中',
     finished: '終了',
   },
-  prospectStatuses: {
+  apartmentStatuses: {
     saw: '内見済み',
     contacted: '連絡済み',
     waiting_for_invitation: '内見の連絡待ち',
@@ -125,7 +125,7 @@ export const ja: ApartmentHuntStrings = {
     listing: '掲載ページ',
     contactMethod: '{method}：',
   },
-  prospectForm: {
+  apartmentForm: {
     newTitle: '新しい物件',
     editTitle: '物件を編集',
     subtitle: '物件の詳細と現在の状況を記録しましょう。',

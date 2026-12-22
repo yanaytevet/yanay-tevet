@@ -3,7 +3,7 @@ from typing import TYPE_CHECKING
 from django.db import models
 
 from apartment_hunt.enums.project_role import ProjectRole
-from apartment_hunt.models.rental_project import RentalProject
+from apartment_hunt.models.housing_project import HousingProject
 from users.models import User
 
 
@@ -17,7 +17,7 @@ class ProjectMembership(models.Model):
     list_filter = ['role']
     raw_id_fields = ['project', 'user']
 
-    project = models.ForeignKey(RentalProject, on_delete=models.CASCADE, related_name='memberships')
+    project = models.ForeignKey(HousingProject, on_delete=models.CASCADE, related_name='memberships')
     user = models.ForeignKey(User, on_delete=models.CASCADE, related_name='apartment_hunt_memberships')
     role: ProjectRole = models.CharField(
         max_length=16,

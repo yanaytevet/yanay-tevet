@@ -6,10 +6,10 @@ from shopping_lists.enums.shopping_list_role import ShoppingListRole
 from shopping_lists.managers.shopping_list_manager import ShoppingListManager
 from shopping_lists.models.shopping_list import ShoppingList
 from shopping_lists.models.shopping_list_membership import ShoppingListMembership
-from special_dates.enums.special_date_calendar_role import SpecialDateCalendarRole
-from special_dates.managers.special_date_calendar_manager import SpecialDateCalendarManager
-from special_dates.models.special_date_calendar import SpecialDateCalendar
-from special_dates.models.special_date_calendar_membership import SpecialDateCalendarMembership
+from special_dates.enums.calendar_role import CalendarRole
+from special_dates.managers.calendar_manager import CalendarManager
+from special_dates.models.calendar import Calendar
+from special_dates.models.calendar_membership import CalendarMembership
 from task_management.enums.project_role import ProjectRole
 from task_management.models.task_project import TaskProject
 from task_management.models.task_project_membership import TaskProjectMembership
@@ -138,15 +138,15 @@ class InvitationsOnSignInTest(TestCase):
 
     async def test_removing_a_calendar_member_cancels_their_pending_invitation(self) -> None:
         user = await User.objects.acreate(username='stuck@example.com', email='stuck@example.com')
-        calendar = await SpecialDateCalendar.objects.acreate(name='Dates', owner=self.owner)
+        calendar = await Calendar.objects.acreate(name='Dates', owner=self.owner)
         await Invitation.objects.acreate(
             email='stuck@example.com',
             membership=InvitationMembership(
-                type=InvitationMembershipType.SPECIAL_DATE_CALENDAR,
+                type=InvitationMembershipType.CALENDAR,
                 object_id=calendar.id,
-                role=SpecialDateCalendarRole.EDITOR.value,
+                role=CalendarRole.COLLABORATOR.value,
             ),
         )
-        await SpecialDateCalendarManager(self.owner).remove_member(calendar, user.id)
+        await CalendarManager(self.owner).remove_member(calendar, user.id)
         await self.sign_in('stuck@example.com')
-        self.assertFalse(await SpecialDateCalendarMembership.objects.filter(user=user).aexists())
+        self.assertFalse(await CalendarMembership.objects.filter(user=user).aexists())

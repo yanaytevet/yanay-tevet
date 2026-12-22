@@ -1,22 +1,22 @@
-import {CalendarType, SpecialDateCategory} from '../../generated-files/api/special-dates';
+import {CalendarType, EventCategory} from '../../generated-files/api/special-dates';
 import {Language} from '../../generated-files/api/users';
 import {fill, plural} from '../shared/i18n/strings';
 import {HebrewMonthKey, SpecialDatesStrings} from './i18n';
 
-export interface SpecialDateCategoryOption {
-  value: SpecialDateCategory;
+export interface EventCategoryOption {
+  value: EventCategory;
   emoji: string;
 }
 
-export const SPECIAL_DATE_CATEGORIES: SpecialDateCategoryOption[] = [
+export const EVENT_CATEGORIES: EventCategoryOption[] = [
   {value: 'birthday', emoji: '🎂'},
   {value: 'anniversary', emoji: '💍'},
   {value: 'memorial', emoji: '🕯️'},
   {value: 'other', emoji: '📅'},
 ];
 
-export const SPECIAL_DATE_CATEGORY_BY_VALUE: Record<SpecialDateCategory, SpecialDateCategoryOption> =
-  Object.fromEntries(SPECIAL_DATE_CATEGORIES.map(c => [c.value, c])) as Record<SpecialDateCategory, SpecialDateCategoryOption>;
+export const EVENT_CATEGORY_BY_VALUE: Record<EventCategory, EventCategoryOption> =
+  Object.fromEntries(EVENT_CATEGORIES.map(c => [c.value, c])) as Record<EventCategory, EventCategoryOption>;
 
 export const CALENDAR_CHIP_CLASSES: Record<CalendarType, string> = {
   hebrew: 'calendar-chip-hebrew',
@@ -73,7 +73,7 @@ export function formatDaysUntil(days: number, language: Language, t: SpecialDate
   return plural(language, days, t.inDays);
 }
 
-export function formatYears(category: SpecialDateCategory, years: number, language: Language, t: SpecialDatesStrings): string {
+export function formatYears(category: EventCategory, years: number, language: Language, t: SpecialDatesStrings): string {
   if (years <= 0) {
     return '';
   }

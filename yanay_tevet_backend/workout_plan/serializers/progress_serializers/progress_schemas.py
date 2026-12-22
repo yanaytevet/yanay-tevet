@@ -13,7 +13,7 @@ class ExerciseHistorySummarySchema(Schema):
 
 
 class ProgressPointSchema(Schema):
-    """One session's numbers for an exercise. Only the ones that fit its tracking type are filled."""
+    """One workout's numbers for an exercise. Only the ones that fit its tracking type are filled."""
 
     session_id: int
     date: datetime.date

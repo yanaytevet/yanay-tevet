@@ -11,7 +11,7 @@ export const zhHans: ApartmentHuntStrings = {
     active: '进行中',
     finished: '已结束',
   },
-  prospectStatuses: {
+  apartmentStatuses: {
     saw: '已看房',
     contacted: '已联系',
     waiting_for_invitation: '等待约看',
@@ -125,7 +125,7 @@ export const zhHans: ApartmentHuntStrings = {
     listing: '房源链接',
     contactMethod: '{method}：',
   },
-  prospectForm: {
+  apartmentForm: {
     newTitle: '新建房源',
     editTitle: '编辑房源',
     subtitle: '记录房源详情和当前进展。',

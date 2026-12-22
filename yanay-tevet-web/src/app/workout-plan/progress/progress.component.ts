@@ -52,8 +52,8 @@ export class ProgressComponent {
   readonly exerciseUrls = computed(() => Object.fromEntries(
     this.summary().map(item => [item.exercise.id, this.routingService.getWorkoutProgressUrl(item.exercise.id)]),
   ));
-  readonly sessionUrls = computed(() => Object.fromEntries(
-    (this.progress()?.points ?? []).map(point => [point.session_id, this.routingService.getWorkoutSessionUrl(point.session_id)]),
+  readonly workoutUrls = computed(() => Object.fromEntries(
+    (this.progress()?.points ?? []).map(point => [point.session_id, this.routingService.getWorkoutUrl(point.session_id)]),
   ));
 
   readonly metrics = computed<Metric[]>(() => {
@@ -155,7 +155,7 @@ export class ProgressComponent {
     const spec = this.specs()[metric];
     const dateFormat = new Intl.DateTimeFormat(this.i18n.language(), {weekday: 'short', day: 'numeric', month: 'short', year: 'numeric'});
     return [...progress.points].reverse().map(point => ({
-      sessionId: point.session_id,
+      workoutId: point.session_id,
       date: dateFormat.format(new Date(point.date)),
       value: spec.series
         .map(s => {
