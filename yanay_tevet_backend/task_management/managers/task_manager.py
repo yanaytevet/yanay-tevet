@@ -16,6 +16,8 @@ from task_management.serializers.task_serializers.task_serializer import TaskWri
 from common.django_utils.model_utils import ModelUtils
 from common.simple_api.enums.status_code import StatusCode
 from common.simple_api.exceptions.rest_api_exception import RestAPIException
+from users.managers.websocket_events_manager.task_project_websocket_events_manager import (
+    TaskProjectWebsocketEventManager)
 from users.models import User
 
 
@@ -84,7 +86,7 @@ class TaskManager:
                 continue
             due_tasks = Task.objects.filter(id__in=due_ids)
             # Reset tasks that were started/completed in a previous cycle back to TODO.
-            await due_tasks.exclude(status=TaskStatus.TODO).aupdate(
+            reset_count = await due_tasks.exclude(status=TaskStatus.TODO).aupdate(
                 status=TaskStatus.TODO,
                 completed_at=None,
                 last_reset_at=now,
@@ -99,6 +101,8 @@ class TaskManager:
             # last_reset_at stays stale, and they would be wrongly reset the moment
             # they leave TODO later in the same day.
             await due_tasks.filter(status=TaskStatus.TODO).aupdate(last_reset_at=now)
+            if reset_count:
+                await TaskProjectWebsocketEventManager(project.id).announce_change()
 
     async def create_task(self, project_id: int, writable: TaskWritableSchema) -> Task:
         await self._validate_parent(project_id, writable.parent_id)
@@ -113,6 +117,7 @@ class TaskManager:
         self._sync_completed_at(task)
         self._sync_repeating(task)
         await task.asave()
+        await TaskProjectWebsocketEventManager(project_id).announce_change()
         return task
 
     async def update_task(
@@ -131,6 +136,12 @@ class TaskManager:
             await self.reset_due_repeating_tasks(task.project_id)
         await sync_to_async(self._save_changes)(task.id, writable, seen_updated_at)
         await task.arefresh_from_db()
+        await TaskProjectWebsocketEventManager(task.project_id).announce_change()
+
+    async def delete_task(self, task: Task) -> None:
+        """Deletes its subtasks too."""
+        await task.adelete()
+        await TaskProjectWebsocketEventManager(task.project_id).announce_change()
 
     def _save_changes(self, task_id: int, writable: TaskWritableSchema, seen_updated_at: datetime | None) -> None:
         # Two saves of one task take turns, so each checks and changes what the other left.
@@ -265,6 +276,7 @@ class TaskManager:
             task.order = index
         if full_order:
             await Task.objects.abulk_update(full_order, ['order'])
+            await TaskProjectWebsocketEventManager(project_id).announce_change()
 
     async def _next_order(self, project_id: int, parent_id: int | None) -> int:
         aggregate = await Task.objects.filter(

@@ -1,11 +1,11 @@
 import {NgTemplateOutlet} from '@angular/common';
-import {CdkDragDrop, DragDropModule, moveItemInArray} from '@angular/cdk/drag-drop';
-import {Component, computed, inject, signal} from '@angular/core';
+import {CdkDragDrop, CdkDragStart, DragDropModule, moveItemInArray} from '@angular/cdk/drag-drop';
+import {Component, computed, DestroyRef, inject, signal} from '@angular/core';
 import {takeUntilDestroyed} from '@angular/core/rxjs-interop';
 import {FormControl, ReactiveFormsModule} from '@angular/forms';
 import {ActivatedRoute, RouterLink} from '@angular/router';
 import {isAxiosError} from 'axios';
-import {filter, fromEvent, merge} from 'rxjs';
+import {debounceTime, filter, fromEvent, merge, Subject, Subscription} from 'rxjs';
 import {bootstrapGripVertical} from '@ng-icons/bootstrap-icons';
 import {NgIcon, provideIcons} from '@ng-icons/core';
 import {
@@ -45,6 +45,7 @@ import {paginateItineraryListsView} from '../../../generated-files/api/itinerary
 import {MenuButtonComponent, MenuItem, SEPARATOR} from '../../common/components/menu-button/menu-button.component';
 import {CelebrationService} from '../../common/components/celebration/celebration.service';
 import {AuthenticationService} from '../../common/authentication/authentication.service';
+import {UserWebsocketsService} from '../../common/services/user-websockets.service';
 import {DialogService} from '../../common/dialogs/dialogs.service';
 import {ShareDialogComponent} from '../../common/dialogs/share-dialog/share-dialog.component';
 import {RoutingService} from '../../shared/services/routing.service';
@@ -100,6 +101,8 @@ export class ProjectDetailComponent {
   private readonly authService = inject(AuthenticationService);
   private readonly celebrationService = inject(CelebrationService);
   private readonly languageService = inject(LanguageService);
+  private readonly userWebsocketsService = inject(UserWebsocketsService);
+  private readonly destroyRef = inject(DestroyRef);
   protected readonly t = injectStrings(TASKS_STRINGS);
 
   readonly allProjectsUrl = this.routingService.getTaskManagementUrl();
@@ -126,6 +129,15 @@ export class ProjectDetailComponent {
   private pendingWrites = 0;
   private writeVersion = 0;
   private syncAfterWrites = false;
+  private syncAfterLoad = false;
+  // Only the newest refresh is shown, since an older answer can arrive after it.
+  private syncRun = 0;
+  // New tasks mid-drag would shift the list under the finger, so a refresh waits for the drop.
+  private draggedRow: HTMLElement | null = null;
+  private syncAfterDrag = false;
+  // Several changes in a row, such as Claude adding a list of tasks, make one refresh.
+  private readonly changedElsewhere = new Subject<void>();
+  private liveSubscription: Subscription | null = null;
 
   readonly isOwner = computed(() => {
     const project = this.project();
@@ -253,6 +265,7 @@ export class ProjectDetailComponent {
         const id = Number(idStr);
         this.projectId.set(id);
         void this.load(id);
+        void this.subscribeToChanges(id);
       }
     });
 
@@ -262,6 +275,53 @@ export class ProjectDetailComponent {
       fromEvent(document, 'visibilitychange').pipe(filter(() => document.visibilityState === 'visible')),
       fromEvent<PageTransitionEvent>(window, 'pageshow').pipe(filter(event => event.persisted)),
     ).pipe(takeUntilDestroyed()).subscribe(() => void this.sync());
+
+    // A hidden page skips it: showing the page again refreshes it anyway.
+    this.changedElsewhere.pipe(
+      debounceTime(300),
+      filter(() => document.visibilityState === 'visible'),
+      takeUntilDestroyed(),
+    ).subscribe(() => void this.sync());
+    // Sent on every (re)connection, so changes made while the connection was down are picked up too.
+    this.userWebsocketsService.websocketConnectedToGroupListener$.pipe(
+      filter(event => event.group_name === `task_project_${this.projectId()}`),
+      takeUntilDestroyed(),
+    ).subscribe(() => this.changedElsewhere.next());
+    this.destroyRef.onDestroy(() => this.liveSubscription?.unsubscribe());
+  }
+
+  private async subscribeToChanges(id: number): Promise<void> {
+    this.liveSubscription?.unsubscribe();
+    this.liveSubscription = null;
+    await this.userWebsocketsService.finishedConnecting();
+    if (this.destroyRef.destroyed || id !== this.projectId()) {
+      return;
+    }
+    const subscription = await this.userWebsocketsService.websocketGroupSubscribe(
+      'task_project', {project_id: id}, () => this.changedElsewhere.next());
+    // The page may have closed or moved to another project while the server answered.
+    if (this.destroyRef.destroyed || id !== this.projectId()) {
+      subscription.unsubscribe();
+      return;
+    }
+    this.liveSubscription = subscription;
+  }
+
+  onDragStarted(event: CdkDragStart): void {
+    this.draggedRow = event.source.element.nativeElement;
+  }
+
+  // A row removed while it is dragged never reports the drag's end, but it is no longer in the page.
+  private isDragging(): boolean {
+    return this.draggedRow?.isConnected ?? false;
+  }
+
+  onDragEnded(): void {
+    this.draggedRow = null;
+    if (this.syncAfterDrag) {
+      this.syncAfterDrag = false;
+      this.changedElsewhere.next();
+    }
   }
 
   private async load(id: number): Promise<void> {
@@ -276,6 +336,10 @@ export class ProjectDetailComponent {
     } finally {
       this.isLoading.set(false);
     }
+    if (this.syncAfterLoad) {
+      this.syncAfterLoad = false;
+      void this.sync();
+    }
     void this.loadItineraryLists();
   }
 
@@ -289,17 +353,30 @@ export class ProjectDetailComponent {
 
   private async sync(): Promise<void> {
     const id = this.projectId();
-    if (id === null || this.isLoading() || this.loadError()) {
+    if (this.isLoading()) {
+      this.syncAfterLoad = true;
+      return;
+    }
+    if (id === null || this.loadError()) {
       return;
     }
     if (this.pendingWrites > 0) {
       this.syncAfterWrites = true;
       return;
     }
+    if (this.isDragging()) {
+      this.syncAfterDrag = true;
+      return;
+    }
     const version = this.writeVersion;
+    const run = ++this.syncRun;
     try {
       const {project, tasks} = await this.fetch(id);
-      if (id !== this.projectId()) {
+      if (id !== this.projectId() || run !== this.syncRun) {
+        return;
+      }
+      if (this.isDragging()) {
+        this.syncAfterDrag = true;
         return;
       }
       if (version !== this.writeVersion) {

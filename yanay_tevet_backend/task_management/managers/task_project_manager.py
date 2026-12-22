@@ -6,6 +6,8 @@ from common.simple_api.enums.status_code import StatusCode
 from common.simple_api.exceptions.rest_api_exception import RestAPIException
 from users.enums.invitation_membership_type import InvitationMembershipType
 from users.managers.invitation_manager import InvitationManager
+from users.managers.websocket_events_manager.task_project_websocket_events_manager import (
+    TaskProjectWebsocketEventManager)
 from users.models import User
 
 
@@ -32,10 +34,12 @@ class TaskProjectManager:
         if description is not None:
             project.description = description
         await project.asave()
+        await TaskProjectWebsocketEventManager(project.id).announce_change()
 
     async def set_status(self, project: TaskProject, status: ProjectStatus) -> None:
         project.status = status
         await project.asave()
+        await TaskProjectWebsocketEventManager(project.id).announce_change()
 
     async def _find_user(self, identifier: str) -> User | None:
         identifier = identifier.strip()

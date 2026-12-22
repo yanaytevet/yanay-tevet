@@ -3,6 +3,7 @@ from typing import Optional, Type
 from django.db.models import Model
 from ninja import Path, Schema
 
+from task_management.managers.task_project_manager import TaskProjectManager
 from task_management.models.task_project import TaskProject
 from task_management.permissions_checkers.project_member_permission_checker import ProjectMemberPermissionChecker
 from task_management.serializers.task_project_serializers.task_project_serializer import TaskProjectSerializer
@@ -36,3 +37,8 @@ class UpdateTaskProjectView(UpdateItemByIdAPIView):
     @classmethod
     async def check_permitted_after_object(cls, request: APIRequest, obj: TaskProject, data: Schema, path: Path) -> None:
         await ProjectMemberPermissionChecker(obj).async_raise_exception_if_not_valid(await request.future_user)
+
+    @classmethod
+    async def update_object(cls, request: APIRequest, obj: TaskProject, data: UpdateTaskProjectSchema, path: Path) -> None:
+        await TaskProjectManager(await request.future_user).update_project(
+            obj, name=data.name, description=data.description)

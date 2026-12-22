@@ -244,7 +244,7 @@ def register(mcp: FastMCP) -> None:
         user = await _get_user()
         task = await _load_task(user, task_id)
         subtask_count = await task.subtasks.acount()
-        await task.adelete()
+        await TaskManager(user).delete_task(task)
         return DeletedTaskResult(deleted_task_id=task_id, deleted_subtask_count=subtask_count)
 
     @mcp.tool(annotations=WRITE)

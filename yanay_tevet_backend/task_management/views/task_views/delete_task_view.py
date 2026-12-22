@@ -3,6 +3,7 @@ from typing import Type
 from django.db.models import Model
 from ninja import Path, Schema
 
+from task_management.managers.task_manager import TaskManager
 from task_management.models.task import Task
 from task_management.permissions_checkers.project_member_permission_checker import ProjectMemberPermissionChecker
 from common.simple_api.api_request import APIRequest
@@ -22,3 +23,7 @@ class DeleteTaskView(DeleteItemByIdAPIView):
     async def check_permitted_after_object(cls, request: APIRequest, obj: Task, data: Schema, path: Path) -> None:
         project = await obj.get_project()
         await ProjectMemberPermissionChecker(project).async_raise_exception_if_not_valid(await request.future_user)
+
+    @classmethod
+    async def delete_object(cls, request: APIRequest, obj: Task, data: Schema, path: Path) -> None:
+        await TaskManager(await request.future_user).delete_task(obj)

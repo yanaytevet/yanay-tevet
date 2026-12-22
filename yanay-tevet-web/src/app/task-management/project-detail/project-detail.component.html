@@ -60,7 +60,7 @@
             <div class="card overflow-hidden divide-y divide-line-subtle mb-6"
                  cdkDropList (cdkDropListDropped)="onDropTopLevel($event)">
                 @for (task of openTasks(); track task.id) {
-                    <div cdkDrag class="bg-layer-2">
+                    <div cdkDrag (cdkDragStarted)="onDragStarted($event)" (cdkDragEnded)="onDragEnded()" class="bg-layer-2">
                         <div *cdkDragPlaceholder class="h-12 bg-layer-3"></div>
                         <ng-container [ngTemplateOutlet]="taskGroup" [ngTemplateOutletContext]="{$implicit: task, draggable: true}"></ng-container>
                     </div>
@@ -97,7 +97,7 @@
             <div class="ms-10 ps-2 mb-1.5 border-s border-line flex flex-col"
                  cdkDropList (cdkDropListDropped)="onDropSubtask(task.id, $event)">
                 @for (subtask of subtasksByParent()[task.id]; track subtask.id) {
-                    <div cdkDrag [cdkDragDisabled]="!draggable" class="bg-layer-2">
+                    <div cdkDrag [cdkDragDisabled]="!draggable" (cdkDragStarted)="onDragStarted($event)" (cdkDragEnded)="onDragEnded()" class="bg-layer-2">
                         <div *cdkDragPlaceholder class="h-9 rounded-md bg-layer-3"></div>
                         <ng-container [ngTemplateOutlet]="taskRow"
                                       [ngTemplateOutletContext]="{$implicit: subtask, isSubtask: true, draggable: draggable}"></ng-container>

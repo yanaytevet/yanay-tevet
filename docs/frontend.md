@@ -214,3 +214,7 @@ subscription; only `disconnect()` keeps it down. A 30 s client ping keeps idle p
 subscribe frame carries the access token, so the service asks `AuthenticationService.freshAccessToken()` for
 one, which renews it first when it is within a minute of expiring. The server ignores a refused subscription
 without answering, so a page waiting on one sees nothing rather than an error.
+
+The tasks project page subscribes to `task_project` and reloads through the API on each event, which carries no
+data. The server sends it from `TaskManager` and `TaskProjectManager`, so any new way of changing a task or
+project has to go through them, or open pages won't notice. A failed announcement never fails the save.

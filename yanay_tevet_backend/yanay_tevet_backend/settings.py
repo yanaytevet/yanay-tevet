@@ -184,6 +184,9 @@ CHANNEL_LAYERS = {
                 'password': os.environ.get("REDIS_PASSWORD"),
                 'socket_timeout': 30,
             }],
+            # How long a subscription lasts, in seconds. A page subscribes again only when its connection
+            # drops, so after the default of one day a page left open would silently stop hearing changes.
+            'group_expiry': 30 * 24 * 60 * 60,
         },
     },
 }
