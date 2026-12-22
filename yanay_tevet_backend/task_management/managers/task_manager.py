@@ -112,6 +112,11 @@ class TaskManager:
             await self._validate_parent(task.project_id, fields['parent_id'], task_id=task.id)
         if 'itinerary_list_id' in fields:
             await self._validate_itinerary_link(fields['itinerary_list_id'])
+        if task.is_repeating:
+            # A page left open overnight can update a task before anything has read it today. Without
+            # the reset first, the next read would undo this update as if it were yesterday's.
+            await self.reset_due_repeating_tasks(task.project_id)
+            await task.arefresh_from_db()
         await ModelUtils.update_from_schema(task, writable)
         self._sync_completed_at(task)
         self._sync_repeating(task)
@@ -120,8 +125,9 @@ class TaskManager:
     def _sync_repeating(self, task: Task) -> None:
         if task.is_repeating:
             task.repeat_days = self._sanitized_repeat_days(task.repeat_days)
-            if task.last_reset_at is None:
-                task.last_reset_at = timezone.now()
+            # Any due reset has been applied by now, so the task is current as of this save. Advancing
+            # on every save also keeps a changed set of weekdays from making a past 4 AM due.
+            task.last_reset_at = timezone.now()
         else:
             task.repeat_days = []
             task.last_reset_at = None

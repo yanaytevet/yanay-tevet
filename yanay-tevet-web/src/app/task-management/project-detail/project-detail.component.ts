@@ -1,8 +1,10 @@
 import {NgTemplateOutlet} from '@angular/common';
 import {CdkDragDrop, DragDropModule, moveItemInArray} from '@angular/cdk/drag-drop';
 import {Component, computed, inject, signal} from '@angular/core';
+import {takeUntilDestroyed} from '@angular/core/rxjs-interop';
 import {FormControl, ReactiveFormsModule} from '@angular/forms';
 import {ActivatedRoute, RouterLink} from '@angular/router';
+import {filter, fromEvent, merge} from 'rxjs';
 import {bootstrapGripVertical} from '@ng-icons/bootstrap-icons';
 import {NgIcon, provideIcons} from '@ng-icons/core';
 import {
@@ -115,6 +117,12 @@ export class ProjectDetailComponent {
   readonly addingSubtaskFor = signal<number | null>(null);
   readonly newSubtaskCtrl = new FormControl<string>('', {nonNullable: true});
   readonly isAddingSubtask = signal<boolean>(false);
+
+  // A background refresh that overlaps a write is dropped, so it can't put back what the write changed,
+  // and runs again once the writes are done.
+  private pendingWrites = 0;
+  private writeVersion = 0;
+  private syncAfterWrites = false;
 
   readonly isOwner = computed(() => {
     const project = this.project();
@@ -244,24 +252,76 @@ export class ProjectDetailComponent {
         void this.load(id);
       }
     });
+
+    // A tab left open overnight still shows yesterday's ticks, and other people and Claude change tasks too.
+    // iPhone Safari restores a page from its back-forward cache without always firing visibilitychange.
+    merge(
+      fromEvent(document, 'visibilitychange').pipe(filter(() => document.visibilityState === 'visible')),
+      fromEvent<PageTransitionEvent>(window, 'pageshow').pipe(filter(event => event.persisted)),
+    ).pipe(takeUntilDestroyed()).subscribe(() => void this.sync());
   }
 
   private async load(id: number): Promise<void> {
     this.isLoading.set(true);
     this.loadError.set(false);
     try {
-      const [projectRes, tasksRes] = await Promise.all([
-        getTaskProjectView({path: {object_id: id}}),
-        paginateTasksView({path: {project_id: id}, query: {page: 0, page_size: 500}}),
-      ]);
-      this.project.set(projectRes.data);
-      this.tasks.set(tasksRes.data.data);
+      const {project, tasks} = await this.fetch(id);
+      this.project.set(project);
+      this.tasks.set(tasks);
     } catch {
       this.loadError.set(true);
     } finally {
       this.isLoading.set(false);
     }
     void this.loadItineraryLists();
+  }
+
+  private async fetch(id: number): Promise<{project: TaskProjectSchema; tasks: TaskSchema[]}> {
+    const [projectRes, tasksRes] = await Promise.all([
+      getTaskProjectView({path: {object_id: id}}),
+      paginateTasksView({path: {project_id: id}, query: {page: 0, page_size: 500}}),
+    ]);
+    return {project: projectRes.data, tasks: tasksRes.data.data};
+  }
+
+  private async sync(): Promise<void> {
+    const id = this.projectId();
+    if (id === null || this.isLoading() || this.loadError()) {
+      return;
+    }
+    if (this.pendingWrites > 0) {
+      this.syncAfterWrites = true;
+      return;
+    }
+    const version = this.writeVersion;
+    try {
+      const {project, tasks} = await this.fetch(id);
+      if (id !== this.projectId()) {
+        return;
+      }
+      if (version !== this.writeVersion) {
+        void this.sync();
+        return;
+      }
+      this.project.set(project);
+      this.tasks.set(tasks);
+    } catch {
+      // A failed background refresh is not actionable; the next time the page is shown retries.
+    }
+  }
+
+  private async runWrite<T>(write: () => Promise<T>): Promise<T> {
+    this.pendingWrites += 1;
+    this.writeVersion += 1;
+    try {
+      return await write();
+    } finally {
+      this.pendingWrites -= 1;
+      if (this.pendingWrites === 0 && this.syncAfterWrites) {
+        this.syncAfterWrites = false;
+        void this.sync();
+      }
+    }
   }
 
   private async loadItineraryLists(): Promise<void> {
@@ -281,7 +341,7 @@ export class ProjectDetailComponent {
     }
     this.isAdding.set(true);
     try {
-      const res = await createTaskView({body: {project_id: projectId, name}});
+      const res = await this.runWrite(() => createTaskView({body: {project_id: projectId, name}}));
       this.tasks.update(prev => [...prev, res.data]);
       this.newTaskCtrl.setValue('');
     } catch (err) {
@@ -304,7 +364,7 @@ export class ProjectDetailComponent {
     }
     this.isAddingSubtask.set(true);
     try {
-      const res = await createTaskView({body: {project_id: projectId, name, parent_id: parent.id}});
+      const res = await this.runWrite(() => createTaskView({body: {project_id: projectId, name, parent_id: parent.id}}));
       this.tasks.update(prev => [...prev, res.data]);
       this.newSubtaskCtrl.setValue('');
       this.addingSubtaskFor.set(null);
@@ -348,10 +408,13 @@ export class ProjectDetailComponent {
     if (!result) {
       return;
     }
+    // The dialog only knows done or not done. Sending an untouched status would turn in progress into
+    // to do, and mark a daily task done again after its reset.
+    const doneChanged = (result.status === 'done') !== (task.status === 'done');
     await this.patchTask(task, {
       name: result.name,
       description: result.description,
-      status: result.status,
+      ...(doneChanged ? {status: result.status} : {}),
       priority: result.priority,
       due_at: result.dueAt,
       is_repeating: result.isRepeating,
@@ -367,7 +430,7 @@ export class ProjectDetailComponent {
   private async patchTask(task: TaskSchema, body: Parameters<typeof updateTaskView>[0]['body']): Promise<void> {
     this.savingTaskId.set(task.id);
     try {
-      const res = await updateTaskView({body, path: {object_id: task.id}});
+      const res = await this.runWrite(() => updateTaskView({body, path: {object_id: task.id}}));
       this.tasks.update(prev => prev.map(t => (t.id === task.id ? res.data : t)));
     } catch (err) {
       await this.dialogService.showNotificationDialog({title: this.t().error, text: `${err}`});
@@ -393,7 +456,7 @@ export class ProjectDetailComponent {
       return;
     }
     try {
-      await deleteTaskView({path: {object_id: task.id}});
+      await this.runWrite(() => deleteTaskView({path: {object_id: task.id}}));
       this.tasks.update(prev => prev.filter(t => t.id !== task.id && t.parent_id !== task.id));
     } catch (err) {
       await this.dialogService.showNotificationDialog({title: this.t().error, text: `${err}`});
@@ -414,9 +477,9 @@ export class ProjectDetailComponent {
     this.isUpdatingStatus.set(true);
     try {
       if (this.isArchived()) {
-        await unarchiveTaskProjectView({body: {}, path: {object_id: id}});
+        await this.runWrite(() => unarchiveTaskProjectView({body: {}, path: {object_id: id}}));
       } else {
-        await archiveTaskProjectView({body: {}, path: {object_id: id}});
+        await this.runWrite(() => archiveTaskProjectView({body: {}, path: {object_id: id}}));
       }
       const res = await getTaskProjectView({path: {object_id: id}});
       this.project.set(res.data);
@@ -514,7 +577,7 @@ export class ProjectDetailComponent {
     const previous = this.tasks();
     this.tasks.set(this.applyOrder(previous, parentId, orderedIds));
     try {
-      await reorderTasksView({path: {project_id: projectId}, body: {parent_id: parentId, ordered_ids: orderedIds}});
+      await this.runWrite(() => reorderTasksView({path: {project_id: projectId}, body: {parent_id: parentId, ordered_ids: orderedIds}}));
     } catch (err) {
       this.tasks.set(previous);
       await this.dialogService.showNotificationDialog({title: this.t().error, text: `${err}`});
