@@ -72,6 +72,7 @@ export const fr: ChromeStrings = {
   firstName: 'Prénom',
   lastName: 'Nom',
   emailAddress: 'Adresse e-mail',
+  emailHint: 'Votre adresse e-mail provient de la connexion Google et ne peut pas être modifiée ici.',
   saving: 'Enregistrement...',
   saveChanges: 'Enregistrer les modifications',
   timezone: 'Fuseau horaire',

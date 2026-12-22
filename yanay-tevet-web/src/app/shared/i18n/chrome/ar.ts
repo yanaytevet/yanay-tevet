@@ -72,6 +72,7 @@ export const ar: ChromeStrings = {
   firstName: 'الاسم الأول',
   lastName: 'اسم العائلة',
   emailAddress: 'البريد الإلكتروني',
+  emailHint: 'يأتي بريدك الإلكتروني من تسجيل الدخول عبر Google، ولا يمكن تغييره هنا.',
   saving: 'جارٍ الحفظ...',
   saveChanges: 'حفظ التغييرات',
   timezone: 'المنطقة الزمنية',

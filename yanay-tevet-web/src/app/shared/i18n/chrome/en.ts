@@ -75,6 +75,7 @@ export const en = {
   firstName: 'First Name',
   lastName: 'Last Name',
   emailAddress: 'Email Address',
+  emailHint: 'Your email comes from Google sign-in and can’t be changed here.',
   saving: 'Saving...',
   saveChanges: 'Save Changes',
   timezone: 'Timezone',

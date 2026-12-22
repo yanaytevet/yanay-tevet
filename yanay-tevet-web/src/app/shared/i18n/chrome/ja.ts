@@ -72,6 +72,7 @@ export const ja: ChromeStrings = {
   firstName: '名',
   lastName: '姓',
   emailAddress: 'メールアドレス',
+  emailHint: 'メールアドレスは Google ログインのもので、ここでは変更できません。',
   saving: '保存中...',
   saveChanges: '変更を保存',
   timezone: 'タイムゾーン',

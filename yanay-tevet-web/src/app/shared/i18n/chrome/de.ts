@@ -72,6 +72,7 @@ export const de: ChromeStrings = {
   firstName: 'Vorname',
   lastName: 'Nachname',
   emailAddress: 'E-Mail-Adresse',
+  emailHint: 'Deine E-Mail-Adresse stammt aus der Google-Anmeldung und kann hier nicht geändert werden.',
   saving: 'Wird gespeichert...',
   saveChanges: 'Änderungen speichern',
   timezone: 'Zeitzone',

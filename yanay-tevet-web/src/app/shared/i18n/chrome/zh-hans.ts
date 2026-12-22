@@ -72,6 +72,7 @@ export const zhHans: ChromeStrings = {
   firstName: '名',
   lastName: '姓',
   emailAddress: '电子邮箱地址',
+  emailHint: '邮箱地址来自 Google 登录，无法在此更改。',
   saving: '正在保存...',
   saveChanges: '保存更改',
   timezone: '时区',

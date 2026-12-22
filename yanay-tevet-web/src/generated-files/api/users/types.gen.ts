@@ -233,10 +233,6 @@ export type UpdateMyUserInputSchema = {
      * Last Name
      */
     last_name: string;
-    /**
-     * Email
-     */
-    email?: string | null;
 };
 
 /**

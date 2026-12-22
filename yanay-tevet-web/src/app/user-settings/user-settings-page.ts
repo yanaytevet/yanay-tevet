@@ -44,7 +44,6 @@ export class UserSettingsPage extends BasePageComponent implements AfterViewInit
 
   readonly firstName = signal('');
   readonly lastName = signal('');
-  readonly email = signal('');
   readonly oldPassword = signal('');
   readonly newPassword = signal('');
   readonly confirmNewPassword = signal('');
@@ -149,7 +148,6 @@ export class UserSettingsPage extends BasePageComponent implements AfterViewInit
     if (user) {
       this.firstName.set(user.first_name);
       this.lastName.set(user.last_name);
-      this.email.set(user.email ?? '');
     }
     this.subscriptions.push(
       interval(20000).subscribe(() => this.now.set(new Date())),
@@ -259,7 +257,7 @@ export class UserSettingsPage extends BasePageComponent implements AfterViewInit
     this.isSavingName.set(true);
     try {
       const result = await updateMyUserView({
-        body: {first_name: this.firstName(), last_name: this.lastName(), email: this.email().trim() || null},
+        body: {first_name: this.firstName(), last_name: this.lastName()},
       });
       if (result.error) {
         const err = result.error as {detail?: string};

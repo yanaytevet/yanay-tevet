@@ -72,6 +72,7 @@ export const ru: ChromeStrings = {
   firstName: 'Имя',
   lastName: 'Фамилия',
   emailAddress: 'Электронная почта',
+  emailHint: 'Адрес электронной почты берётся из входа через Google, изменить его здесь нельзя.',
   saving: 'Сохранение...',
   saveChanges: 'Сохранить изменения',
   timezone: 'Часовой пояс',

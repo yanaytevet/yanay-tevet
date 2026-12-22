@@ -72,6 +72,7 @@ export const he: ChromeStrings = {
   firstName: 'שם פרטי',
   lastName: 'שם משפחה',
   emailAddress: 'כתובת אימייל',
+  emailHint: 'כתובת האימייל מגיעה מההתחברות עם Google, ואי אפשר לשנות אותה כאן.',
   saving: 'שומר...',
   saveChanges: 'שמירת שינויים',
   timezone: 'אזור זמן',
