@@ -3,6 +3,8 @@ from apartment_hunt.models.project_membership import ProjectMembership
 from apartment_hunt.models.rental_project import RentalProject
 from common.simple_api.enums.status_code import StatusCode
 from common.simple_api.exceptions.rest_api_exception import RestAPIException
+from users.enums.invitation_membership_type import InvitationMembershipType
+from users.managers.invitation_manager import InvitationManager
 from users.models import User
 
 
@@ -66,6 +68,7 @@ class RentalProjectManager:
                 error_code='cannot_remove_owner',
             )
         await ProjectMembership.objects.filter(project_id=project.id, user_id=target.id).adelete()
+        await InvitationManager().cancel_pending(target, InvitationMembershipType.RENTAL_PROJECT, project.id)
 
     async def list_members(self, project: RentalProject) -> list[ProjectMembership]:
         return [m async for m in ProjectMembership.objects.filter(project_id=project.id).order_by('id')]

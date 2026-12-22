@@ -89,6 +89,7 @@ class ShoppingListManager:
         await ShoppingListMembership.objects.filter(
             shopping_list_id=shopping_list.id, user_id=target.id
         ).adelete()
+        await InvitationManager().cancel_pending(target, InvitationMembershipType.SHOPPING_LIST, shopping_list.id)
 
     async def list_members(self, shopping_list: ShoppingList) -> list[ShoppingListMembership]:
         return [

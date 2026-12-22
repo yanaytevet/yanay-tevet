@@ -10,6 +10,8 @@ from itinerary_lists.models.itinerary_list_membership import ItineraryListMember
 from itinerary_lists.models.itinerary_task import ItineraryTask
 from common.simple_api.enums.status_code import StatusCode
 from common.simple_api.exceptions.rest_api_exception import RestAPIException
+from users.enums.invitation_membership_type import InvitationMembershipType
+from users.managers.invitation_manager import InvitationManager
 from users.models import User
 
 
@@ -91,6 +93,7 @@ class ItineraryListManager:
         await ItineraryListMembership.objects.filter(
             itinerary_list_id=itinerary_list.id, user_id=target.id
         ).adelete()
+        await InvitationManager().cancel_pending(target, InvitationMembershipType.ITINERARY_LIST, itinerary_list.id)
 
     async def list_members(self, itinerary_list: ItineraryList) -> list[ItineraryListMembership]:
         return [

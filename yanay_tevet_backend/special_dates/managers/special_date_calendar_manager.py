@@ -125,6 +125,7 @@ class SpecialDateCalendarManager:
                 error_code='owner_cannot_leave',
             )
         await SpecialDateCalendarMembership.objects.filter(calendar_id=calendar.id, user_id=self.user.id).adelete()
+        await InvitationManager().cancel_pending(self.user, InvitationMembershipType.SPECIAL_DATE_CALENDAR, calendar.id)
 
     async def _find_user(self, identifier: str) -> User | None:
         target = await User.objects.filter(username__iexact=identifier).afirst()
@@ -167,6 +168,9 @@ class SpecialDateCalendarManager:
                 error_code='cannot_remove_owner',
             )
         await SpecialDateCalendarMembership.objects.filter(calendar_id=calendar.id, user_id=user_id).adelete()
+        target = await User.objects.filter(id=user_id).afirst()
+        if target is not None:
+            await InvitationManager().cancel_pending(target, InvitationMembershipType.SPECIAL_DATE_CALENDAR, calendar.id)
 
     async def list_members(self, calendar: SpecialDateCalendar) -> list[SpecialDateCalendarMembership]:
         return [m async for m in SpecialDateCalendarMembership.objects.filter(calendar_id=calendar.id).order_by('created_at', 'id')]

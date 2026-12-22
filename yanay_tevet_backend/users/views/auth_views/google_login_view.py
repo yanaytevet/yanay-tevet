@@ -14,6 +14,7 @@ from common.simple_api.enums.status_code import StatusCode
 from common.simple_api.exceptions.rest_api_exception import RestAPIException
 from common.simple_api.views.simple_views.simple_post_api_view import SimplePostAPIView
 from users.managers.django_auth import DjangoAuth
+from users.managers.invitation_manager import InvitationManager
 from users.models import User
 from users.schemas.auth_schema import AuthSchema
 from users.serializers.user.user_serializer import UserSerializer
@@ -121,6 +122,8 @@ class GoogleLoginView(SimplePostAPIView):
                 error_code='user_is_inactive',
                 message='This account is not active',
             )
+        # On every sign-in, not only the first: an invitation that is still pending gets another chance.
+        await InvitationManager().apply_for_user(user)
         await DjangoAuth.async_login(api_request.response, user)
         return AuthSchema(
             is_authenticated=True,

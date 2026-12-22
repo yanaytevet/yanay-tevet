@@ -100,6 +100,7 @@ class WorkoutPlanManager:
                 error_code='cannot_remove_owner',
             )
         await WorkoutPlanMembership.objects.filter(plan_id=plan.id, user_id=target.id).adelete()
+        await InvitationManager().cancel_pending(target, InvitationMembershipType.WORKOUT_PLAN, plan.id)
 
     async def list_members(self, plan: WorkoutPlan) -> list[WorkoutPlanMembership]:
         return [m async for m in WorkoutPlanMembership.objects.filter(plan_id=plan.id).order_by('id')]

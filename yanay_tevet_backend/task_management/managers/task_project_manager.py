@@ -4,6 +4,8 @@ from task_management.models.task_project import TaskProject
 from task_management.models.task_project_membership import TaskProjectMembership
 from common.simple_api.enums.status_code import StatusCode
 from common.simple_api.exceptions.rest_api_exception import RestAPIException
+from users.enums.invitation_membership_type import InvitationMembershipType
+from users.managers.invitation_manager import InvitationManager
 from users.models import User
 
 
@@ -86,6 +88,7 @@ class TaskProjectManager:
         await TaskProjectMembership.objects.filter(
             project_id=project.id, user_id=target.id
         ).adelete()
+        await InvitationManager().cancel_pending(target, InvitationMembershipType.TASK_PROJECT, project.id)
 
     async def list_members(self, project: TaskProject) -> list[TaskProjectMembership]:
         return [
