@@ -158,7 +158,7 @@ export const fr: ApartmentHuntStrings = {
     deletePhoto: 'Supprimer la photo',
     create: 'Créer l’appartement',
     saveFailed: 'Impossible d’enregistrer l’appartement : {error}',
-    uploadFailed: 'Impossible d’importer l’image : {error}',
-    deletePhotoFailed: 'Impossible de supprimer l’image : {error}',
+    uploadFailed: 'Impossible d’importer la photo : {error}',
+    deletePhotoFailed: 'Impossible de supprimer la photo : {error}',
   },
 };

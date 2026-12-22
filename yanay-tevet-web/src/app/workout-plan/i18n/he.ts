@@ -7,7 +7,7 @@ export const he: WorkoutStrings = {
   planName: 'שם התוכנית',
   createPlan: 'יצירת תוכנית',
   emptyPlansTitle: 'בנו את התוכנית הראשונה',
-  emptyPlansText: 'הוסיפו סוגי ימים כמו יום א׳ ויום ב׳, ואז את התרגילים של כל יום.',
+  emptyPlansText: 'הוסיפו ימים כמו יום א׳ ויום ב׳, ואז את התרגילים של כל יום.',
   loadingPlans: 'טוען תוכניות',
   loadingPlan: 'טוען תוכנית',
   loadingWorkout: 'טוען אימון',

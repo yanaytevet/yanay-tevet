@@ -7,7 +7,7 @@ export const ru: WorkoutStrings = {
   planName: 'Название плана',
   createPlan: 'Создать план',
   emptyPlansTitle: 'Создайте первый план',
-  emptyPlansText: 'Добавьте типы дней, например «День A» и «День B», а затем упражнения для каждого.',
+  emptyPlansText: 'Добавьте дни, например «День A» и «День B», а затем упражнения для каждого.',
   loadingPlans: 'Загрузка планов',
   loadingPlan: 'Загрузка плана',
   loadingWorkout: 'Загрузка тренировки',

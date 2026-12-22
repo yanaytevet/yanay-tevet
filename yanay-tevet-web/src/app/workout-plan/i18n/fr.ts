@@ -7,7 +7,7 @@ export const fr: WorkoutStrings = {
   planName: 'Nom du programme',
   createPlan: 'Créer le programme',
   emptyPlansTitle: 'Créez votre premier programme',
-  emptyPlansText: 'Ajoutez des types de jour comme Jour A et Jour B, puis les exercices de chacun.',
+  emptyPlansText: 'Ajoutez des jours comme Jour A et Jour B, puis les exercices de chacun.',
   loadingPlans: 'Chargement des programmes',
   loadingPlan: 'Chargement du programme',
   loadingWorkout: 'Chargement de la séance',

@@ -170,8 +170,8 @@ export const en = {
     deletePhoto: 'Delete photo',
     create: 'Create apartment',
     saveFailed: 'Failed to save apartment: {error}',
-    uploadFailed: 'Failed to upload image: {error}',
-    deletePhotoFailed: 'Failed to delete image: {error}',
+    uploadFailed: 'Failed to upload photo: {error}',
+    deletePhotoFailed: 'Failed to delete photo: {error}',
   },
 };
 

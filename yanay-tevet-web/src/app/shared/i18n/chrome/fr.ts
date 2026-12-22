@@ -42,8 +42,8 @@ export const fr: ChromeStrings = {
   tryForFree: 'Essayer gratuitement',
   descriptions: {
     genre: 'Entraînez votre oreille aux genres de musique électronique',
-    dates: 'Anniversaires, dates clés et commémorations — en calendrier hébraïque et grégorien',
-    datesShort: 'Anniversaires et dates clés en calendrier hébraïque et grégorien',
+    dates: 'Anniversaires, dates clés et commémorations — en dates hébraïques et grégoriennes',
+    datesShort: 'Anniversaires et dates clés en dates hébraïques et grégoriennes',
     tasks: 'Projets, tâches et sous-tâches avec échéances, priorités et partage',
     shopping: 'Listes de courses partagées — cochez les articles et rajoutez-les depuis l’historique',
     home: 'Trouvez votre prochain logement — cherchez des appartements et gérez vos locataires',

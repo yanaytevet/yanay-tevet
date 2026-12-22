@@ -158,7 +158,7 @@ export const zhHans: ApartmentHuntStrings = {
     deletePhoto: '删除照片',
     create: '创建房源',
     saveFailed: '房源保存失败：{error}',
-    uploadFailed: '图片上传失败：{error}',
-    deletePhotoFailed: '图片删除失败：{error}',
+    uploadFailed: '照片上传失败：{error}',
+    deletePhotoFailed: '照片删除失败：{error}',
   },
 };

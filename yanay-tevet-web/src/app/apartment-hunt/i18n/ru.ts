@@ -163,7 +163,7 @@ export const ru: ApartmentHuntStrings = {
     deletePhoto: 'Удалить фото',
     create: 'Создать квартиру',
     saveFailed: 'Не удалось сохранить квартиру: {error}',
-    uploadFailed: 'Не удалось загрузить изображение: {error}',
-    deletePhotoFailed: 'Не удалось удалить изображение: {error}',
+    uploadFailed: 'Не удалось загрузить фото: {error}',
+    deletePhotoFailed: 'Не удалось удалить фото: {error}',
   },
 };

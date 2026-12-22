@@ -42,8 +42,8 @@ export const de: ChromeStrings = {
   tryForFree: 'Kostenlos testen',
   descriptions: {
     genre: 'Trainiere dein Gehör für Genres der elektronischen Musik',
-    dates: 'Geburtstage, Jahrestage und Gedenktage – nach hebräischem und gregorianischem Kalender',
-    datesShort: 'Geburtstage und Jahrestage nach hebräischem und gregorianischem Kalender',
+    dates: 'Geburtstage, Jahrestage und Gedenktage – nach hebräischem und gregorianischem Datum',
+    datesShort: 'Geburtstage und Jahrestage nach hebräischem und gregorianischem Datum',
     tasks: 'Projekte, Aufgaben und Unteraufgaben mit Fälligkeiten, Prioritäten und Teilen',
     shopping: 'Geteilte Einkaufslisten – Artikel abhaken und aus dem Verlauf wieder hinzufügen',
     home: 'Finde dein nächstes Zuhause – Wohnungen suchen und Mieter verwalten',

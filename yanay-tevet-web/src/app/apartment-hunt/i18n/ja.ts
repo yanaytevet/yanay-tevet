@@ -158,7 +158,7 @@ export const ja: ApartmentHuntStrings = {
     deletePhoto: '写真を削除',
     create: '物件を作成',
     saveFailed: '物件を保存できませんでした：{error}',
-    uploadFailed: '画像をアップロードできませんでした：{error}',
-    deletePhotoFailed: '画像を削除できませんでした：{error}',
+    uploadFailed: '写真をアップロードできませんでした：{error}',
+    deletePhotoFailed: '写真を削除できませんでした：{error}',
   },
 };

@@ -10,7 +10,7 @@ export const en = {
   planName: 'Plan name',
   createPlan: 'Create plan',
   emptyPlansTitle: 'Build your first plan',
-  emptyPlansText: 'Add day types like Day A and Day B, then the exercises for each.',
+  emptyPlansText: 'Add days like Day A and Day B, then the exercises for each.',
   loadingPlans: 'Loading plans',
   loadingPlan: 'Loading plan',
   loadingWorkout: 'Loading workout',

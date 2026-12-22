@@ -7,7 +7,7 @@ export const es: WorkoutStrings = {
   planName: 'Nombre del plan',
   createPlan: 'Crear plan',
   emptyPlansTitle: 'Crea tu primer plan',
-  emptyPlansText: 'Añade tipos de día como Día A y Día B, y luego los ejercicios de cada uno.',
+  emptyPlansText: 'Añade días como Día A y Día B, y luego los ejercicios de cada uno.',
   loadingPlans: 'Cargando planes',
   loadingPlan: 'Cargando plan',
   loadingWorkout: 'Cargando entrenamiento',

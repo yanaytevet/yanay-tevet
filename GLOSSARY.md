@@ -59,6 +59,11 @@ Avoid: special date (only the app is called that).
 Avoid: using it for the Hebrew or Gregorian system where both could be meant; say "Hebrew date" or
 "Gregorian date".
 
+## Dream Diary
+
+**Dream**: one dream written down in the diary, with its date and picture.
+Avoid: entry, record.
+
 ## Genre Trainer
 
 **Genre**: what a track is and what you guess in Hard mode, such as Goa.

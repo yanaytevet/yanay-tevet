@@ -158,7 +158,7 @@ export const de: ApartmentHuntStrings = {
     deletePhoto: 'Foto löschen',
     create: 'Wohnung anlegen',
     saveFailed: 'Wohnung konnte nicht gespeichert werden: {error}',
-    uploadFailed: 'Bild konnte nicht hochgeladen werden: {error}',
-    deletePhotoFailed: 'Bild konnte nicht gelöscht werden: {error}',
+    uploadFailed: 'Foto konnte nicht hochgeladen werden: {error}',
+    deletePhotoFailed: 'Foto konnte nicht gelöscht werden: {error}',
   },
 };

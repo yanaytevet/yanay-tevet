@@ -8,7 +8,7 @@ export const ar: WorkoutStrings = {
   planName: 'اسم الخطة',
   createPlan: 'إنشاء الخطة',
   emptyPlansTitle: 'أنشئ خطتك الأولى',
-  emptyPlansText: 'أضف أنواع أيام مثل اليوم أ واليوم ب، ثم تمارين كل يوم.',
+  emptyPlansText: 'أضف أيامًا مثل اليوم أ واليوم ب، ثم تمارين كل يوم.',
   loadingPlans: 'جارٍ تحميل الخطط',
   loadingPlan: 'جارٍ تحميل الخطة',
   loadingWorkout: 'جارٍ تحميل الحصة',
