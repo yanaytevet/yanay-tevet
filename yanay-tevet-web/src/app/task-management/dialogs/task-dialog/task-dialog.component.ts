@@ -38,7 +38,7 @@ export interface TaskDialogData {
   itineraryLists: TaskDialogItineraryList[];
 }
 
-export interface TaskDialogResult {
+interface TaskDialogValues {
   name: string;
   description: string;
   status: TaskStatus;
@@ -48,6 +48,9 @@ export interface TaskDialogResult {
   repeatDays: number[];
   itineraryListId: number | null;
 }
+
+/** Only the fields the user changed, so a save can't put back old values of the others. */
+export type TaskDialogResult = Partial<TaskDialogValues>;
 
 @Component({
   selector: 'app-task-dialog',
@@ -67,6 +70,9 @@ export class TaskDialogComponent extends BaseDialogComponent<TaskDialogData, Tas
   readonly itineraryListCtrl = new FormControl<number | null>(null);
 
   readonly isDone = signal<boolean>(false);
+  // The dialog only switches done on and off: a task that wasn't done keeps the status it came with.
+  private readonly openStatus: TaskStatus = this.data.status === 'done' ? 'todo' : this.data.status;
+  readonly status = computed<TaskStatus>(() => this.isDone() ? 'done' : this.openStatus);
   readonly isRepeating = signal<boolean>(false);
   readonly repeatDays = signal<number[]>([]);
 
@@ -89,6 +95,8 @@ export class TaskDialogComponent extends BaseDialogComponent<TaskDialogData, Tas
   private readonly nameValue = toSignal(this.nameCtrl.valueChanges, {initialValue: ''});
   readonly canSave = computed(() => !!this.nameValue()?.trim());
 
+  private readonly initialValues: TaskDialogValues;
+
   protected readonly featherRotateCcw = featherRotateCcw;
   protected readonly featherX = featherX;
 
@@ -104,6 +112,8 @@ export class TaskDialogComponent extends BaseDialogComponent<TaskDialogData, Tas
     if (this.data.dueAt) {
       this.dueAtCtrl.setValue(this.toDatetimeLocal(this.data.dueAt));
     }
+    // Read back from the controls, which drop seconds and outer spaces, so that alone isn't a change.
+    this.initialValues = this.readValues();
   }
 
   toggleDone(): void {
@@ -126,22 +136,33 @@ export class TaskDialogComponent extends BaseDialogComponent<TaskDialogData, Tas
   }
 
   onSave(): void {
-    const name = this.nameCtrl.value.trim();
-    if (!name) {
+    const values = this.readValues();
+    if (!values.name) {
       return;
     }
+    const changes: TaskDialogResult = Object.fromEntries(
+      Object.entries(values).filter(([key, value]) =>
+        JSON.stringify(value) !== JSON.stringify(this.initialValues[key as keyof TaskDialogValues])));
+    // One setting in two fields: the server drops repeat days sent for a task that no longer repeats.
+    if (changes.isRepeating !== undefined || changes.repeatDays !== undefined) {
+      changes.isRepeating = values.isRepeating;
+      changes.repeatDays = values.repeatDays;
+    }
+    this.emitClose(changes);
+  }
+
+  private readValues(): TaskDialogValues {
     const local = this.dueAtCtrl.value.trim();
-    const status: TaskStatus = this.isDone() ? 'done' : 'todo';
-    this.emitClose({
-      name,
+    return {
+      name: this.nameCtrl.value.trim(),
       description: this.descriptionCtrl.value.trim(),
-      status,
+      status: this.status(),
       priority: this.priorityCtrl.value,
       dueAt: local ? new Date(local).toISOString() : null,
       isRepeating: this.isRepeating(),
       repeatDays: this.isRepeating() ? this.repeatDays() : [],
       itineraryListId: this.itineraryListCtrl.value ?? null,
-    });
+    };
   }
 
   onClose(): void {

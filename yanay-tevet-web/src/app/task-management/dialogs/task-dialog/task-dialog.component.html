@@ -29,7 +29,7 @@
                         [attr.aria-pressed]="isDone()"
                         (click)="toggleDone()">
                     <app-checkbox-mark [checked]="isDone()"/>
-                    <span class="text-body text-writing">{{ isDone() ? t().statuses.done : t().statuses.todo }}</span>
+                    <span class="text-body text-writing">{{ t().statuses[status()] }}</span>
                 </button>
             </div>
         }

@@ -405,16 +405,14 @@ export class ProjectDetailComponent {
       },
       50,
     );
-    if (!result) {
+    if (!result || Object.keys(result).length === 0) {
       return;
     }
-    // The dialog only knows done or not done. Sending an untouched status would turn in progress into
-    // to do, and mark a daily task done again after its reset.
-    const doneChanged = (result.status === 'done') !== (task.status === 'done');
+    // Fields the user didn't change are undefined here, and are left out of the request.
     await this.patchTask(task, {
       name: result.name,
       description: result.description,
-      ...(doneChanged ? {status: result.status} : {}),
+      status: result.status,
       priority: result.priority,
       due_at: result.dueAt,
       is_repeating: result.isRepeating,
