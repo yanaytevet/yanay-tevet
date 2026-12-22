@@ -1,8 +1,10 @@
 from datetime import datetime
 from typing import Optional
 
+from django.db.models import Count, Q, QuerySet
 from ninja import Schema
 
+from itinerary_lists.models.itinerary_list import ItineraryList
 from task_management.enums.task_priority import TaskPriority
 from task_management.enums.task_status import TaskStatus
 from task_management.models.task import Task
@@ -45,9 +47,33 @@ class TaskWritableSchema(Schema):
 
 class TaskSerializer(Serializer[TaskSchema]):
     async def inner_serialize(self, obj: Task) -> TaskSchema:
-        itinerary_list = await obj.get_itinerary_list()
-        subtask_count = await obj.subtasks.acount()
-        done_subtask_count = await obj.subtasks.filter(status=TaskStatus.DONE).acount()
+        return (await self._serialize_all([obj]))[0]
+
+    async def serialize_query(self, cursor: QuerySet) -> list[TaskSchema]:
+        return await self._serialize_all([task async for task in cursor])
+
+    async def _serialize_all(self, tasks: list[Task]) -> list[TaskSchema]:
+        """Two queries however many tasks there are: the subtask counts and the itinerary list names."""
+        # order_by() drops the model's default ordering, which would otherwise join the GROUP BY.
+        counts = {
+            row['parent_id']: row
+            async for row in Task.objects.filter(parent_id__in=[task.id for task in tasks]).order_by()
+            .values('parent_id')
+            .annotate(total=Count('id'), done=Count('id', filter=Q(status=TaskStatus.DONE)))
+        }
+        list_ids = {task.itinerary_list_id for task in tasks if task.itinerary_list_id is not None}
+        list_names = {
+            row['id']: row['name']
+            async for row in ItineraryList.objects.filter(id__in=list_ids).values('id', 'name')
+        }
+        no_subtasks = {'total': 0, 'done': 0}
+        return [
+            self._build(task, counts.get(task.id, no_subtasks), list_names.get(task.itinerary_list_id))
+            for task in tasks
+        ]
+
+    @classmethod
+    def _build(cls, obj: Task, subtask_counts: dict[str, int], itinerary_list_name: str | None) -> TaskSchema:
         return TaskSchema(
             id=obj.id,
             project_id=obj.project_id,
@@ -62,9 +88,9 @@ class TaskSerializer(Serializer[TaskSchema]):
             is_repeating=obj.is_repeating,
             repeat_days=obj.repeat_days,
             itinerary_list_id=obj.itinerary_list_id,
-            itinerary_list_name=itinerary_list.name if itinerary_list else None,
-            subtask_count=subtask_count,
-            done_subtask_count=done_subtask_count,
+            itinerary_list_name=itinerary_list_name,
+            subtask_count=subtask_counts['total'],
+            done_subtask_count=subtask_counts['done'],
             created_at=obj.created_at,
             updated_at=obj.updated_at,
         )

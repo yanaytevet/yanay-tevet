@@ -1,17 +1,23 @@
+from typing import Annotated
+
 from mcp.server.fastmcp import FastMCP
 from mcp.types import ToolAnnotations
+from pydantic import Field
 
 from common.simple_api.exceptions.object_doesnt_exist_api_exception import ObjectDoesntExistAPIException
 from mcp_server.mcp.context import get_current_user
 from mcp_server.mcp.schemas.task_schemas import (
+    INCLUDE_DESCRIPTION_DESCRIPTION,
     DeletedTaskResult,
     NewTask,
     ReorderedTasksResult,
     TaskChanges,
     TaskProjectDetails,
+    TaskSummary,
 )
 from mcp_server.mcp.tool_errors import handle_tool_errors
 from task_management.enums.project_status import ProjectStatus
+from task_management.enums.task_priority import TaskPriority
 from task_management.enums.task_status import TaskStatus
 from task_management.managers.task_manager import TaskManager
 from task_management.managers.task_project_manager import TaskProjectManager
@@ -33,6 +39,8 @@ from users.models import User
 READ_ONLY = ToolAnnotations(readOnlyHint=True)
 WRITE = ToolAnnotations(readOnlyHint=False, destructiveHint=False)
 DESTRUCTIVE = ToolAnnotations(readOnlyHint=False, destructiveHint=True)
+
+MAX_DESCRIPTION_LINE_LENGTH = 200
 
 
 async def _get_user() -> User:
@@ -59,6 +67,17 @@ async def _load_task(user: User, task_id: int) -> Task:
     return task
 
 
+def _labelled_lines(description: str, labels: list[str]) -> list[str]:
+    """The description's lines that start with one of the labels and a colon, cut to a readable length."""
+    prefixes = tuple(f'{label.strip().rstrip(":").lower()}:' for label in labels if label.strip(' :'))
+    lines = [line.strip() for line in description.splitlines()]
+    return [line[:MAX_DESCRIPTION_LINE_LENGTH] for line in lines if line.lower().startswith(prefixes)]
+
+
+def _without_description(task: TaskSchema) -> TaskSchema:
+    return task.model_copy(update={'description': ''})
+
+
 def register(mcp: FastMCP) -> None:
     @mcp.tool(annotations=READ_ONLY)
     @handle_tool_errors
@@ -76,7 +95,8 @@ def register(mcp: FastMCP) -> None:
     @handle_tool_errors
     async def get_task_project(project_id: int, include_done: bool = False) -> TaskProjectDetails:
         """Get a project and its tasks (flat, in display order; subtasks carry parent_id). Done tasks
-        are left out unless include_done is true."""
+        are left out unless include_done is true. Descriptions come in full, which is long for a big
+        project: list_tasks gives a short list, and get_task one task in full."""
         user = await _get_user()
         project = await _load_project(user, project_id)
         await TaskManager(user).reset_due_repeating_tasks(project.id)
@@ -87,6 +107,47 @@ def register(mcp: FastMCP) -> None:
             project=await TaskProjectSerializer().serialize(project),
             tasks=await TaskSerializer().serialize_query(tasks),
         )
+
+    @mcp.tool(annotations=READ_ONLY)
+    @handle_tool_errors
+    async def list_tasks(
+        project_id: int,
+        include_done: bool = False,
+        description_labels: Annotated[list[str], Field(
+            description='Also return the description lines that start with these labels, e.g. ["Size"] for '
+                        'a line "Size: quick". Long lines are cut.',
+        )] = [],
+    ) -> list[TaskSummary]:
+        """List a project's tasks without their descriptions (flat, in display order; subtasks carry
+        parent_id). Done tasks are left out unless include_done is true. Read one in full with get_task."""
+        user = await _get_user()
+        project = await _load_project(user, project_id)
+        await TaskManager(user).reset_due_repeating_tasks(project.id)
+        tasks = Task.objects.filter(project_id=project.id).order_by('order', 'id')
+        if not include_done:
+            tasks = tasks.exclude(status=TaskStatus.DONE)
+        return [
+            TaskSummary(
+                id=task.id,
+                parent_id=task.parent_id,
+                name=task.name,
+                status=TaskStatus(task.status),
+                priority=TaskPriority(task.priority),
+                due_at=task.due_at,
+                description_lines=_labelled_lines(task.description, description_labels),
+            )
+            async for task in tasks
+        ]
+
+    @mcp.tool(annotations=READ_ONLY)
+    @handle_tool_errors
+    async def get_task(task_id: int) -> TaskSchema:
+        """Get one task in full, with its description and subtask counts."""
+        user = await _get_user()
+        task = await _load_task(user, task_id)
+        await TaskManager(user).reset_due_repeating_tasks(task.project_id)
+        await task.arefresh_from_db()
+        return await TaskSerializer().serialize(task)
 
     @mcp.tool(annotations=WRITE)
     @handle_tool_errors
@@ -116,7 +177,11 @@ def register(mcp: FastMCP) -> None:
 
     @mcp.tool(annotations=WRITE)
     @handle_tool_errors
-    async def create_tasks(project_id: int, tasks: list[NewTask]) -> list[TaskSchema]:
+    async def create_tasks(
+        project_id: int,
+        tasks: list[NewTask],
+        include_description: Annotated[bool, Field(description=INCLUDE_DESCRIPTION_DESCRIPTION)] = True,
+    ) -> list[TaskSchema]:
         """Create one or more tasks in a project, each optionally with subtasks. New tasks are added at
         the end of their group. Tasks are created in order; if one fails, the ones before it remain."""
         user = await _get_user()
@@ -138,17 +203,23 @@ def register(mcp: FastMCP) -> None:
                 )
                 created.append(subtask)
         serializer = TaskSerializer()
-        return [await serializer.serialize(task) for task in created]
+        results = [await serializer.serialize(task) for task in created]
+        return results if include_description else [_without_description(result) for result in results]
 
     @mcp.tool(annotations=WRITE)
     @handle_tool_errors
-    async def update_task(task_id: int, changes: TaskChanges) -> TaskSchema:
+    async def update_task(
+        task_id: int,
+        changes: TaskChanges,
+        include_description: Annotated[bool, Field(description=INCLUDE_DESCRIPTION_DESCRIPTION)] = True,
+    ) -> TaskSchema:
         """Update a task — e.g. mark it done (status 'done'), rename it, reprioritize, reschedule or
         move it under another task. Only the fields included in `changes` are modified."""
         user = await _get_user()
         task = await _load_task(user, task_id)
         await TaskManager(user).update_task(task, TaskWritableSchema(**changes.model_dump(exclude_unset=True)))
-        return await TaskSerializer().serialize(task)
+        result = await TaskSerializer().serialize(task)
+        return result if include_description else _without_description(result)
 
     @mcp.tool(annotations=DESTRUCTIVE)
     @handle_tool_errors

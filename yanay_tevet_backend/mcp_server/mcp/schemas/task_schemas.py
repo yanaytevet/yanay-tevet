@@ -14,6 +14,10 @@ REPEAT_DAYS_DESCRIPTION = (
     'as ints 0=Sunday .. 6=Saturday. Empty means every day. Ignored unless is_repeating.'
 )
 
+INCLUDE_DESCRIPTION_DESCRIPTION = (
+    'False returns the description empty, to keep the reply short. It is saved in full either way.'
+)
+
 
 class NewSubtask(Schema):
     name: str
@@ -56,6 +60,17 @@ class TaskProjectDetails(Schema):
     project: TaskProjectSchema
     # Flat, in display order; subtasks carry their parent's id in parent_id.
     tasks: list[TaskSchema]
+
+
+class TaskSummary(Schema):
+    id: int
+    parent_id: Optional[int]
+    name: str
+    status: TaskStatus
+    priority: TaskPriority
+    due_at: Optional[datetime]
+    # The description lines asked for with description_labels; get_task has the whole description.
+    description_lines: list[str]
 
 
 class DeletedTaskResult(Schema):
