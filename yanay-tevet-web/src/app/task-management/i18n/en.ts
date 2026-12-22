@@ -129,6 +129,7 @@ export const en = {
     doesNotRepeat: 'Does not repeat',
     linkedList: 'Linked itinerary list',
     none: 'None',
+    changedElsewhere: 'This task changed since you opened it. Your edits are kept below. Saving them replaces the newer version:',
   },
 };
 

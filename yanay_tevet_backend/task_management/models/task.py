@@ -57,6 +57,13 @@ class Task(models.Model):
     repeat_days = models.JSONField(default=list, blank=True)
     last_reset_at = models.DateTimeField(null=True, blank=True)
 
+    # When each field last changed, as {field name: ISO datetime}. A save that says which version of the task
+    # it read is refused when a field it changes is newer than that. Fields unchanged since this was added are
+    # missing. Written by TaskManager. The database default lets the previous release, which doesn't know this
+    # column, still add tasks during a deploy or after a rollback.
+    field_changed_at = models.JSONField(
+        default=dict, db_default=models.Value({}, output_field=models.JSONField()), blank=True)
+
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 

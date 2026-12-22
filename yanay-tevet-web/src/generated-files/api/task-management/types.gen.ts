@@ -448,9 +448,9 @@ export type CreateTaskSchema = {
 };
 
 /**
- * TaskWritableSchema
+ * TaskUpdateSchema
  */
-export type TaskWritableSchema = {
+export type TaskUpdateSchema = {
     /**
      * Name
      */
@@ -485,6 +485,10 @@ export type TaskWritableSchema = {
      * Itinerary List Id
      */
     itinerary_list_id?: number | null;
+    /**
+     * Seen Updated At
+     */
+    seen_updated_at?: string | null;
 };
 
 export type PaginateTaskProjectsViewData = {
@@ -826,7 +830,7 @@ export type GetTaskViewResponses = {
 export type GetTaskViewResponse = GetTaskViewResponses[keyof GetTaskViewResponses];
 
 export type UpdateTaskViewData = {
-    body: TaskWritableSchema;
+    body: TaskUpdateSchema;
     path: {
         /**
          * Object Id

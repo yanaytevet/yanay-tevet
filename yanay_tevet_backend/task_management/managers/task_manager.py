@@ -1,12 +1,15 @@
 from datetime import datetime, timedelta
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
-from django.db.models import Max
+from asgiref.sync import async_to_sync, sync_to_async
+from django.db import transaction
+from django.db.models import F, Func, JSONField, Max, Value
 from django.utils import timezone
 
 from itinerary_lists.models.itinerary_list import ItineraryList
 from itinerary_lists.models.itinerary_list_membership import ItineraryListMembership
 from task_management.enums.task_status import TaskStatus
+from task_management.exceptions.task_changed_exception import TaskChangedException
 from task_management.models.task import Task
 from task_management.models.task_project import TaskProject
 from task_management.serializers.task_serializers.task_serializer import TaskWritableSchema
@@ -85,6 +88,12 @@ class TaskManager:
                 status=TaskStatus.TODO,
                 completed_at=None,
                 last_reset_at=now,
+                updated_at=now,
+                # Merged in the database (||), so it can't drop what a save at the same moment records.
+                field_changed_at=Func(
+                    F('field_changed_at'), Value({'status': now.isoformat()}, output_field=JSONField()),
+                    template='%(expressions)s', arg_joiner=' || ', output_field=JSONField(),
+                ),
             )
             # Advance the boundary for tasks already in TODO too. Otherwise their
             # last_reset_at stays stale, and they would be wrongly reset the moment
@@ -106,7 +115,11 @@ class TaskManager:
         await task.asave()
         return task
 
-    async def update_task(self, task: Task, writable: TaskWritableSchema) -> None:
+    async def update_task(
+        self, task: Task, writable: TaskWritableSchema, seen_updated_at: datetime | None = None,
+    ) -> None:
+        """Change the fields set on writable. Given seen_updated_at, the updated_at of the task as the caller
+        read it, raises TaskChangedException if one of those fields was also changed since."""
         fields = writable.model_dump(exclude_unset=True)
         if 'parent_id' in fields:
             await self._validate_parent(task.project_id, fields['parent_id'], task_id=task.id)
@@ -116,11 +129,58 @@ class TaskManager:
             # A page left open overnight can update a task before anything has read it today. Without
             # the reset first, the next read would undo this update as if it were yesterday's.
             await self.reset_due_repeating_tasks(task.project_id)
-            await task.arefresh_from_db()
-        await ModelUtils.update_from_schema(task, writable)
-        self._sync_completed_at(task)
-        self._sync_repeating(task)
-        await task.asave()
+        await sync_to_async(self._save_changes)(task.id, writable, seen_updated_at)
+        await task.arefresh_from_db()
+
+    def _save_changes(self, task_id: int, writable: TaskWritableSchema, seen_updated_at: datetime | None) -> None:
+        # Two saves of one task take turns, so each checks and changes what the other left.
+        with transaction.atomic():
+            task = Task.objects.select_for_update().get(id=task_id)
+            before = self._tracked_values(task)
+            changed_at = dict(task.field_changed_at)
+            async_to_sync(ModelUtils.update_from_schema)(task, writable)
+            if seen_updated_at is not None:
+                self._raise_if_changed_since(seen_updated_at, task, before)
+            self._sync_completed_at(task)
+            self._sync_repeating(task)
+            now = timezone.now().isoformat()
+            after = self._tracked_values(task)
+            task.field_changed_at = {
+                **changed_at, **{field: now for field, value in after.items() if value != before[field]},
+            }
+            task.save()
+
+    def _tracked_values(self, task: Task) -> dict[str, object]:
+        return {
+            'name': task.name,
+            'description': task.description,
+            'status': task.status,
+            'priority': task.priority,
+            'due_at': task.due_at,
+            'is_repeating': task.is_repeating,
+            'repeat_days': task.repeat_days,
+            'parent_id': task.parent_id,
+            'itinerary_list_id': task.itinerary_list_id,
+        }
+
+    def _raise_if_changed_since(
+        self, seen_updated_at: datetime, task: Task, current: dict[str, object],
+    ) -> None:
+        """The task already carries the wanted changes, and current holds the values saved now."""
+        changed_at = task.field_changed_at
+        wanted = self._tracked_values(task)
+        seen = self._to_milliseconds(seen_updated_at)
+        newer = {
+            field: value for field, value in current.items()
+            if wanted[field] != value and field in changed_at
+            and self._to_milliseconds(datetime.fromisoformat(changed_at[field])) > seen
+        }
+        if newer:
+            raise TaskChangedException(newer, task.updated_at)
+
+    def _to_milliseconds(self, moment: datetime) -> datetime:
+        # The web API sends times with milliseconds only, so a finer comparison would refuse a caller's own save.
+        return moment.replace(microsecond=moment.microsecond // 1000 * 1000)
 
     def _sync_repeating(self, task: Task) -> None:
         if task.is_repeating:

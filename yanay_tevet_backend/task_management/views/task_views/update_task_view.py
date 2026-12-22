@@ -6,7 +6,7 @@ from ninja import Path, Schema
 from task_management.managers.task_manager import TaskManager
 from task_management.models.task import Task
 from task_management.permissions_checkers.project_member_permission_checker import ProjectMemberPermissionChecker
-from task_management.serializers.task_serializers.task_serializer import TaskSerializer, TaskWritableSchema
+from task_management.serializers.task_serializers.task_serializer import TaskSerializer, TaskUpdateSchema
 from common.simple_api.api_request import APIRequest
 from common.simple_api.serializers.serializer import Serializer
 from common.simple_api.views.update_views.update_item_by_id_api_view import UpdateItemByIdAPIView
@@ -15,7 +15,7 @@ from common.simple_api.views.update_views.update_item_by_id_api_view import Upda
 class UpdateTaskView(UpdateItemByIdAPIView):
     @classmethod
     def get_data_schema(cls) -> Type[Schema]:
-        return TaskWritableSchema
+        return TaskUpdateSchema
 
     @classmethod
     def get_serializer(cls) -> Serializer:
@@ -35,6 +35,6 @@ class UpdateTaskView(UpdateItemByIdAPIView):
         await ProjectMemberPermissionChecker(project).async_raise_exception_if_not_valid(await request.future_user)
 
     @classmethod
-    async def update_object(cls, request: APIRequest, obj: Task, data: TaskWritableSchema, path: Path) -> None:
+    async def update_object(cls, request: APIRequest, obj: Task, data: TaskUpdateSchema, path: Path) -> None:
         user = await request.future_user
-        await TaskManager(user).update_task(obj, data)
+        await TaskManager(user).update_task(obj, data, seen_updated_at=data.seen_updated_at)

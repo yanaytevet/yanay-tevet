@@ -119,5 +119,6 @@ export const ja: TasksStrings = {
     doesNotRepeat: '繰り返しなし',
     linkedList: 'リンクする持ち物リスト',
     none: 'なし',
+    changedElsewhere: '開いた後に、このタスクが変更されました。編集内容は下に残っています。保存すると、次の新しい内容が置き換えられます:',
   },
 };

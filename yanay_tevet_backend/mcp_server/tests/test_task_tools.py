@@ -88,6 +88,19 @@ class TaskToolsTest(TestCase):
         await self.task.arefresh_from_db()
         self.assertEqual(self.task.description, DESCRIPTION)
 
+    async def test_an_update_based_on_an_old_read_is_refused_with_the_newer_value(self) -> None:
+        seen = (await self.call('get_task', {'task_id': self.task.id}))['updated_at']
+        await self.call('update_task', {'task_id': self.task.id, 'changes': {'description': 'Newer text'}})
+        mine = {'task_id': self.task.id, 'changes': {'description': 'Mine'}}
+        with self.assertRaisesRegex(ToolError, 'Newer text') as raised:
+            await self.call('update_task', {**mine, 'seen_updated_at': seen})
+        # The version in the error is the one to save with next.
+        newer_version = str(raised.exception).split('seen_updated_at=')[1].split()[0]
+        saved = await self.call('update_task', {**mine, 'seen_updated_at': newer_version})
+        self.assertEqual(saved['description'], 'Mine')
+        with self.assertRaisesRegex(ToolError, 'timezone'):
+            await self.call('update_task', {**mine, 'seen_updated_at': '2026-12-22T13:49:50'})
+
 
 class TaskSerializerQueriesTest(TestCase):
     def test_the_number_of_queries_does_not_grow_with_the_tasks(self) -> None:

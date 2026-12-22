@@ -120,5 +120,6 @@ export const fr: TasksStrings = {
     doesNotRepeat: 'Ne se répète pas',
     linkedList: 'Liste de voyage liée',
     none: 'Aucune',
+    changedElsewhere: 'Cette tâche a changé depuis son ouverture. Vos modifications sont conservées ci-dessous. Les enregistrer remplacera la version plus récente :',
   },
 };

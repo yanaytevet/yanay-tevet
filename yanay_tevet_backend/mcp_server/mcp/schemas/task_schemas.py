@@ -18,6 +18,13 @@ INCLUDE_DESCRIPTION_DESCRIPTION = (
     'False returns the description empty, to keep the reply short. It is saved in full either way.'
 )
 
+SEEN_UPDATED_AT_DESCRIPTION = (
+    'The updated_at, with its timezone, from the reply in which you read the value you are now changing. Pass it '
+    'whenever a change is based on what you read, above all a rewritten description: the update is refused if that '
+    'field was changed since, and the error gives the newer value. Do not take it from a reply that left the '
+    'description out, or you may overwrite a description you never saw. Without it, the update always goes through.'
+)
+
 
 class NewSubtask(Schema):
     name: str

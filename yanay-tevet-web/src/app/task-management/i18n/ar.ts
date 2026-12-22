@@ -157,5 +157,6 @@ export const ar: TasksStrings = {
     doesNotRepeat: 'لا تتكرر',
     linkedList: 'قائمة سفر مرتبطة',
     none: 'لا شيء',
+    changedElsewhere: 'تغيّرت هذه المهمة منذ أن فتحتها. تعديلاتك محفوظة أدناه، وحفظها يستبدل النسخة الأحدث:',
   },
 };

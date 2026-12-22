@@ -36,9 +36,11 @@ export interface TaskDialogData {
   itineraryListId: number | null;
   showStatus: boolean;
   itineraryLists: TaskDialogItineraryList[];
+  /** Set when a save was refused: the refused edits, shown again over the newer task in the other fields. */
+  refused?: {edits: TaskDialogResult; clashes: (keyof TaskDialogValues)[]};
 }
 
-interface TaskDialogValues {
+export interface TaskDialogValues {
   name: string;
   description: string;
   status: TaskStatus;
@@ -93,6 +95,45 @@ export class TaskDialogComponent extends BaseDialogComponent<TaskDialogData, Tas
     describeRepeatSchedule(this.repeatDays(), this.t(), this.languageService.language()));
 
   private readonly nameValue = toSignal(this.nameCtrl.valueChanges, {initialValue: ''});
+  // The newer values of the fields that were changed both here and elsewhere.
+  readonly newerValues = computed(() => {
+    const clashes = new Set(this.data.refused?.clashes);
+    const t = this.t();
+    const language = this.languageService.language();
+    const rows: {label: string; value: string}[] = [];
+    if (clashes.has('name')) {
+      rows.push({label: t.dialog.name, value: this.data.name});
+    }
+    if (clashes.has('description')) {
+      rows.push({label: t.dialog.description, value: this.data.description || t.dialog.none});
+    }
+    if (clashes.has('status')) {
+      rows.push({label: t.dialog.status, value: t.statuses[this.data.status]});
+    }
+    if (clashes.has('priority')) {
+      rows.push({label: t.dialog.priority, value: t.priorities[this.data.priority]});
+    }
+    if (clashes.has('dueAt')) {
+      const format = new Intl.DateTimeFormat(language, {dateStyle: 'medium', timeStyle: 'short'});
+      rows.push({
+        label: t.dialog.dueDate,
+        value: this.data.dueAt ? format.format(new Date(this.data.dueAt)) : t.dialog.none,
+      });
+    }
+    if (clashes.has('isRepeating') || clashes.has('repeatDays')) {
+      rows.push({
+        label: t.dialog.repeat,
+        value: this.data.isRepeating
+          ? fill(t.dialog.repeats, {days: formatRepeatDays(this.data.repeatDays, t, language)})
+          : t.dialog.doesNotRepeat,
+      });
+    }
+    if (clashes.has('itineraryListId')) {
+      const list = this.data.itineraryLists.find(l => l.id === this.data.itineraryListId);
+      rows.push({label: t.dialog.linkedList, value: list?.name ?? t.dialog.none});
+    }
+    return rows;
+  });
   readonly canSave = computed(() => !!this.nameValue()?.trim());
 
   private readonly initialValues: TaskDialogValues;
@@ -102,18 +143,23 @@ export class TaskDialogComponent extends BaseDialogComponent<TaskDialogData, Tas
 
   constructor() {
     super();
-    this.nameCtrl.setValue(this.data.name);
-    this.descriptionCtrl.setValue(this.data.description);
-    this.isDone.set(this.data.status === 'done');
-    this.isRepeating.set(this.data.isRepeating);
-    this.repeatDays.set([...this.data.repeatDays]);
-    this.priorityCtrl.setValue(this.data.priority);
-    this.itineraryListCtrl.setValue(this.data.itineraryListId);
-    if (this.data.dueAt) {
-      this.dueAtCtrl.setValue(this.toDatetimeLocal(this.data.dueAt));
-    }
+    this.show(this.data);
     // Read back from the controls, which drop seconds and outer spaces, so that alone isn't a change.
     this.initialValues = this.readValues();
+    if (this.data.refused) {
+      this.show({...this.data, ...this.data.refused.edits});
+    }
+  }
+
+  private show(values: TaskDialogValues): void {
+    this.nameCtrl.setValue(values.name);
+    this.descriptionCtrl.setValue(values.description);
+    this.isDone.set(values.status === 'done');
+    this.isRepeating.set(values.isRepeating);
+    this.repeatDays.set([...values.repeatDays]);
+    this.priorityCtrl.setValue(values.priority);
+    this.itineraryListCtrl.setValue(values.itineraryListId);
+    this.dueAtCtrl.setValue(values.dueAt ? this.toDatetimeLocal(values.dueAt) : '');
   }
 
   toggleDone(): void {

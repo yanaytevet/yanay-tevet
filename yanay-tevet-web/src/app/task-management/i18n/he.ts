@@ -120,5 +120,6 @@ export const he: TasksStrings = {
     doesNotRepeat: 'לא חוזרת',
     linkedList: 'רשימה לטיול מקושרת',
     none: 'ללא',
+    changedElsewhere: 'המשימה השתנתה מאז שנפתחה. העריכות שלך נשמרו למטה. שמירה שלהן תחליף את הגרסה החדשה יותר:',
   },
 };

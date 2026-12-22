@@ -2,12 +2,13 @@ from typing import Annotated
 
 from mcp.server.fastmcp import FastMCP
 from mcp.types import ToolAnnotations
-from pydantic import Field
+from pydantic import AwareDatetime, Field
 
 from common.simple_api.exceptions.object_doesnt_exist_api_exception import ObjectDoesntExistAPIException
 from mcp_server.mcp.context import get_current_user
 from mcp_server.mcp.schemas.task_schemas import (
     INCLUDE_DESCRIPTION_DESCRIPTION,
+    SEEN_UPDATED_AT_DESCRIPTION,
     DeletedTaskResult,
     NewTask,
     ReorderedTasksResult,
@@ -19,6 +20,7 @@ from mcp_server.mcp.tool_errors import handle_tool_errors
 from task_management.enums.project_status import ProjectStatus
 from task_management.enums.task_priority import TaskPriority
 from task_management.enums.task_status import TaskStatus
+from task_management.exceptions.task_changed_exception import TaskChangedException
 from task_management.managers.task_manager import TaskManager
 from task_management.managers.task_project_manager import TaskProjectManager
 from task_management.models.task import Task
@@ -76,6 +78,14 @@ def _labelled_lines(description: str, labels: list[str]) -> list[str]:
 
 def _without_description(task: TaskSchema) -> TaskSchema:
     return task.model_copy(update={'description': ''})
+
+
+def _describe_newer_values(exc: TaskChangedException) -> str:
+    values = '\n'.join(f'{field}: {value}' for field, value in exc.newer_values.items())
+    return (
+        f'Nothing was saved: {", ".join(exc.newer_values)} changed since you read this task. Work your change into '
+        f'the newer value below, then update again with seen_updated_at={exc.updated_at.isoformat()}\n\n{values}'
+    )
 
 
 def register(mcp: FastMCP) -> None:
@@ -211,13 +221,18 @@ def register(mcp: FastMCP) -> None:
     async def update_task(
         task_id: int,
         changes: TaskChanges,
+        seen_updated_at: Annotated[AwareDatetime | None, Field(description=SEEN_UPDATED_AT_DESCRIPTION)] = None,
         include_description: Annotated[bool, Field(description=INCLUDE_DESCRIPTION_DESCRIPTION)] = True,
     ) -> TaskSchema:
         """Update a task — e.g. mark it done (status 'done'), rename it, reprioritize, reschedule or
         move it under another task. Only the fields included in `changes` are modified."""
         user = await _get_user()
         task = await _load_task(user, task_id)
-        await TaskManager(user).update_task(task, TaskWritableSchema(**changes.model_dump(exclude_unset=True)))
+        writable = TaskWritableSchema(**changes.model_dump(exclude_unset=True))
+        try:
+            await TaskManager(user).update_task(task, writable, seen_updated_at=seen_updated_at)
+        except TaskChangedException as exc:
+            raise ValueError(_describe_newer_values(exc)) from exc
         result = await TaskSerializer().serialize(task)
         return result if include_description else _without_description(result)
 

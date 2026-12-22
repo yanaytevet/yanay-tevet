@@ -4,6 +4,7 @@ import {Component, computed, inject, signal} from '@angular/core';
 import {takeUntilDestroyed} from '@angular/core/rxjs-interop';
 import {FormControl, ReactiveFormsModule} from '@angular/forms';
 import {ActivatedRoute, RouterLink} from '@angular/router';
+import {isAxiosError} from 'axios';
 import {filter, fromEvent, merge} from 'rxjs';
 import {bootstrapGripVertical} from '@ng-icons/bootstrap-icons';
 import {NgIcon, provideIcons} from '@ng-icons/core';
@@ -28,6 +29,7 @@ import {
   deleteTaskProjectView,
   deleteTaskView,
   getTaskProjectView,
+  getTaskView,
   listTaskProjectMembersView,
   paginateTasksView,
   reorderTasksView,
@@ -55,6 +57,7 @@ import {
   TaskDialogData,
   TaskDialogItineraryList,
   TaskDialogResult,
+  TaskDialogValues,
 } from '../dialogs/task-dialog/task-dialog.component';
 import {
   formatRepeatDays,
@@ -387,51 +390,115 @@ export class ProjectDetailComponent {
   }
 
   async editTask(task: TaskSchema): Promise<void> {
-    const result = await this.dialogService.open<TaskDialogData, TaskDialogResult>(
+    let base = task;
+    let refused: TaskDialogData['refused'];
+    while (true) {
+      const edits = await this.openTaskDialog(base, refused);
+      if (!edits || Object.keys(edits).length === 0) {
+        return;
+      }
+      const saved = await this.saveEdits(base, edits);
+      if (!saved) {
+        return;
+      }
+      ({base, refused} = saved);
+    }
+  }
+
+  private openTaskDialog(task: TaskSchema, refused: TaskDialogData['refused']): Promise<TaskDialogResult | null> {
+    return this.dialogService.open<TaskDialogData, TaskDialogResult>(
       TaskDialogComponent,
       {
         title: this.t().detail.editTask,
         confirmActionName: this.t().save,
-        name: task.name,
-        description: task.description,
-        status: task.status,
-        priority: task.priority,
-        dueAt: task.due_at,
-        isRepeating: task.is_repeating,
-        repeatDays: task.repeat_days,
-        itineraryListId: task.itinerary_list_id,
+        ...this.dialogValues(task),
         showStatus: true,
         itineraryLists: this.itineraryLists(),
+        refused,
       },
       50,
     );
-    if (!result || Object.keys(result).length === 0) {
-      return;
-    }
+  }
+
+  private dialogValues(task: TaskSchema): TaskDialogValues {
+    return {
+      name: task.name,
+      description: task.description,
+      status: task.status,
+      priority: task.priority,
+      dueAt: task.due_at,
+      isRepeating: task.is_repeating,
+      repeatDays: task.repeat_days,
+      itineraryListId: task.itinerary_list_id,
+    };
+  }
+
+  // Null once there is nothing left to do. When the same field was changed elsewhere since the task was read,
+  // the save is refused, and this gives the newer task and the edits to show again.
+  private async saveEdits(
+    task: TaskSchema, edits: TaskDialogResult,
+  ): Promise<{base: TaskSchema; refused: NonNullable<TaskDialogData['refused']>} | null> {
     // Fields the user didn't change are undefined here, and are left out of the request.
-    await this.patchTask(task, {
-      name: result.name,
-      description: result.description,
-      status: result.status,
-      priority: result.priority,
-      due_at: result.dueAt,
-      is_repeating: result.isRepeating,
-      repeat_days: result.repeatDays,
-      itinerary_list_id: result.itineraryListId,
-    });
+    const body = {
+      name: edits.name,
+      description: edits.description,
+      status: edits.status,
+      priority: edits.priority,
+      due_at: edits.dueAt,
+      is_repeating: edits.isRepeating,
+      repeat_days: edits.repeatDays,
+      itinerary_list_id: edits.itineraryListId,
+    };
+    let base = task;
+    while (true) {
+      if (await this.patchTask(base, {...body, seen_updated_at: base.updated_at}) !== 'refused') {
+        return null;
+      }
+      const newer = await this.refetchTask(task.id);
+      if (!newer) {
+        return null;
+      }
+      const before = this.dialogValues(task);
+      const now = this.dialogValues(newer);
+      const clashes = (Object.keys(edits) as (keyof TaskDialogValues)[])
+        .filter(key => JSON.stringify(before[key]) !== JSON.stringify(now[key]));
+      if (clashes.length > 0) {
+        return {base: newer, refused: {edits, clashes}};
+      }
+      // Changed elsewhere and back again: nothing to show, so save over the version just read.
+      base = newer;
+    }
+  }
+
+  private async refetchTask(id: number): Promise<TaskSchema | null> {
+    try {
+      const {data} = await getTaskView({path: {object_id: id}, throwOnError: true});
+      this.tasks.update(prev => prev.map(t => (t.id === id ? data : t)));
+      return data;
+    } catch (err) {
+      await this.dialogService.showNotificationDialog({title: this.t().error, text: `${err}`});
+      return null;
+    }
   }
 
   async setPriority(task: TaskSchema, priority: TaskPriority): Promise<void> {
     await this.patchTask(task, {priority});
   }
 
-  private async patchTask(task: TaskSchema, body: Parameters<typeof updateTaskView>[0]['body']): Promise<void> {
+  private async patchTask(
+    task: TaskSchema, body: Parameters<typeof updateTaskView>[0]['body'],
+  ): Promise<'saved' | 'refused' | 'failed'> {
     this.savingTaskId.set(task.id);
     try {
-      const res = await this.runWrite(() => updateTaskView({body, path: {object_id: task.id}}));
+      const res = await this.runWrite(() => updateTaskView({body, path: {object_id: task.id}, throwOnError: true}));
       this.tasks.update(prev => prev.map(t => (t.id === task.id ? res.data : t)));
+      return 'saved';
     } catch (err) {
+      if (isAxiosError(err) && err.response?.status === 409) {
+        return 'refused';
+      }
       await this.dialogService.showNotificationDialog({title: this.t().error, text: `${err}`});
+      return 'failed';
     } finally {
       this.savingTaskId.set(null);
     }

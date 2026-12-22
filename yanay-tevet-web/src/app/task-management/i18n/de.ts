@@ -120,5 +120,6 @@ export const de: TasksStrings = {
     doesNotRepeat: 'Wiederholt sich nicht',
     linkedList: 'Verknüpfte Reiseliste',
     none: 'Keine',
+    changedElsewhere: 'Diese Aufgabe wurde geändert, seit du sie geöffnet hast. Deine Änderungen stehen noch unten. Beim Speichern ersetzen sie die neuere Version:',
   },
 };

@@ -3,6 +3,7 @@ from typing import Optional
 
 from django.db.models import Count, Q, QuerySet
 from ninja import Schema
+from pydantic import AwareDatetime
 
 from itinerary_lists.models.itinerary_list import ItineraryList
 from task_management.enums.task_priority import TaskPriority
@@ -43,6 +44,12 @@ class TaskWritableSchema(Schema):
     repeat_days: Optional[list[int]] = None
     parent_id: Optional[int] = None
     itinerary_list_id: Optional[int] = None
+
+
+class TaskUpdateSchema(TaskWritableSchema):
+    # The updated_at of the task as the caller read it. With it, the save is refused (409, task_changed) when a
+    # field it changes was also changed since. Without it, the save always goes through.
+    seen_updated_at: Optional[AwareDatetime] = None
 
 
 class TaskSerializer(Serializer[TaskSchema]):

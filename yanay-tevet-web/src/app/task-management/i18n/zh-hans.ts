@@ -119,5 +119,6 @@ export const zhHans: TasksStrings = {
     doesNotRepeat: '不重复',
     linkedList: '关联的行程清单',
     none: '无',
+    changedElsewhere: '此任务在你打开后已被更改。你的修改仍保留在下方，保存后将替换较新的版本：',
   },
 };
