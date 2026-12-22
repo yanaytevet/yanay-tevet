@@ -10,9 +10,10 @@ from itinerary_lists.models.itinerary_list import ItineraryList
 from itinerary_lists.models.itinerary_list_membership import ItineraryListMembership
 from task_management.enums.task_status import TaskStatus
 from task_management.exceptions.task_changed_exception import TaskChangedException
+from task_management.managers.task_tag_manager import TaskTagManager
 from task_management.models.task import Task
 from task_management.models.task_project import TaskProject
-from task_management.serializers.task_serializers.task_serializer import TaskWritableSchema
+from task_management.serializers.task_serializers.task_serializer import TaskLinkSchema, TaskWritableSchema
 from common.django_utils.model_utils import ModelUtils
 from common.simple_api.enums.status_code import StatusCode
 from common.simple_api.exceptions.rest_api_exception import RestAPIException
@@ -79,6 +80,7 @@ class TaskManager:
             due_ids = [
                 task.id
                 async for task in Task.objects.filter(project_id=project.id, is_repeating=True)
+                .exclude(status=TaskStatus.CANCELLED)
                 if task.last_reset_at is None
                 or task.last_reset_at < self._last_reset_boundary(tzinfo, task.repeat_days)
             ]
@@ -86,7 +88,7 @@ class TaskManager:
                 continue
             due_tasks = Task.objects.filter(id__in=due_ids)
             # Reset tasks that were started/completed in a previous cycle back to TODO.
-            reset_count = await due_tasks.exclude(status=TaskStatus.TODO).aupdate(
+            reset_count = await due_tasks.exclude(status__in=[TaskStatus.TODO, TaskStatus.CANCELLED]).aupdate(
                 status=TaskStatus.TODO,
                 completed_at=None,
                 last_reset_at=now,
@@ -107,6 +109,7 @@ class TaskManager:
     async def create_task(self, project_id: int, writable: TaskWritableSchema) -> Task:
         await self._validate_parent(project_id, writable.parent_id)
         await self._validate_itinerary_link(writable.itinerary_list_id)
+        writable = await self._with_clean_lists(writable, project_id)
         next_order = await self._next_order(project_id, writable.parent_id)
         task = Task(
             project_id=project_id,
@@ -130,6 +133,7 @@ class TaskManager:
             await self._validate_parent(task.project_id, fields['parent_id'], task_id=task.id)
         if 'itinerary_list_id' in fields:
             await self._validate_itinerary_link(fields['itinerary_list_id'])
+        writable = await self._with_clean_lists(writable, task.project_id, task_id=task.id)
         if task.is_repeating:
             # A page left open overnight can update a task before anything has read it today. Without
             # the reset first, the next read would undo this update as if it were yesterday's.
@@ -137,6 +141,17 @@ class TaskManager:
         await sync_to_async(self._save_changes)(task.id, writable, seen_updated_at)
         await task.arefresh_from_db()
         await TaskProjectWebsocketEventManager(task.project_id).announce_change()
+
+    async def _with_clean_lists(
+        self, writable: TaskWritableSchema, project_id: int, task_id: int | None = None,
+    ) -> TaskWritableSchema:
+        changes: dict[str, object] = {}
+        if 'links' in writable.model_fields_set:
+            # Rebuilt with both fields set, as a label left out would not be saved.
+            changes['links'] = [TaskLinkSchema(label=link.label, target=link.target) for link in writable.links or []]
+        if 'tags' in writable.model_fields_set:
+            changes['tags'] = await TaskTagManager(self.user).unify(writable.tags or [], project_id, task_id)
+        return writable.model_copy(update=changes)
 
     async def delete_task(self, task: Task) -> None:
         """Deletes its subtasks too."""
@@ -172,6 +187,8 @@ class TaskManager:
             'repeat_days': task.repeat_days,
             'parent_id': task.parent_id,
             'itinerary_list_id': task.itinerary_list_id,
+            'links': task.links,
+            'tags': task.tags,
         }
 
     def _raise_if_changed_since(

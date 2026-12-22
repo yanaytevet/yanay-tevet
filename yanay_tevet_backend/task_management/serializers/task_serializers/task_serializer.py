@@ -1,15 +1,26 @@
 from datetime import datetime
-from typing import Optional
+from typing import Annotated, Optional
 
 from django.db.models import Count, Q, QuerySet
 from ninja import Schema
-from pydantic import AwareDatetime
+from pydantic import AwareDatetime, Field, StringConstraints
 
 from itinerary_lists.models.itinerary_list import ItineraryList
 from task_management.enums.task_priority import TaskPriority
 from task_management.enums.task_status import TaskStatus
 from task_management.models.task import Task
 from common.simple_api.serializers.serializer import Serializer
+
+
+class TaskLinkSchema(Schema):
+    label: Annotated[str, StringConstraints(strip_whitespace=True, max_length=200)] = ''
+    # A web address, or an id from another system, such as a ticket number.
+    target: Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=2000)]
+
+
+TaskLinks = Annotated[list[TaskLinkSchema], Field(max_length=50)]
+TaskTags = Annotated[
+    list[Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=50)]], Field(max_length=20)]
 
 
 class TaskSchema(Schema):
@@ -29,6 +40,9 @@ class TaskSchema(Schema):
     itinerary_list_name: Optional[str]
     subtask_count: int
     done_subtask_count: int
+    cancelled_subtask_count: int
+    links: list[TaskLinkSchema]
+    tags: list[str]
     created_at: datetime
     updated_at: datetime
 
@@ -44,6 +58,9 @@ class TaskWritableSchema(Schema):
     repeat_days: Optional[list[int]] = None
     parent_id: Optional[int] = None
     itinerary_list_id: Optional[int] = None
+    # Each replaces the whole list; null empties it.
+    links: Optional[TaskLinks] = None
+    tags: Optional[TaskTags] = None
 
 
 class TaskUpdateSchema(TaskWritableSchema):
@@ -66,14 +83,18 @@ class TaskSerializer(Serializer[TaskSchema]):
             row['parent_id']: row
             async for row in Task.objects.filter(parent_id__in=[task.id for task in tasks]).order_by()
             .values('parent_id')
-            .annotate(total=Count('id'), done=Count('id', filter=Q(status=TaskStatus.DONE)))
+            .annotate(
+                total=Count('id'),
+                done=Count('id', filter=Q(status=TaskStatus.DONE)),
+                cancelled=Count('id', filter=Q(status=TaskStatus.CANCELLED)),
+            )
         }
         list_ids = {task.itinerary_list_id for task in tasks if task.itinerary_list_id is not None}
         list_names = {
             row['id']: row['name']
             async for row in ItineraryList.objects.filter(id__in=list_ids).values('id', 'name')
         }
-        no_subtasks = {'total': 0, 'done': 0}
+        no_subtasks = {'total': 0, 'done': 0, 'cancelled': 0}
         return [
             self._build(task, counts.get(task.id, no_subtasks), list_names.get(task.itinerary_list_id))
             for task in tasks
@@ -98,6 +119,9 @@ class TaskSerializer(Serializer[TaskSchema]):
             itinerary_list_name=itinerary_list_name,
             subtask_count=subtask_counts['total'],
             done_subtask_count=subtask_counts['done'],
+            cancelled_subtask_count=subtask_counts['cancelled'],
+            links=obj.links,
+            tags=obj.tags,
             created_at=obj.created_at,
             updated_at=obj.updated_at,
         )

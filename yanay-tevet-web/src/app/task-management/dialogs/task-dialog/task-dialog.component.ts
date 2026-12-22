@@ -1,4 +1,4 @@
-import {Component, computed, inject, signal} from '@angular/core';
+import {Component, computed, inject, signal, viewChild} from '@angular/core';
 import {toSignal} from '@angular/core/rxjs-interop';
 import {FormControl, ReactiveFormsModule} from '@angular/forms';
 import {NgIcon, provideIcons} from '@ng-icons/core';
@@ -8,8 +8,11 @@ import {BaseDialogComponent} from '../../../common/dialogs/base-dialog.component
 import {
   describeRepeatSchedule,
   formatRepeatDays,
+  normalizeLinkTarget,
   REPEAT_PRESETS,
   TASK_PRIORITY_ORDER,
+  TASK_STATUS_ORDER,
+  TaskLink,
   WEEKDAY_VALUES,
   weekdayNames,
 } from '../../task-management.constants';
@@ -17,6 +20,8 @@ import {LanguageService} from '../../../shared/i18n/language.service';
 import {fill, injectStrings} from '../../../shared/i18n/strings';
 import {TASKS_STRINGS} from '../../i18n';
 import {CheckboxMarkComponent} from '../../../common/components/inputs/checkbox-mark/checkbox-mark.component';
+import {TaskLinksEditorComponent} from '../task-links-editor/task-links-editor.component';
+import {TaskTagsInputComponent} from '../task-tags-input/task-tags-input.component';
 
 export interface TaskDialogItineraryList {
   id: number;
@@ -34,7 +39,11 @@ export interface TaskDialogData {
   isRepeating: boolean;
   repeatDays: number[];
   itineraryListId: number | null;
+  links: TaskLink[];
+  tags: string[];
   showStatus: boolean;
+  /** The tags already in use, offered while typing. */
+  knownTags: string[];
   itineraryLists: TaskDialogItineraryList[];
   /** Set when a save was refused: the refused edits, shown again over the newer task in the other fields. */
   refused?: {edits: TaskDialogResult; clashes: (keyof TaskDialogValues)[]};
@@ -49,6 +58,8 @@ export interface TaskDialogValues {
   isRepeating: boolean;
   repeatDays: number[];
   itineraryListId: number | null;
+  links: TaskLink[];
+  tags: string[];
 }
 
 /** Only the fields the user changed, so a save can't put back old values of the others. */
@@ -57,7 +68,7 @@ export type TaskDialogResult = Partial<TaskDialogValues>;
 @Component({
   selector: 'app-task-dialog',
   standalone: true,
-  imports: [CheckboxMarkComponent, ReactiveFormsModule, NgIcon],
+  imports: [CheckboxMarkComponent, ReactiveFormsModule, NgIcon, TaskLinksEditorComponent, TaskTagsInputComponent],
   providers: [provideIcons({featherRotateCcw, featherX})],
   templateUrl: './task-dialog.component.html',
 })
@@ -71,14 +82,16 @@ export class TaskDialogComponent extends BaseDialogComponent<TaskDialogData, Tas
   readonly dueAtCtrl = new FormControl<string>('', {nonNullable: true});
   readonly itineraryListCtrl = new FormControl<number | null>(null);
 
-  readonly isDone = signal<boolean>(false);
-  // The dialog only switches done on and off: a task that wasn't done keeps the status it came with.
-  private readonly openStatus: TaskStatus = this.data.status === 'done' ? 'todo' : this.data.status;
-  readonly status = computed<TaskStatus>(() => this.isDone() ? 'done' : this.openStatus);
+  readonly statusCtrl = new FormControl<TaskStatus>('todo', {nonNullable: true});
+  readonly links = signal<TaskLink[]>([]);
+  readonly tags = signal<string[]>([]);
+  private readonly tagsInput = viewChild.required(TaskTagsInputComponent);
+  readonly linkNeedsTarget = signal<boolean>(false);
   readonly isRepeating = signal<boolean>(false);
   readonly repeatDays = signal<number[]>([]);
 
   readonly priorityOrder = TASK_PRIORITY_ORDER;
+  readonly statusOrder = TASK_STATUS_ORDER;
   readonly weekdays = WEEKDAY_VALUES;
   readonly repeatPresets = REPEAT_PRESETS;
 
@@ -132,6 +145,13 @@ export class TaskDialogComponent extends BaseDialogComponent<TaskDialogData, Tas
       const list = this.data.itineraryLists.find(l => l.id === this.data.itineraryListId);
       rows.push({label: t.dialog.linkedList, value: list?.name ?? t.dialog.none});
     }
+    if (clashes.has('tags')) {
+      rows.push({label: t.dialog.tags, value: this.data.tags.join(', ') || t.dialog.none});
+    }
+    if (clashes.has('links')) {
+      const lines = this.data.links.map(link => `${link.label} ${link.target}`.trim());
+      rows.push({label: t.dialog.links, value: lines.join('\n') || t.dialog.none});
+    }
     return rows;
   });
   readonly canSave = computed(() => !!this.nameValue()?.trim());
@@ -154,16 +174,14 @@ export class TaskDialogComponent extends BaseDialogComponent<TaskDialogData, Tas
   private show(values: TaskDialogValues): void {
     this.nameCtrl.setValue(values.name);
     this.descriptionCtrl.setValue(values.description);
-    this.isDone.set(values.status === 'done');
+    this.statusCtrl.setValue(values.status);
+    this.links.set(values.links.map(link => ({...link})));
+    this.tags.set([...values.tags]);
     this.isRepeating.set(values.isRepeating);
     this.repeatDays.set([...values.repeatDays]);
     this.priorityCtrl.setValue(values.priority);
     this.itineraryListCtrl.setValue(values.itineraryListId);
     this.dueAtCtrl.setValue(values.dueAt ? this.toDatetimeLocal(values.dueAt) : '');
-  }
-
-  toggleDone(): void {
-    this.isDone.update(v => !v);
   }
 
   toggleRepeating(): void {
@@ -182,8 +200,13 @@ export class TaskDialogComponent extends BaseDialogComponent<TaskDialogData, Tas
   }
 
   onSave(): void {
+    this.tagsInput().addDraft();
     const values = this.readValues();
     if (!values.name) {
+      return;
+    }
+    if (values.links.some(link => !link.target)) {
+      this.linkNeedsTarget.set(true);
       return;
     }
     const changes: TaskDialogResult = Object.fromEntries(
@@ -202,12 +225,16 @@ export class TaskDialogComponent extends BaseDialogComponent<TaskDialogData, Tas
     return {
       name: this.nameCtrl.value.trim(),
       description: this.descriptionCtrl.value.trim(),
-      status: this.status(),
+      status: this.statusCtrl.value,
       priority: this.priorityCtrl.value,
       dueAt: local ? new Date(local).toISOString() : null,
       isRepeating: this.isRepeating(),
       repeatDays: this.isRepeating() ? this.repeatDays() : [],
       itineraryListId: this.itineraryListCtrl.value ?? null,
+      links: this.links()
+        .map(link => ({label: link.label.trim(), target: normalizeLinkTarget(link.target)}))
+        .filter(link => link.label || link.target),
+      tags: this.tags(),
     };
   }
 

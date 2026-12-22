@@ -7,11 +7,25 @@ from pydantic import Field
 from task_management.enums.task_priority import TaskPriority
 from task_management.enums.task_status import TaskStatus
 from task_management.serializers.task_project_serializers.task_project_serializer import TaskProjectSchema
-from task_management.serializers.task_serializers.task_serializer import TaskSchema
+from task_management.serializers.task_serializers.task_serializer import (
+    TaskLinks,
+    TaskSchema,
+    TaskTags,
+)
 
 REPEAT_DAYS_DESCRIPTION = (
     'Weekdays a repeating task resets to todo on (at 4 AM in the project owner\'s timezone), '
     'as ints 0=Sunday .. 6=Saturday. Empty means every day. Ignored unless is_repeating.'
+)
+
+LINKS_DESCRIPTION = (
+    'What the task points to. target is a web address (a doc, a calendar event, a pull request) or an id with no '
+    'address (a ticket number, a scheduled reminder); label says what it is.'
+)
+
+TAGS_DESCRIPTION = (
+    'Plain words. Look at list_task_tags first and reuse a tag that fits before making a new one. Upper and lower '
+    'case are the same tag.'
 )
 
 INCLUDE_DESCRIPTION_DESCRIPTION = (
@@ -34,6 +48,8 @@ class NewSubtask(Schema):
     due_at: Optional[datetime] = Field(default=None, description='ISO 8601 datetime, with timezone.')
     is_repeating: bool = False
     repeat_days: list[int] = Field(default_factory=list, description=REPEAT_DAYS_DESCRIPTION)
+    links: TaskLinks = Field(default_factory=list, description=LINKS_DESCRIPTION)
+    tags: TaskTags = Field(default_factory=list, description=TAGS_DESCRIPTION)
 
 
 class NewTask(NewSubtask):
@@ -61,6 +77,10 @@ class TaskChanges(Schema):
         default=None,
         description='Move under another top-level task in the same project; pass null to make it top-level.',
     )
+    links: Optional[TaskLinks] = Field(
+        default=None, description=f'{LINKS_DESCRIPTION} Replaces the whole list, so include the ones to keep.')
+    tags: Optional[TaskTags] = Field(
+        default=None, description=f'{TAGS_DESCRIPTION} Replaces the whole list, so include the ones to keep.')
 
 
 class TaskProjectDetails(Schema):
@@ -76,8 +96,14 @@ class TaskSummary(Schema):
     status: TaskStatus
     priority: TaskPriority
     due_at: Optional[datetime]
+    tags: list[str]
     # The description lines asked for with description_labels; get_task has the whole description.
     description_lines: list[str]
+
+
+class TaskTagCount(Schema):
+    tag: str
+    task_count: int
 
 
 class DeletedTaskResult(Schema):

@@ -1,9 +1,28 @@
-import {TaskPriority} from '../../generated-files/api/task-management';
+import {TaskPriority, TaskStatus} from '../../generated-files/api/task-management';
 import {Language} from '../../generated-files/api/users';
 import {TasksStrings} from './i18n';
 import {fill} from '../shared/i18n/strings';
 
 export const TASK_PRIORITY_ORDER: TaskPriority[] = ['none', 'low', 'medium', 'high', 'urgent'];
+
+export const TASK_STATUS_ORDER: TaskStatus[] = ['todo', 'in_progress', 'done', 'cancelled'];
+
+// Something a task points to: a web address, or an id from another system, such as a ticket number.
+export interface TaskLink {
+  label: string;
+  target: string;
+}
+
+// The address to open, or null for an id. Only http and https, so a link can't run code on this page.
+export function linkHref(target: string): string | null {
+  return /^https?:\/\//i.test(target) && URL.canParse(target) ? target : null;
+}
+
+// "www.example.com" and "example.com/page" are addresses typed without https://. Anything else stays an id.
+export function normalizeLinkTarget(target: string): string {
+  const trimmed = target.trim();
+  return /^(www\.|[a-z0-9-]+(\.[a-z0-9-]+)+\/)\S*$/i.test(trimmed) ? `https://${trimmed}` : trimmed;
+}
 
 // The chip variant added to `chip` for each priority; higher priorities get a stronger colour.
 // "none" renders without a chip.

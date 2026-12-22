@@ -1,0 +1,23 @@
+<div class="flex flex-col gap-2">
+    @for (link of links(); track $index) {
+        <div class="flex items-start gap-1">
+            <div class="grid grid-cols-1 sm:grid-cols-[2fr_3fr] gap-2 flex-1 min-w-0">
+                <input type="text" dir="auto" class="main-input w-full" maxlength="200"
+                       [attr.aria-label]="t().dialog.linkLabel" [placeholder]="t().dialog.linkLabel"
+                       [value]="link.label" (input)="setLabel($index, $event)"/>
+                <input type="text" dir="ltr" class="main-input w-full" maxlength="2000" autocapitalize="off" spellcheck="false"
+                       [attr.aria-label]="t().dialog.linkTarget" [placeholder]="t().dialog.linkTarget"
+                       [value]="link.target" (input)="setTarget($index, $event)"/>
+            </div>
+            <button type="button" class="icon-btn mt-1" [attr.aria-label]="t().dialog.removeLink" (click)="removeRow($index)">
+                <ng-icon [svg]="featherX"/>
+            </button>
+        </div>
+    }
+    @if (!isFull()) {
+        <button type="button" class="btn btn-secondary btn-sm self-start" (click)="addRow()">
+            <ng-icon [svg]="featherPlus"/>
+            {{ t().dialog.addLink }}
+        </button>
+    }
+</div>

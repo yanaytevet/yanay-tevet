@@ -1,5 +1,6 @@
 from typing import Annotated
 
+from django.db.models import QuerySet
 from mcp.server.fastmcp import FastMCP
 from mcp.types import ToolAnnotations
 from pydantic import AwareDatetime, Field
@@ -15,6 +16,7 @@ from mcp_server.mcp.schemas.task_schemas import (
     TaskChanges,
     TaskProjectDetails,
     TaskSummary,
+    TaskTagCount,
 )
 from mcp_server.mcp.tool_errors import handle_tool_errors
 from task_management.enums.project_status import ProjectStatus
@@ -23,6 +25,7 @@ from task_management.enums.task_status import TaskStatus
 from task_management.exceptions.task_changed_exception import TaskChangedException
 from task_management.managers.task_manager import TaskManager
 from task_management.managers.task_project_manager import TaskProjectManager
+from task_management.managers.task_tag_manager import TaskTagManager
 from task_management.models.task import Task
 from task_management.models.task_project import TaskProject
 from task_management.permissions_checkers.project_member_permission_checker import ProjectMemberPermissionChecker
@@ -69,6 +72,15 @@ async def _load_task(user: User, task_id: int) -> Task:
     return task
 
 
+def _project_tasks(project_id: int, include_done: bool, include_cancelled: bool) -> QuerySet[Task]:
+    tasks = Task.objects.filter(project_id=project_id).order_by('order', 'id')
+    if not include_done:
+        tasks = tasks.exclude(status=TaskStatus.DONE)
+    if not include_cancelled:
+        tasks = tasks.exclude(status=TaskStatus.CANCELLED)
+    return tasks
+
+
 def _labelled_lines(description: str, labels: list[str]) -> list[str]:
     """The description's lines that start with one of the labels and a colon, cut to a readable length."""
     prefixes = tuple(f'{label.strip().rstrip(":").lower()}:' for label in labels if label.strip(' :'))
@@ -103,16 +115,16 @@ def register(mcp: FastMCP) -> None:
 
     @mcp.tool(annotations=READ_ONLY)
     @handle_tool_errors
-    async def get_task_project(project_id: int, include_done: bool = False) -> TaskProjectDetails:
+    async def get_task_project(
+        project_id: int, include_done: bool = False, include_cancelled: bool = False,
+    ) -> TaskProjectDetails:
         """Get a project and its tasks (flat, in display order; subtasks carry parent_id). Done tasks
-        are left out unless include_done is true. Descriptions come in full, which is long for a big
+        are left out unless include_done is true, and cancelled ones unless include_cancelled is. Descriptions come in full, which is long for a big
         project: list_tasks gives a short list, and get_task one task in full."""
         user = await _get_user()
         project = await _load_project(user, project_id)
         await TaskManager(user).reset_due_repeating_tasks(project.id)
-        tasks = Task.objects.filter(project_id=project.id).order_by('order', 'id')
-        if not include_done:
-            tasks = tasks.exclude(status=TaskStatus.DONE)
+        tasks = _project_tasks(project.id, include_done, include_cancelled)
         return TaskProjectDetails(
             project=await TaskProjectSerializer().serialize(project),
             tasks=await TaskSerializer().serialize_query(tasks),
@@ -123,19 +135,19 @@ def register(mcp: FastMCP) -> None:
     async def list_tasks(
         project_id: int,
         include_done: bool = False,
+        include_cancelled: bool = False,
         description_labels: Annotated[list[str], Field(
             description='Also return the description lines that start with these labels, e.g. ["Size"] for '
                         'a line "Size: quick". Long lines are cut.',
         )] = [],
     ) -> list[TaskSummary]:
         """List a project's tasks without their descriptions (flat, in display order; subtasks carry
-        parent_id). Done tasks are left out unless include_done is true. Read one in full with get_task."""
+        parent_id). Done tasks are left out unless include_done is true, and cancelled ones unless
+        include_cancelled is. Read one in full with get_task."""
         user = await _get_user()
         project = await _load_project(user, project_id)
         await TaskManager(user).reset_due_repeating_tasks(project.id)
-        tasks = Task.objects.filter(project_id=project.id).order_by('order', 'id')
-        if not include_done:
-            tasks = tasks.exclude(status=TaskStatus.DONE)
+        tasks = _project_tasks(project.id, include_done, include_cancelled)
         return [
             TaskSummary(
                 id=task.id,
@@ -144,6 +156,7 @@ def register(mcp: FastMCP) -> None:
                 status=TaskStatus(task.status),
                 priority=TaskPriority(task.priority),
                 due_at=task.due_at,
+                tags=task.tags,
                 description_lines=_labelled_lines(task.description, description_labels),
             )
             async for task in tasks
@@ -158,6 +171,14 @@ def register(mcp: FastMCP) -> None:
         await TaskManager(user).reset_due_repeating_tasks(task.project_id)
         await task.arefresh_from_db()
         return await TaskSerializer().serialize(task)
+
+    @mcp.tool(annotations=READ_ONLY)
+    @handle_tool_errors
+    async def list_task_tags() -> list[TaskTagCount]:
+        """List the tags on your tasks, in all your projects, with how many tasks carry each, most used
+        first. Look here before tagging a task, and reuse a tag that fits."""
+        user = await _get_user()
+        return [TaskTagCount(tag=tag, task_count=count) for tag, count in await TaskTagManager(user).count_tags()]
 
     @mcp.tool(annotations=WRITE)
     @handle_tool_errors
@@ -224,8 +245,8 @@ def register(mcp: FastMCP) -> None:
         seen_updated_at: Annotated[AwareDatetime | None, Field(description=SEEN_UPDATED_AT_DESCRIPTION)] = None,
         include_description: Annotated[bool, Field(description=INCLUDE_DESCRIPTION_DESCRIPTION)] = True,
     ) -> TaskSchema:
-        """Update a task — e.g. mark it done (status 'done'), rename it, reprioritize, reschedule or
-        move it under another task. Only the fields included in `changes` are modified."""
+        """Update a task — e.g. mark it done (status 'done') or dropped (status 'cancelled'), rename
+        it, reprioritize, reschedule, link or tag it, or move it under another task. Only the fields included in `changes` are modified."""
         user = await _get_user()
         task = await _load_task(user, task_id)
         writable = TaskWritableSchema(**changes.model_dump(exclude_unset=True))
@@ -239,8 +260,8 @@ def register(mcp: FastMCP) -> None:
     @mcp.tool(annotations=DESTRUCTIVE)
     @handle_tool_errors
     async def delete_task(task_id: int) -> DeletedTaskResult:
-        """Permanently delete a task. Deleting a task also deletes all of its subtasks. Prefer marking a
-        task done unless the user asked for it to be removed."""
+        """Permanently delete a task. Deleting a task also deletes all of its subtasks. Prefer status
+        'cancelled' for work that was dropped, unless the user asked for it to be removed."""
         user = await _get_user()
         task = await _load_task(user, task_id)
         subtask_count = await task.subtasks.acount()

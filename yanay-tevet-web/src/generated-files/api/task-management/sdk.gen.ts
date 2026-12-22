@@ -2,7 +2,7 @@
 
 import type { Client, Options as Options2, TDataShape } from './client';
 import { client } from './client.gen';
-import type { ArchiveTaskProjectViewData, ArchiveTaskProjectViewResponses, CreateTaskProjectViewData, CreateTaskProjectViewResponses, CreateTaskViewData, CreateTaskViewResponses, DeleteTaskProjectViewData, DeleteTaskProjectViewResponses, DeleteTaskViewData, DeleteTaskViewResponses, GetTaskProjectViewData, GetTaskProjectViewResponses, GetTaskViewData, GetTaskViewResponses, ListTaskProjectMembersViewData, ListTaskProjectMembersViewResponses, PaginateTaskProjectsViewData, PaginateTaskProjectsViewResponses, PaginateTasksViewData, PaginateTasksViewResponses, ReorderTasksViewData, ReorderTasksViewResponses, ShareTaskProjectViewData, ShareTaskProjectViewResponses, UnarchiveTaskProjectViewData, UnarchiveTaskProjectViewResponses, UnshareTaskProjectViewData, UnshareTaskProjectViewResponses, UpdateTaskProjectViewData, UpdateTaskProjectViewResponses, UpdateTaskViewData, UpdateTaskViewResponses } from './types.gen';
+import type { ArchiveTaskProjectViewData, ArchiveTaskProjectViewResponses, CreateTaskProjectViewData, CreateTaskProjectViewResponses, CreateTaskViewData, CreateTaskViewResponses, DeleteTaskProjectViewData, DeleteTaskProjectViewResponses, DeleteTaskViewData, DeleteTaskViewResponses, GetTaskProjectViewData, GetTaskProjectViewResponses, GetTaskViewData, GetTaskViewResponses, ListTaskProjectMembersViewData, ListTaskProjectMembersViewResponses, ListTaskTagsViewData, ListTaskTagsViewResponses, PaginateTaskProjectsViewData, PaginateTaskProjectsViewResponses, PaginateTasksViewData, PaginateTasksViewResponses, ReorderTasksViewData, ReorderTasksViewResponses, ShareTaskProjectViewData, ShareTaskProjectViewResponses, UnarchiveTaskProjectViewData, UnarchiveTaskProjectViewResponses, UnshareTaskProjectViewData, UnshareTaskProjectViewResponses, UpdateTaskProjectViewData, UpdateTaskProjectViewResponses, UpdateTaskViewData, UpdateTaskViewResponses } from './types.gen';
 
 export type Options<TData extends TDataShape = TDataShape, ThrowOnError extends boolean = boolean> = Options2<TData, ThrowOnError> & {
     /**
@@ -202,4 +202,13 @@ export const updateTaskView = <ThrowOnError extends boolean = false>(options: Op
         'Content-Type': 'application/json',
         ...options.headers
     }
+});
+
+/**
+ * Get
+ */
+export const listTaskTagsView = <ThrowOnError extends boolean = false>(options?: Options<ListTaskTagsViewData, ThrowOnError>) => (options?.client ?? client).get<ListTaskTagsViewResponses, unknown, ThrowOnError>({
+    responseType: 'json',
+    url: '/api/task-management/tags/',
+    ...options
 });

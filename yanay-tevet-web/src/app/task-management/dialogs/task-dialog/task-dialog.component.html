@@ -36,13 +36,11 @@
         @if (data.showStatus) {
             <div class="flex flex-col gap-1.5">
                 <span class="input-label">{{ t().dialog.status }}</span>
-                <button type="button"
-                        class="main-input flex items-center gap-2 cursor-pointer text-start"
-                        [attr.aria-pressed]="isDone()"
-                        (click)="toggleDone()">
-                    <app-checkbox-mark [checked]="isDone()"/>
-                    <span class="text-body text-writing">{{ t().statuses[status()] }}</span>
-                </button>
+                <select class="main-input w-full" [attr.aria-label]="t().dialog.status" [formControl]="statusCtrl">
+                    @for (status of statusOrder; track status) {
+                        <option [value]="status">{{ t().statuses[status] }}</option>
+                    }
+                </select>
             </div>
         }
         <div class="flex flex-col gap-1.5">
@@ -100,6 +98,19 @@
                 </div>
                 <p class="text-caption text-writing-least">{{ repeatScheduleText() }}</p>
             </div>
+        }
+    </div>
+
+    <div class="mb-4 flex flex-col gap-1.5">
+        <span class="input-label">{{ t().dialog.tags }}</span>
+        <app-task-tags-input [(tags)]="tags" [knownTags]="data.knownTags"/>
+    </div>
+
+    <div class="mb-4 flex flex-col gap-1.5">
+        <span class="input-label">{{ t().dialog.links }}</span>
+        <app-task-links-editor [(links)]="links"/>
+        @if (linkNeedsTarget()) {
+            <p class="text-caption text-danger" role="alert">{{ t().dialog.linkNeedsTarget }}</p>
         }
     </div>
 

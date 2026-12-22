@@ -16,6 +16,8 @@ import {
   featherClock,
   featherCornerDownRight,
   featherEdit,
+  featherExternalLink,
+  featherHash,
   featherLink,
   featherMoreHorizontal,
   featherPlus,
@@ -31,6 +33,7 @@ import {
   getTaskProjectView,
   getTaskView,
   listTaskProjectMembersView,
+  listTaskTagsView,
   paginateTasksView,
   reorderTasksView,
   shareTaskProjectView,
@@ -61,6 +64,7 @@ import {
   TaskDialogValues,
 } from '../dialogs/task-dialog/task-dialog.component';
 import {
+  linkHref,
   formatRepeatDays,
   formatResetTime,
   TASK_PRIORITY_CHIP_CLASS,
@@ -85,6 +89,8 @@ import {CheckboxMarkComponent} from '../../common/components/inputs/checkbox-mar
   featherClock,
   featherCornerDownRight,
   featherEdit,
+  featherExternalLink,
+  featherHash,
   featherLink,
   featherMoreHorizontal,
   featherPlus,
@@ -116,6 +122,8 @@ export class ProjectDetailComponent {
   readonly savingTaskId = signal<number | null>(null);
   readonly showDone = signal<boolean>(false);
   readonly itineraryLists = signal<TaskDialogItineraryList[]>([]);
+  private readonly tagsEverywhere = signal<string[]>([]);
+  private readonly selectedTag = signal<string | null>(null);
 
   readonly newTaskCtrl = new FormControl<string>('', {nonNullable: true});
   readonly isAdding = signal<boolean>(false);
@@ -146,8 +154,31 @@ export class ProjectDetailComponent {
   readonly isArchived = computed(() => this.project()?.status === 'archived');
 
   private readonly topLevel = computed(() => this.tasks().filter(t => t.parent_id === null));
-  readonly openTasks = computed(() => this.topLevel().filter(t => t.status !== 'done'));
-  readonly doneTasks = computed(() => this.topLevel().filter(t => t.status === 'done'));
+  readonly closedById = computed(() =>
+    Object.fromEntries(this.tasks().map(t => [t.id, t.status === 'done' || t.status === 'cancelled'])));
+
+  readonly projectTags = computed(() =>
+    [...new Set(this.tasks().flatMap(t => t.tags))]
+      .sort((a, b) => a.localeCompare(b, this.languageService.language())));
+  // A filter whose last task lost the tag switches itself off, as its button is gone too.
+  readonly activeTag = computed(() => {
+    const tag = this.selectedTag();
+    return tag !== null && this.projectTags().includes(tag) ? tag : null;
+  });
+  private readonly knownTags = computed(() =>
+    [...new Map([...this.tagsEverywhere(), ...this.projectTags()].map(tag => [tag.toLowerCase(), tag])).values()]);
+  // A task shows, with all its subtasks, when it or one of them has the tag.
+  private readonly shownTopLevel = computed(() => {
+    const tag = this.activeTag();
+    if (tag === null) {
+      return this.topLevel();
+    }
+    const subtasks = this.subtasksByParent();
+    return this.topLevel().filter(t =>
+      t.tags.includes(tag) || (subtasks[t.id] ?? []).some(subtask => subtask.tags.includes(tag)));
+  });
+  readonly openTasks = computed(() => this.shownTopLevel().filter(t => !this.closedById()[t.id]));
+  readonly closedTasks = computed(() => this.shownTopLevel().filter(t => this.closedById()[t.id]));
 
   readonly subtasksByParent = computed(() => {
     const map: Record<number, TaskSchema[]> = {};
@@ -162,7 +193,7 @@ export class ProjectDetailComponent {
   readonly overdueById = computed(() => {
     const now = Date.now();
     return Object.fromEntries(this.tasks().map(t =>
-      [t.id, t.status !== 'done' && t.due_at !== null && new Date(t.due_at).getTime() < now]));
+      [t.id, !this.closedById()[t.id] && t.due_at !== null && new Date(t.due_at).getTime() < now]));
   });
 
   // The due-date chip text, with "overdue" added for open tasks past their due date.
@@ -188,16 +219,29 @@ export class ProjectDetailComponent {
   });
   readonly repeatTooltip = computed(() =>
     fill(this.t().repeat.tooltip, {time: formatResetTime(this.languageService.language())}));
-  readonly subtasksAriaById = computed(() => {
+  // Cancelled subtasks count as neither done nor left to do. Without any others there is nothing to show.
+  readonly subtaskProgressById = computed(() => {
     const template = this.t().detail.subtasksDone;
-    return Object.fromEntries(this.tasks().map(t =>
-      [t.id, fill(template, {done: t.done_subtask_count, total: t.subtask_count})]));
+    return Object.fromEntries(this.tasks()
+      .map(t => ({id: t.id, done: t.done_subtask_count, total: t.subtask_count - t.cancelled_subtask_count}))
+      .filter(({total}) => total > 0)
+      .map(({id, done, total}) => [id, {text: `${done}/${total}`, aria: fill(template, {done, total})}]));
   });
-  readonly completedLabel = computed(() =>
-    fill(this.t().detail.completed, {count: this.doneTasks().length.toLocaleString(this.languageService.language())}));
+  readonly linksById = computed(() =>
+    Object.fromEntries(this.tasks().map(t => [t.id, t.links.map(link => {
+      const href = linkHref(link.target);
+      const text = href ? link.label || new URL(href).hostname : [link.label, link.target].filter(Boolean).join(' · ');
+      return {href, text, target: link.target};
+    })])));
+  readonly completedLabel = computed(() => {
+    const t = this.t().detail;
+    const closed = this.closedTasks();
+    return fill(closed.some(task => task.status === 'cancelled') ? t.completedAndCancelled : t.completed,
+      {count: closed.length.toLocaleString(this.languageService.language())});
+  });
 
   readonly progress = computed(() => {
-    const top = this.topLevel();
+    const top = this.topLevel().filter(t => t.status !== 'cancelled');
     const total = top.length;
     const done = top.filter(t => t.status === 'done').length;
     return {total, done, pct: total === 0 ? 0 : Math.round((done / total) * 100)};
@@ -207,7 +251,7 @@ export class ProjectDetailComponent {
     const {total, done, pct} = this.progress();
     const t = this.t().detail;
     if (total === 0) {
-      return t.noTasksYet;
+      return this.topLevel().length === 0 ? t.noTasksYet : '';
     }
     return fill(t.progress, {done, total, pct});
   });
@@ -250,6 +294,8 @@ export class ProjectDetailComponent {
   protected readonly featherClock = featherClock;
   protected readonly featherCornerDownRight = featherCornerDownRight;
   protected readonly featherEdit = featherEdit;
+  protected readonly featherExternalLink = featherExternalLink;
+  protected readonly featherHash = featherHash;
   protected readonly featherLink = featherLink;
   protected readonly featherMoreHorizontal = featherMoreHorizontal;
   protected readonly featherPlus = featherPlus;
@@ -264,6 +310,7 @@ export class ProjectDetailComponent {
       if (idStr) {
         const id = Number(idStr);
         this.projectId.set(id);
+        this.selectedTag.set(null);
         void this.load(id);
         void this.subscribeToChanges(id);
       }
@@ -341,6 +388,7 @@ export class ProjectDetailComponent {
       void this.sync();
     }
     void this.loadItineraryLists();
+    void this.loadTags();
   }
 
   private async fetch(id: number): Promise<{project: TaskProjectSchema; tasks: TaskSchema[]}> {
@@ -413,15 +461,32 @@ export class ProjectDetailComponent {
     }
   }
 
+  private async loadTags(): Promise<void> {
+    try {
+      const {data} = await listTaskTagsView({throwOnError: true});
+      this.tagsEverywhere.set(data.tags);
+    } catch {
+      // Only suggestions while typing; this project's own tags are still offered.
+    }
+  }
+
+  toggleTagFilter(tag: string): void {
+    this.selectedTag.set(this.activeTag() === tag ? null : tag);
+  }
+
   async addTask(): Promise<void> {
     const name = this.newTaskCtrl.value.trim();
+    const tag = this.activeTag();
     const projectId = this.projectId();
     if (!name || projectId === null || this.isAdding()) {
       return;
     }
     this.isAdding.set(true);
     try {
-      const res = await this.runWrite(() => createTaskView({body: {project_id: projectId, name}}));
+      const res = await this.runWrite(() => createTaskView({
+        // Tagged like the tasks on show, or it would vanish behind the filter.
+        body: {project_id: projectId, name, tags: tag === null ? [] : [tag]},
+      }));
       this.tasks.update(prev => [...prev, res.data]);
       this.newTaskCtrl.setValue('');
     } catch (err) {
@@ -459,6 +524,10 @@ export class ProjectDetailComponent {
     if (this.savingTaskId() !== null) {
       return;
     }
+    if (task.status === 'cancelled') {
+      await this.patchTask(task, {status: 'todo'});
+      return;
+    }
     const becomingDone = task.status !== 'done';
     if (becomingDone) {
       this.celebrationService.celebrate();
@@ -491,6 +560,7 @@ export class ProjectDetailComponent {
         ...this.dialogValues(task),
         showStatus: true,
         itineraryLists: this.itineraryLists(),
+        knownTags: this.knownTags(),
         refused,
       },
       50,
@@ -507,6 +577,8 @@ export class ProjectDetailComponent {
       isRepeating: task.is_repeating,
       repeatDays: task.repeat_days,
       itineraryListId: task.itinerary_list_id,
+      links: task.links.map(link => ({label: link.label ?? '', target: link.target})),
+      tags: task.tags,
     };
   }
 
@@ -525,6 +597,8 @@ export class ProjectDetailComponent {
       is_repeating: edits.isRepeating,
       repeat_days: edits.repeatDays,
       itinerary_list_id: edits.itineraryListId,
+      links: edits.links,
+      tags: edits.tags,
     };
     let base = task;
     while (true) {

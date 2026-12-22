@@ -102,6 +102,27 @@ class TaskToolsTest(TestCase):
             await self.call('update_task', {**mine, 'seen_updated_at': '2026-12-22T13:49:50'})
 
 
+    async def test_links_tags_and_cancelled_go_through_the_connector(self) -> None:
+        links = [{'label': 'Reminder', 'target': 'trig_1'}]
+        created = await self.call('create_tasks', {
+            'project_id': self.project.id, 'tasks': [{'name': 'New', 'links': links, 'tags': ['Tax']}]})
+        task = created['result'][0]
+        self.assertEqual((task['links'], task['tags']), (links, ['Tax']))
+        await self.call('update_task', {'task_id': self.open_subtask.id, 'changes': {'tags': ['tax', 'bank']}})
+        self.assertEqual((await self.call('list_task_tags', {}))['result'], [
+            {'tag': 'Tax', 'task_count': 2}, {'tag': 'bank', 'task_count': 1}])
+        updated = await self.call('update_task', {'task_id': task['id'], 'changes': {'status': 'cancelled'}})
+        self.assertEqual((updated['status'], updated['links']), ('cancelled', links))
+        project = {'project_id': self.project.id}
+        for arguments, listed in (({}, False), ({'include_done': True}, False), ({'include_cancelled': True}, True)):
+            with self.subTest(arguments=arguments):
+                short = (await self.call('list_tasks', {**project, **arguments}))['result']
+                full = (await self.call('get_task_project', {**project, **arguments}))['tasks']
+                self.assertEqual(task['id'] in [row['id'] for row in short], listed)
+                self.assertEqual(task['id'] in [row['id'] for row in full], listed)
+        self.assertEqual((await self.call('list_task_tags', {}, self.stranger))['result'], [])
+
+
 class TaskSerializerQueriesTest(TestCase):
     def test_the_number_of_queries_does_not_grow_with_the_tasks(self) -> None:
         user = User.objects.create(username='user@example.com')

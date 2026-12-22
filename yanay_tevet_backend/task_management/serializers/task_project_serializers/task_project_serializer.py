@@ -27,7 +27,7 @@ class TaskProjectSerializer(Serializer[TaskProjectSchema]):
         owner = await obj.get_owner()
         member_count = await obj.memberships.acount()
         task_count = await obj.tasks.acount()
-        open_task_count = await obj.tasks.exclude(status=TaskStatus.DONE).acount()
+        open_task_count = await obj.tasks.exclude(status__in=TaskStatus.get_closed()).acount()
         return TaskProjectSchema(
             id=obj.id,
             name=obj.name,

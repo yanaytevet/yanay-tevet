@@ -11,6 +11,7 @@ INSTRUCTIONS = (
     'Tasks: work is grouped into projects — call list_task_projects to find a project id, '
     'list_tasks to see its tasks briefly, get_task to read one in full (get_task_project returns the '
     'project with every full description), then create_tasks / update_task / delete_task / reorder_tasks. '
+    'list_task_tags shows the tags already in use; reuse one before making a new one. '
     'Shopping lists: call list_shopping_lists to find a list id, get_shopping_list to see its items, '
     'then add_shopping_items / update_shopping_items / delete_shopping_items. '
     'Workout plans: call list_workout_exercises to find exercise ids (create_workout_exercise for missing '

@@ -288,6 +288,20 @@ export type PaginationOutputTaskSchema = {
 };
 
 /**
+ * TaskLinkSchema
+ */
+export type TaskLinkSchema = {
+    /**
+     * Label
+     */
+    label?: string;
+    /**
+     * Target
+     */
+    target: string;
+};
+
+/**
  * TaskPriority
  */
 export type TaskPriority = 'none' | 'low' | 'medium' | 'high' | 'urgent';
@@ -355,6 +369,18 @@ export type TaskSchema = {
      */
     done_subtask_count: number;
     /**
+     * Cancelled Subtask Count
+     */
+    cancelled_subtask_count: number;
+    /**
+     * Links
+     */
+    links: Array<TaskLinkSchema>;
+    /**
+     * Tags
+     */
+    tags: Array<string>;
+    /**
      * Created At
      */
     created_at: string;
@@ -367,7 +393,7 @@ export type TaskSchema = {
 /**
  * TaskStatus
  */
-export type TaskStatus = 'todo' | 'in_progress' | 'done';
+export type TaskStatus = 'todo' | 'in_progress' | 'done' | 'cancelled';
 
 /**
  * ReorderTasksPath
@@ -442,6 +468,14 @@ export type CreateTaskSchema = {
      */
     itinerary_list_id?: number | null;
     /**
+     * Links
+     */
+    links?: Array<TaskLinkSchema> | null;
+    /**
+     * Tags
+     */
+    tags?: Array<string> | null;
+    /**
      * Project Id
      */
     project_id: number;
@@ -486,9 +520,27 @@ export type TaskUpdateSchema = {
      */
     itinerary_list_id?: number | null;
     /**
+     * Links
+     */
+    links?: Array<TaskLinkSchema> | null;
+    /**
+     * Tags
+     */
+    tags?: Array<string> | null;
+    /**
      * Seen Updated At
      */
     seen_updated_at?: string | null;
+};
+
+/**
+ * TaskTagsSchema
+ */
+export type TaskTagsSchema = {
+    /**
+     * Tags
+     */
+    tags: Array<string>;
 };
 
 export type PaginateTaskProjectsViewData = {
@@ -849,3 +901,19 @@ export type UpdateTaskViewResponses = {
 };
 
 export type UpdateTaskViewResponse = UpdateTaskViewResponses[keyof UpdateTaskViewResponses];
+
+export type ListTaskTagsViewData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/task-management/tags/';
+};
+
+export type ListTaskTagsViewResponses = {
+    /**
+     * OK
+     */
+    200: TaskTagsSchema;
+};
+
+export type ListTaskTagsViewResponse = ListTaskTagsViewResponses[keyof ListTaskTagsViewResponses];

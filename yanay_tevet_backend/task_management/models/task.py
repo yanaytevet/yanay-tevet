@@ -57,6 +57,13 @@ class Task(models.Model):
     repeat_days = models.JSONField(default=list, blank=True)
     last_reset_at = models.DateTimeField(null=True, blank=True)
 
+    # What the task points to, as {label, target}: target is a web address, or an id from another system.
+    links = models.JSONField(
+        default=list, db_default=models.Value([], output_field=models.JSONField()), blank=True)
+    # Plain words. TaskTagManager keeps one spelling of each, so 'Bug' and 'bug' are the same tag.
+    tags = models.JSONField(
+        default=list, db_default=models.Value([], output_field=models.JSONField()), blank=True)
+
     # When each field last changed, as {field name: ISO datetime}. A save that says which version of the task
     # it read is refused when a field it changes is newer than that. Fields unchanged since this was added are
     # missing. Written by TaskManager. The database default lets the previous release, which doesn't know this

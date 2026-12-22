@@ -51,24 +51,35 @@
             <button type="button" class="btn btn-primary btn-sm" [disabled]="isAdding()" (click)="addTask()">{{ t().detail.add }}</button>
         </div>
 
+        @if (projectTags().length > 0) {
+            <div class="flex flex-wrap gap-1.5 mb-4" role="group" [attr.aria-label]="t().detail.filterByTag">
+                @for (tag of projectTags(); track tag) {
+                    <button type="button" class="chip max-w-full min-h-8 !px-3 {{ activeTag() === tag ? 'chip-selected' : '' }}"
+                            [attr.aria-pressed]="activeTag() === tag" (click)="toggleTagFilter(tag)">
+                        <bdi class="truncate py-0.5 -my-0.5">{{ tag }}</bdi>
+                    </button>
+                }
+            </div>
+        }
+
         @if (openTasks().length === 0) {
             <div class="mb-6">
-                <app-empty-state [title]="doneTasks().length > 0 ? t().detail.everythingDone : t().detail.noTasksYet"
+                <app-empty-state [title]="closedTasks().length > 0 ? t().detail.everythingDone : t().detail.noTasksYet"
                                  [text]="t().detail.emptyText"/>
             </div>
         } @else {
             <div class="card overflow-hidden divide-y divide-line-subtle mb-6"
                  cdkDropList (cdkDropListDropped)="onDropTopLevel($event)">
                 @for (task of openTasks(); track task.id) {
-                    <div cdkDrag (cdkDragStarted)="onDragStarted($event)" (cdkDragEnded)="onDragEnded()" class="bg-layer-2">
+                    <div cdkDrag [cdkDragDisabled]="activeTag() !== null" (cdkDragStarted)="onDragStarted($event)" (cdkDragEnded)="onDragEnded()" class="bg-layer-2">
                         <div *cdkDragPlaceholder class="h-12 bg-layer-3"></div>
-                        <ng-container [ngTemplateOutlet]="taskGroup" [ngTemplateOutletContext]="{$implicit: task, draggable: true}"></ng-container>
+                        <ng-container [ngTemplateOutlet]="taskGroup" [ngTemplateOutletContext]="{$implicit: task, draggable: activeTag() === null}"></ng-container>
                     </div>
                 }
             </div>
         }
 
-        @if (doneTasks().length > 0) {
+        @if (closedTasks().length > 0) {
             <button type="button"
                     class="flex items-center gap-1.5 rounded-md px-1 py-0.5 -ms-1 text-meta font-semibold text-writing-minor hover:text-writing transition-colors mb-3"
                     [attr.aria-expanded]="showDone()"
@@ -78,7 +89,7 @@
             </button>
             @if (showDone()) {
                 <div class="card overflow-hidden divide-y divide-line-subtle">
-                    @for (task of doneTasks(); track task.id) {
+                    @for (task of closedTasks(); track task.id) {
                         <ng-container [ngTemplateOutlet]="taskGroup" [ngTemplateOutletContext]="{$implicit: task, draggable: false}"></ng-container>
                     }
                 </div>
@@ -133,15 +144,18 @@
                 class="group/check flex items-center justify-center size-8 shrink-0 rounded-md disabled:opacity-50"
                 [disabled]="savingTaskId() === task.id"
                 [attr.aria-pressed]="task.status === 'done'"
-                [attr.aria-label]="task.status === 'done' ? t().detail.markNotDone : t().detail.markDone"
+                [attr.aria-label]="task.status === 'cancelled' ? t().detail.reopenTask : task.status === 'done' ? t().detail.markNotDone : t().detail.markDone"
                 (click)="toggleDone(task)">
             <app-checkbox-mark [checked]="task.status === 'done'" [size]="isSubtask ? 'sm' : 'md'"/>
         </button>
 
-        <div class="min-w-0 flex-1 py-1.5" dir="auto">
-            <div class="{{ isSubtask ? 'text-meta' : 'text-body' }} text-writing break-words {{ task.status === 'done' ? 'line-through !text-writing-least' : '' }}"><bdi>{{ task.name }}</bdi></div>
-            @if (task.priority !== 'none' || task.due_at || task.is_repeating || (!isSubtask && task.subtask_count > 0) || task.itinerary_list_name || task.description) {
+        <div class="min-w-0 flex-1 py-1.5">
+            <div class="{{ isSubtask ? 'text-meta' : 'text-body' }} text-writing break-words {{ closedById()[task.id] ? 'line-through !text-writing-least' : '' }}"><bdi>{{ task.name }}</bdi></div>
+            @if (task.priority !== 'none' || task.due_at || task.is_repeating || (!isSubtask && subtaskProgressById()[task.id]) || task.status === 'cancelled' || task.tags.length > 0 || task.links.length > 0 || task.itinerary_list_name || task.description) {
                 <div class="flex flex-wrap items-center gap-1.5 mt-1">
+                    @if (task.status === 'cancelled') {
+                        <span class="chip">{{ t().statuses.cancelled }}</span>
+                    }
                     @if (task.priority !== 'none') {
                         <span class="chip {{ priorityChipById()[task.id] }}">{{ t().priorities[task.priority] }}</span>
                     }
@@ -157,10 +171,10 @@
                             {{ repeatLabelById()[task.id] }}
                         </span>
                     }
-                    @if (!isSubtask && task.subtask_count > 0) {
-                        <span class="chip" [attr.aria-label]="subtasksAriaById()[task.id]">
+                    @if (!isSubtask && subtaskProgressById()[task.id]; as progress) {
+                        <span class="chip" [attr.aria-label]="progress.aria">
                             <ng-icon [svg]="featherCornerDownRight" class="rtl:-scale-x-100" aria-hidden="true"/>
-                            {{ task.done_subtask_count }}/{{ task.subtask_count }}
+                            {{ progress.text }}
                         </span>
                     }
                     @if (task.itinerary_list_name) {
@@ -168,6 +182,23 @@
                             <ng-icon [svg]="featherLink" aria-hidden="true"/>
                             <bdi>{{ task.itinerary_list_name }}</bdi>
                         </button>
+                    }
+                    @for (link of linksById()[task.id]; track $index) {
+                        @if (link.href) {
+                            <a class="chip chip-accent max-w-56 no-underline hover:underline" target="_blank" rel="noopener noreferrer"
+                               [href]="link.href" [title]="link.target">
+                                <ng-icon [svg]="featherExternalLink" class="shrink-0" aria-hidden="true"/>
+                                <bdi class="truncate py-0.5 -my-0.5">{{ link.text }}</bdi>
+                            </a>
+                        } @else {
+                            <span class="chip max-w-56" [title]="link.target">
+                                <ng-icon [svg]="featherHash" class="shrink-0" aria-hidden="true"/>
+                                <bdi class="truncate py-0.5 -my-0.5">{{ link.text }}</bdi>
+                            </span>
+                        }
+                    }
+                    @for (tag of task.tags; track tag) {
+                        <span class="chip max-w-56"><bdi class="truncate py-0.5 -my-0.5">{{ tag }}</bdi></span>
                     }
                     @if (task.description) {
                         <span class="text-caption text-writing-least truncate max-w-56" dir="auto">{{ task.description }}</span>
